@@ -275,8 +275,8 @@
   }
 
   /**
-   * Splits `text` into at most three lines no wider than `maxWidth` (in the current font),
-   * as even as possible: "carried a / heavier pack", not "carried a heavier / pack".
+   * Splits `text` into lines no wider than `maxWidth` (in the current font): two as even as
+   * possible ("carried a / heavier pack", not "carried a heavier / pack"), else as many as it takes.
    */
   function lineBreak(ctx, text, maxWidth) {
     const words = text.split(' ');
@@ -295,7 +295,7 @@
       if (last && width(`${last} ${word}`) <= maxWidth) lines[lines.length - 1] = `${last} ${word}`;
       else lines.push(word);
     });
-    return lines.slice(0, 3);
+    return lines;
   }
 
   /** Greedy wrap without a line limit (for the sentence at the top). */
@@ -366,8 +366,15 @@
       ctx.restore();
 
       // The label to the right, joined by a dotted leader.
-      ctx.font = `600 42px ${FONT}`;
-      const lines = lineBreak(ctx, entry.label, W - M - LABEL_X);
+      // Long labels get a little smaller so they fit in three lines: no word is ever cut off.
+      let labelSize = 42;
+      let lines;
+      for (;;) {
+        ctx.font = `600 ${labelSize}px ${FONT}`;
+        lines = lineBreak(ctx, entry.label, W - M - LABEL_X);
+        if (lines.length <= 3 || labelSize <= 30) break;
+        labelSize -= 2;
+      }
       const x0 = s.cx + s.rx + 16;
       ctx.fillStyle = C.ink;
       ctx.beginPath();
@@ -384,7 +391,8 @@
       ctx.stroke();
       ctx.restore();
       ctx.textBaseline = 'middle';
-      lines.forEach((line, j) => ctx.fillText(line, LABEL_X, s.cy + (j - (lines.length - 1) / 2) * 48));
+      const lineHeight = Math.round(labelSize * 1.15);
+      lines.forEach((line, j) => ctx.fillText(line, LABEL_X, s.cy + (j - (lines.length - 1) / 2) * lineHeight));
       ctx.textBaseline = 'alphabetic';
     });
   }
@@ -419,10 +427,11 @@
     const ctx = canvas.getContext('2d');
     drawBackground(ctx, topo);
 
-    // With comparisons: the hiker's best three (highlights in survey-stats.js). Without: their own numbers.
+    // With comparisons: the hiker's best three (highlights in survey-stats.js, best first), the best on
+    // top of the cairn and the least impressive at the bottom. Without: their own numbers.
     const highlights = (comparison && comparison.highlights) || [];
     const entries = highlights.length
-      ? highlights.map(h => ({ value: `${h.percent}%`, unit: '', label: h.cardLine }))
+      ? highlights.map(h => ({ value: `${h.percent}%`, unit: '', label: h.cardLine })).reverse()
       : formatStats(record, unitSystem);
 
     ctx.font = `500 58px ${FONT}`;

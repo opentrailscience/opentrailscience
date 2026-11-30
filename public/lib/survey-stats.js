@@ -121,12 +121,10 @@
     }
   ];
 
-  // The share card always has three stones. First the hiker's best results phrased the good way
-  // round ("70% carried a heavier pack"), but only from half of the others up: "20% carried a heavier
-  // pack" would mean the opposite of what it seems to say. The rest are filled with their strongest
-  // other results, phrased the other way round ("77% carried a lighter pack").
+  // How many comparisons the share card and text show: the hiker's three best. Each stone is worded so
+  // its number is the larger share: "80% carried a lighter pack", not "20% carried a heavier pack"
+  // (the same fact, but the reader would have to turn it around).
   const HIGHLIGHTS = 3;
-  const MIN_HIGHLIGHT_PERCENT = 50;
 
   // Every field the comparisons and the "every answer" table read from other hikers.
   const COMPARISON_FIELDS = ['trail', 'baseWeightLbs', 'averageDailyMiles', 'totalDistanceMiles', 'overallEnjoymentRating', 'totalZeroDays', 'daysOnTrail',
@@ -186,18 +184,16 @@
 
       const good = c.better === 'smaller' ? above : below;
       const other = c.better === 'smaller' ? below : above;
-      candidates.push({ field: c.field, percent: good, cardLine: c.card, other: { field: c.field, percent: other, cardLine: c.cardOther } });
+      candidates.push(other > good
+        ? { field: c.field, rank: good, percent: other, cardLine: c.cardOther }
+        : { field: c.field, rank: good, percent: good, cardLine: c.card });
     });
 
     items.sort((a, b) => b.percent - a.percent);
-    // Stable sorts: equal shares keep the order of COMPARISONS.
-    const byShare = (a, b) => b.percent - a.percent;
-    const best = candidates.filter(c => c.percent >= MIN_HIGHLIGHT_PERCENT).sort(byShare).slice(0, HIGHLIGHTS);
-    const fill = candidates.filter(c => !best.includes(c))
-      .map(c => (c.other.percent > c.percent ? c.other : c))
-      .filter(c => c.percent > 0) // equal to everyone: nothing to say
-      .sort(byShare).slice(0, HIGHLIGHTS - best.length);
-    const highlights = best.concat(fill).map(({ field, percent, cardLine }) => ({ field, percent, cardLine }));
+    // Stable sort: equal shares keep the order of COMPARISONS. A result where the hiker
+    // beat nobody ("0% of PCT hikers…") is never shown, so in rare cases there are fewer.
+    const highlights = candidates.filter(c => c.rank > 0).sort((a, b) => b.rank - a.rank).slice(0, HIGHLIGHTS)
+      .map(({ field, percent, cardLine }) => ({ field, percent, cardLine }));
     return candidates.length ? { group, peerNoun, peerCount: peers.length, items, highlights } : null;
   }
 
@@ -319,6 +315,6 @@
     return { trailName: name, trailCount: sameTrail ? sameTrail.length : null, allCount: others.length, rows };
   }
 
-  return { compareToPeers, COMPARISON_FIELDS, HIGHLIGHTS, MIN_HIGHLIGHT_PERCENT, MIN_TRAIL_PEERS, MIN_PEERS,
+  return { compareToPeers, COMPARISON_FIELDS, HIGHLIGHTS, MIN_TRAIL_PEERS, MIN_PEERS,
     compareAll, TABLE_ROWS, tableValueText, tableCellText };
 });

@@ -56,15 +56,15 @@ test('comparison phrases the share of same-trail hikers the record beats', () =>
   assert.ok(result.items.every((item, i, all) => i === 0 || all[i - 1].percent >= item.percent), 'sorted, strongest first');
 });
 
-test('the results page is honest; the card highlights the best, phrased the good way round', () => {
+test('the results page is honest; the card shows the best three, each worded with the larger share', () => {
   const result = compareToPeers({ trail: 'PCT', baseWeightLbs: 18.5, overallEnjoymentRating: 3 }, peers(10));
   assert.deepEqual(result.items.map(i => i.text),
     ['You enjoyed your hike less than 100% of PCT hikers.', 'Your base weight was heavier than 90% of PCT hikers.']);
-  // Neither result is good for the hiker: the stones say it the other way round, never "10% carried a heavier pack".
-  assert.deepEqual(result.highlights.map(h => [h.percent, h.cardLine]), [[100, 'rated their hike higher'], [90, 'carried a lighter pack']]);
-  // From 50% the good way round; below that, the other way round.
-  assert.deepEqual(compareToPeers({ trail: 'PCT', baseWeightLbs: 14.5 }, peers(10)).highlights.map(h => [h.percent, h.cardLine]), [[50, 'carried a heavier pack']]);
-  assert.deepEqual(compareToPeers({ trail: 'PCT', baseWeightLbs: 15.5 }, peers(10)).highlights.map(h => [h.percent, h.cardLine]), [[60, 'carried a lighter pack']]);
+  assert.deepEqual(result.highlights.map(h => [h.percent, h.cardLine]), [[90, 'carried a lighter pack']],
+    'heavier than 90%: "90% carried a lighter pack", not "10% carried a heavier pack"; beating nobody on enjoyment is never shown');
+  const stone = lbs => compareToPeers({ trail: 'PCT', baseWeightLbs: lbs }, peers(10)).highlights.map(h => [h.percent, h.cardLine]);
+  assert.deepEqual(stone(14.5), [[50, 'carried a heavier pack']]);
+  assert.deepEqual(stone(15.5), [[60, 'carried a lighter pack']]);
 });
 
 test('the card shows the three best of all categories, including sleep, money, quitting and distance', () => {
