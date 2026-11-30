@@ -45,7 +45,7 @@ export function initTrailSuggestions() {
         if (!res.ok || !body.success) throw new Error(errorText(res, body.error, `Sending failed (HTTP ${res.status}).`));
         input.disabled = true;
         result.className = 'trail-suggest-result text-xs mt-2 text-blue-strong font-semibold';
-        result.textContent = "Thanks! I'll add trails that several hikers ask for.";
+        result.textContent = "Thanks! I'll add the trail as soon as I can.";
       } catch (err) {
         button.disabled = false;
         result.className = 'trail-suggest-result text-xs mt-2 text-red-strong';

@@ -12,9 +12,43 @@ import { $, scrollMode, showToast, state } from './core.js';
 const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 const TURNSTILE_TEST_KEY = '1x00000000000000000000BB';
 const TURNSTILE_TIMEOUT_MS = 20000;
-const TURNSTILE_SLOW = "Cloudflare's bot check didn't answer in time. Please press Submit again. Your answers are saved.";
-const TURNSTILE_BLOCKED = "Cloudflare's bot check couldn't load. Please allow challenges.cloudflare.com (for example in your ad blocker) or try another browser. Your answers are saved.";
+const TURNSTILE_SLOW = "Cloudflare's bot check didn't answer in time. Please press Submit again. Your answers are saved in this browser.";
+const TURNSTILE_BLOCKED = "Cloudflare's bot check couldn't load. Please allow challenges.cloudflare.com (for example in your ad blocker) or try another browser. Your answers are saved in this browser.";
 const botCheck = { script: null, loading: null, widget: null, used: false, waiting: null };
+
+/**
+ * What a Turnstile error code means for the hiker, with the code itself so it shows up in
+ * feedback. Codes from https://developers.cloudflare.com/turnstile/troubleshooting/client-side-errors/error-codes/
+ */
+const SITE_SETUP_CODES = ['110100', '110110', '110200', '400020', '400021', '400070'];
+export function turnstileErrorText(errorCode) {
+  const code = String(errorCode || '').trim() || 'unknown';
+  if (SITE_SETUP_CODES.includes(code)) {
+    return `The bot check is set up wrong on this site (error ${code}), not on your side. Please try again later. Your answers are saved in this browser.`;
+  }
+  if (code === '110600' || code === '110620') {
+    return `Cloudflare's bot check didn't answer in time (error ${code}). Please press Submit again. Your answers are saved in this browser.`;
+  }
+  if (code === '200100') {
+    return `Cloudflare's bot check failed because your device's clock seems wrong (error ${code}). Set it to automatic and press Submit again. Your answers are saved in this browser.`;
+  }
+  if (code === '200500') {
+    return `Cloudflare's bot check couldn't load (error ${code}). Please allow challenges.cloudflare.com, for example in your ad blocker. Your answers are saved in this browser.`;
+  }
+  if (/^[36]\d{5}$/.test(code)) {
+    return `Cloudflare's bot check didn't pass (error ${code}). Try without a VPN or strict privacy settings, or use another browser. Your answers are saved in this browser.`;
+  }
+  return `Cloudflare's bot check failed (error ${code}). Please press Submit again, or try another browser. Your answers are saved in this browser.`;
+}
+
+/** Cloudflare wants a click: show its box and the line under it, and stop our own timer (the hiker needs the time). */
+function showInteractiveHint(show) {
+  // Only while a press of Submit waits for the check: a click then sends the answers.
+  $('turnstile-interactive-hint').classList.toggle('hidden', !(show && botCheck.waiting));
+  if (!show || !botCheck.waiting) return;
+  clearTimeout(botCheck.waiting.timer);
+  $('turnstile-widget').scrollIntoView({ behavior: scrollMode(), block: 'center' });
+}
 
 function turnstileSiteKey() {
   return location.hostname === 'opentrailscience.org' ? $('turnstile-box').dataset.sitekey : TURNSTILE_TEST_KEY;
@@ -74,9 +108,14 @@ function loadTurnstile() {
       // The site's own light/dark choice, not the system's (Cloudflare's default).
       theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
       callback: token => { if (botCheck.waiting) botCheck.waiting.resolve(token); },
-      'error-callback': () => { if (botCheck.waiting) botCheck.waiting.reject(new Error(TURNSTILE_BLOCKED)); },
-      'timeout-callback': () => { if (botCheck.waiting) botCheck.waiting.reject(new Error(TURNSTILE_SLOW)); },
-      'expired-callback': () => { if (botCheck.waiting) botCheck.waiting.reject(new Error(TURNSTILE_SLOW)); }
+      'error-callback': code => {
+        if (SITE_SETUP_CODES.includes(String(code))) console.error(`Turnstile setup error ${code}`);
+        if (botCheck.waiting) botCheck.waiting.reject(new Error(turnstileErrorText(code)));
+      },
+      'timeout-callback': () => { if (botCheck.waiting) botCheck.waiting.reject(new Error(turnstileErrorText('110620'))); },
+      'expired-callback': () => { if (botCheck.waiting) botCheck.waiting.reject(new Error(TURNSTILE_SLOW)); },
+      'before-interactive-callback': () => showInteractiveHint(true),
+      'after-interactive-callback': () => showInteractiveHint(false)
     });
   });
   // A failed load can be retried with the next press of Submit.
@@ -103,15 +142,15 @@ export async function getBotCheckToken() {
   }
   if (botCheck.used) window.turnstile.reset(botCheck.widget);
   botCheck.used = true;
-  let timer;
   try {
     return await new Promise((resolve, reject) => {
-      botCheck.waiting = { resolve, reject };
-      timer = setTimeout(() => reject(new Error(TURNSTILE_SLOW)), TURNSTILE_TIMEOUT_MS);
+      // Our own limit, for a check that never answers; paused while Cloudflare waits for a click.
+      botCheck.waiting = { resolve, reject, timer: setTimeout(() => reject(new Error(TURNSTILE_SLOW)), TURNSTILE_TIMEOUT_MS) };
       window.turnstile.execute(botCheck.widget);
     });
   } finally {
-    clearTimeout(timer);
+    clearTimeout(botCheck.waiting.timer);
     botCheck.waiting = null;
+    $('turnstile-interactive-hint').classList.add('hidden');
   }
 }

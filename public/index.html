@@ -144,7 +144,7 @@
                     <button type="button" class="trail-suggest-send btn btn-secondary">Suggest trail</button>
                   </div>
                   <div class="anti-spam-trap" aria-hidden="true"><input type="text" class="trail-suggest-trap" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
-                  <p class="trail-suggest-result text-xs text-muted mt-2" role="status">I'll add trails that several hikers ask for.</p>
+                  <p class="trail-suggest-result text-xs text-muted mt-2" role="status">I'll add the trail as soon as I can.</p>
               </div>
             </details>
             <!-- Added from hikers' suggestions (feedback box and trail suggestions): by hand, newest first -->
@@ -1725,6 +1725,7 @@
           <!-- Cloudflare Turnstile, only on the last step (src/app/botcheck.js). The site key is public. -->
           <div id="turnstile-box" class="hidden mt-6" data-sitekey="0x4AAAAAAFlz-4qpgfPjSnU2">
             <div id="turnstile-widget"></div>
+            <p id="turnstile-interactive-hint" class="hidden text-sm font-semibold text-ink mt-2" role="status">Please tick Cloudflare's box above to send your answers.</p>
             <p class="text-xs text-muted mt-2">When you submit, Cloudflare quickly checks that you're a person and not a bot. <a href="/privacy#privacy-bot-check" class="underline underline-offset-2 hover:text-ink-soft">What that means for your data</a></p>
           </div>
 
