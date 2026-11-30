@@ -60,8 +60,11 @@ test('the results page is honest; the card highlights the best, phrased the good
   const result = compareToPeers({ trail: 'PCT', baseWeightLbs: 18.5, overallEnjoymentRating: 3 }, peers(10));
   assert.deepEqual(result.items.map(i => i.text),
     ['You enjoyed your hike less than 100% of PCT hikers.', 'Your base weight was heavier than 90% of PCT hikers.']);
-  assert.deepEqual(result.highlights.map(h => [h.percent, h.cardLine]), [[10, 'carried a heavier pack']],
-    'beating nobody ("0% of PCT hikers rated their hike lower") is never shown');
+  // Neither result is good for the hiker: the stones say it the other way round, never "10% carried a heavier pack".
+  assert.deepEqual(result.highlights.map(h => [h.percent, h.cardLine]), [[100, 'rated their hike higher'], [90, 'carried a lighter pack']]);
+  // From 50% the good way round; below that, the other way round.
+  assert.deepEqual(compareToPeers({ trail: 'PCT', baseWeightLbs: 14.5 }, peers(10)).highlights.map(h => [h.percent, h.cardLine]), [[50, 'carried a heavier pack']]);
+  assert.deepEqual(compareToPeers({ trail: 'PCT', baseWeightLbs: 15.5 }, peers(10)).highlights.map(h => [h.percent, h.cardLine]), [[60, 'carried a lighter pack']]);
 });
 
 test('the card shows the three best of all categories, including sleep, money, quitting and distance', () => {

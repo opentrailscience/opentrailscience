@@ -41,8 +41,9 @@ export function populateSuccessCard(data) {
   $('summary-status').className = statusBadgeClass(data.completionStatus);
   // In the units the hiker used in the survey.
   const metric = state.unitSystem === 'metric';
-  const toMetric = (value, unit) => (typeof value === 'number' ? Math.round(value * Schema.UNITS[unit].factor * 10) / 10 : value);
-  set('summary-base-weight', metric ? orDash(toMetric(data.baseWeightLbs, 'lb'), ' kg') : orDash(data.baseWeightLbs, ' lbs'));
+  const toMetric = (value, unit) => Schema.toMetric(value, unit);
+  const tenth = value => (typeof value === 'number' ? Math.round(value * 10) / 10 : value);
+  set('summary-base-weight', metric ? orDash(toMetric(data.baseWeightLbs, 'lb'), ' kg') : orDash(tenth(data.baseWeightLbs), ' lbs'));
   set('summary-daily-miles', metric ? orDash(toMetric(data.averageDailyMiles, 'mi/day'), ' km/day') : orDash(data.averageDailyMiles, ' mi/day'));
   set('summary-zero-days', data.totalZeroDays === 1 ? '1 day' : orDash(data.totalZeroDays, ' days'));
   set('summary-enjoyment', orDash(data.overallEnjoymentRating, ' / 10'));
@@ -87,8 +88,8 @@ function formatAnswer(col, value, data) {
   const field = Schema.FIELDS_BY_NAME[col.name];
   if (typeof value === 'number' && field && field.unit) {
     const unit = Schema.UNITS[field.unit];
-    const imperial = `${value} ${unit.label}`;
-    const metric = `${Math.round(value * unit.factor * 10) / 10} ${unit.metric}`;
+    const imperial = `${Math.round(value * 10) / 10} ${unit.label}`;
+    const metric = `${Schema.toMetric(value, field.unit)} ${unit.metric}`;
     return state.unitSystem === 'metric' ? [metric, imperial] : [imperial, metric];
   }
   return [typeof value === 'number' ? `${value}${ANSWER_SUFFIXES[col.name] || ''}` : answerText(col.name, value), ''];

@@ -134,8 +134,9 @@ export function fullTrailName(code) {
 
 /** A stored (imperial) number in the preview table, in the unit system the hiker picked. */
 function previewUnit(value, unit, imperialSuffix, metricSuffix) {
-  if (typeof value !== 'number' || state.unitSystem !== 'metric') return orDash(value, imperialSuffix);
-  return `${(value * Schema.UNITS[unit].factor).toFixed(1)}${metricSuffix}`;
+  if (typeof value !== 'number') return orDash(value, imperialSuffix);
+  if (state.unitSystem !== 'metric') return orDash(Math.round(value * 10) / 10, imperialSuffix);
+  return `${Schema.toMetric(value, unit).toFixed(1)}${metricSuffix}`;
 }
 
 function renderPreviewRows(rows) {

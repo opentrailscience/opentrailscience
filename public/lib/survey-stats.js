@@ -63,60 +63,70 @@
       field: 'baseWeightLbs', better: 'smaller',
       smaller: (p, g) => `Your base weight was lighter than ${p}% of ${g}.`,
       larger: (p, g) => `Your base weight was heavier than ${p}% of ${g}.`,
-      card: 'carried a heavier pack'
+      card: 'carried a heavier pack', cardOther: 'carried a lighter pack'
     },
     {
       field: 'averageDailyMiles', better: 'larger', sameTrailOnly: true,
       smaller: (p, g) => `Your average pace was slower than ${p}% of ${g}.`,
       larger: (p, g) => `Your average pace was faster than ${p}% of ${g}.`,
-      card: 'hiked a slower pace'
+      card: 'hiked a slower pace', cardOther: 'hiked a faster pace'
     },
     {
       field: 'totalDistanceMiles', better: 'larger', sameTrailOnly: true,
       smaller: (p, g) => `You hiked fewer miles than ${p}% of ${g}.`,
       larger: (p, g) => `You hiked further than ${p}% of ${g}.`,
-      card: 'hiked fewer miles'
+      card: 'hiked fewer miles', cardOther: 'hiked further'
     },
     {
       field: 'zeroDayRate', value: zeroDayRate, better: 'smaller',
       smaller: (p, g) => `You took zero days less often than ${p}% of ${g}.`,
       larger: (p, g) => `You took zero days more often than ${p}% of ${g}.`,
-      card: 'took zero days more often'
+      card: 'took zero days more often', cardOther: 'took zero days less often'
     },
     {
       field: 'overallEnjoymentRating', better: 'larger',
       smaller: (p, g) => `You enjoyed your hike less than ${p}% of ${g}.`,
       larger: (p, g) => `You enjoyed your hike more than ${p}% of ${g}.`,
-      card: 'rated their hike lower'
+      card: 'rated their hike lower', cardOther: 'rated their hike higher'
     },
     {
       field: 'hoursSleepPerNight', better: 'larger',
       smaller: (p, g) => `You slept less than ${p}% of ${g}.`,
       larger: (p, g) => `You slept more than ${p}% of ${g}.`,
-      card: 'slept less'
+      card: 'slept less', cardOther: 'slept more'
     },
     {
       field: 'sleepQualityRating', better: 'larger',
       smaller: (p, g) => `You rated your sleep worse than ${p}% of ${g}.`,
       larger: (p, g) => `You rated your sleep better than ${p}% of ${g}.`,
-      card: 'rated their sleep lower'
+      card: 'rated their sleep lower', cardOther: 'rated their sleep higher'
     },
     {
       field: 'spendingPerDay', value: spendingPerDay, better: 'smaller',
       smaller: (p, g) => `You spent less per day than ${p}% of ${g}.`,
       larger: (p, g) => `You spent more per day than ${p}% of ${g}.`,
-      card: 'spent more per day'
+      card: 'spent more per day', cardOther: 'spent less per day'
     },
     {
       field: 'consideredQuitting', value: quittingLevel, better: 'smaller',
       smaller: (p, g) => `You thought about quitting less often than ${p}% of ${g}.`,
       larger: (p, g) => `You thought about quitting more often than ${p}% of ${g}.`,
-      card: 'thought about quitting more often'
+      card: 'thought about quitting more often', cardOther: 'thought about quitting less often'
+    },
+    {
+      field: 'percentHikingAlone', better: 'larger',
+      smaller: (p, g) => `You spent less time hiking alone than ${p}% of ${g}.`,
+      larger: (p, g) => `You spent more time hiking alone than ${p}% of ${g}.`,
+      card: 'spent less time hiking alone', cardOther: 'spent more time hiking alone'
     }
   ];
 
-  // How many comparisons the share card and text show.
+  // The share card always has three stones. First the hiker's best results phrased the good way
+  // round ("70% carried a heavier pack"), but only from half of the others up: "20% carried a heavier
+  // pack" would mean the opposite of what it seems to say. The rest are filled with their strongest
+  // other results, phrased the other way round ("77% carried a lighter pack").
   const HIGHLIGHTS = 3;
+  const MIN_HIGHLIGHT_PERCENT = 50;
 
   // Every field the comparisons and the "every answer" table read from other hikers.
   const COMPARISON_FIELDS = ['trail', 'baseWeightLbs', 'averageDailyMiles', 'totalDistanceMiles', 'overallEnjoymentRating', 'totalZeroDays', 'daysOnTrail',
@@ -174,18 +184,20 @@
       if (above >= below && above > 0) items.push({ field: c.field, percent: above, text: c.smaller(above, group) });
       else if (below > above) items.push({ field: c.field, percent: below, text: c.larger(below, group) });
 
-      const p = c.better === 'smaller' ? above : below;
-      candidates.push({
-        field: c.field,
-        percent: p,
-        cardLine: c.card
-      });
+      const good = c.better === 'smaller' ? above : below;
+      const other = c.better === 'smaller' ? below : above;
+      candidates.push({ field: c.field, percent: good, cardLine: c.card, other: { field: c.field, percent: other, cardLine: c.cardOther } });
     });
 
     items.sort((a, b) => b.percent - a.percent);
-    // Stable sort: equal shares keep the order of COMPARISONS. A result where the hiker
-    // beat nobody ("0% of PCT hikers…") is never shown, so in rare cases there are fewer.
-    const highlights = candidates.filter(c => c.percent > 0).sort((a, b) => b.percent - a.percent).slice(0, HIGHLIGHTS);
+    // Stable sorts: equal shares keep the order of COMPARISONS.
+    const byShare = (a, b) => b.percent - a.percent;
+    const best = candidates.filter(c => c.percent >= MIN_HIGHLIGHT_PERCENT).sort(byShare).slice(0, HIGHLIGHTS);
+    const fill = candidates.filter(c => !best.includes(c))
+      .map(c => (c.other.percent > c.percent ? c.other : c))
+      .filter(c => c.percent > 0) // equal to everyone: nothing to say
+      .sort(byShare).slice(0, HIGHLIGHTS - best.length);
+    const highlights = best.concat(fill).map(({ field, percent, cardLine }) => ({ field, percent, cardLine }));
     return candidates.length ? { group, peerNoun, peerCount: peers.length, items, highlights } : null;
   }
 
@@ -262,7 +274,7 @@
     if (typeof v !== 'number' || !Number.isFinite(v)) return null;
     if (row.unit) {
       const u = Schema.UNITS[row.unit];
-      return metric ? `${round1(v * u.factor).toLocaleString('en-US')} ${u.metric}` : `${round1(v).toLocaleString('en-US')} ${u.label}`;
+      return metric ? `${Schema.toMetric(v, row.unit).toLocaleString('en-US')} ${u.metric}` : `${round1(v).toLocaleString('en-US')} ${u.label}`;
     }
     return `${round1(v).toLocaleString('en-US')}${row.suffix || ''}`;
   }
@@ -307,6 +319,6 @@
     return { trailName: name, trailCount: sameTrail ? sameTrail.length : null, allCount: others.length, rows };
   }
 
-  return { compareToPeers, COMPARISON_FIELDS, HIGHLIGHTS, MIN_TRAIL_PEERS, MIN_PEERS,
+  return { compareToPeers, COMPARISON_FIELDS, HIGHLIGHTS, MIN_HIGHLIGHT_PERCENT, MIN_TRAIL_PEERS, MIN_PEERS,
     compareAll, TABLE_ROWS, tableValueText, tableCellText };
 });

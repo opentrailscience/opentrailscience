@@ -31,6 +31,9 @@
 
   // Published in the data dictionary and on the dataset page. Newest first.
   const CHANGELOG = [
+    { version: '1.12.0', date: '2026-11-30', changes: [
+      'Distances, daily distances, weights and height are stored with 2 decimals (before: 1), so a number entered in metric converts back to exactly what the hiker typed. Elevation gain stays in whole feet; its metric copy totalElevationGainM is in whole metres (before: 0.1 m, e.g. 9999.9 for 10000). Hikes collected before keep their values.'
+    ] },
     { version: '1.11.0', date: '2026-11-26', changes: [
       'trail can be ECT (the Eastern Continental Trail, Key West to eastern Canada, NOBO or SOBO), with dates by month like other small trails. Hikes collected before stay as they were answered.'
     ] },
@@ -78,7 +81,7 @@
     in: { label: 'in', metric: 'cm', factor: 2.54 },
     lb: { label: 'lbs', metric: 'kg', factor: 0.45359237 },
     mi: { label: 'mi', metric: 'km', factor: 1.60934 },
-    ft: { label: 'ft', metric: 'm', factor: 0.3048 },
+    ft: { label: 'ft', metric: 'm', factor: 0.3048, metricDecimals: 0 }, // whole feet stored: whole metres shown
     'mi/day': { label: 'mi/day', metric: 'km/day', factor: 1.60934 }
   };
 
@@ -327,7 +330,7 @@
       description: 'Whole months from the end date to the submission date.'
     },
     {
-      name: 'plannedDistanceMiles', question: 'How far did you plan to hike? (miles or km)', label: 'Planned distance', type: 'number', step: 1, input: 'field-plannedDistance',
+      name: 'plannedDistanceMiles', decimals: 2, question: 'How far did you plan to hike? (miles or km)', label: 'Planned distance', type: 'number', step: 1, input: 'field-plannedDistance',
       min: 0, max: 10000, unit: 'mi', metricName: 'plannedDistanceKm', role: 'Continuous feature',
       publish: (value, d) => publishedMiles(value, d),
       description: 'What the hiker set out to hike (for a section hike, the section). Rounded to the nearest 10 mi when datePrecision is "month". See plannedDistanceDerived for hikes collected before 1.9.0.'
@@ -338,7 +341,7 @@
       description: 'false: the hiker answered plannedDistanceMiles. true: a hike collected before 1.9.0 that was finished (continuous or flip-flop), whose plannedDistanceMiles was set to totalDistanceMiles. null: an older hike that was not finished, so the planned distance is unknown (plannedDistanceMiles is null too).'
     },
     {
-      name: 'totalDistanceMiles', question: 'Total distance hiked (miles or km)', label: 'Total distance hiked', type: 'number', step: 1, input: 'field-totalDistance',
+      name: 'totalDistanceMiles', decimals: 2, question: 'Total distance hiked (miles or km)', label: 'Total distance hiked', type: 'number', step: 1, input: 'field-totalDistance',
       min: 0, max: 10000, unit: 'mi', metricName: 'totalDistanceKm', role: 'Continuous feature',
       publish: (value, d) => publishedDistance(d),
       description: 'Rounded to the nearest 10 mi when datePrecision is "month".',
@@ -365,13 +368,13 @@
       description: 'Age at the start of the hike: one band for 20 and under, then 21-24 and 5-year bands from 25-29.'
     },
     { name: 'biologicalSex', question: 'Biological sex', label: 'Biological sex', type: 'enum', step: 2, input: 'field-biologicalSex', values: ['male', 'female', 'prefer_not_to_say'], role: 'Categorical feature' },
-    { name: 'heightInches', question: 'Height (feet and inches, or cm)', label: 'Height', type: 'number', step: 2, input: 'field-height', min: 40, max: 90, unit: 'in', metricName: 'heightCm', role: 'Continuous predictor' },
+    { name: 'heightInches', decimals: 2, question: 'Height (feet and inches, or cm)', label: 'Height', type: 'number', step: 2, input: 'field-height', min: 40, max: 90, unit: 'in', metricName: 'heightCm', role: 'Continuous predictor' },
     {
       name: 'homeRegion', question: 'Home region', label: 'Home region', type: 'enum', step: 2, input: 'field-homeRegion', values: HOME_REGIONS, role: 'Categorical feature',
       description: 'World region of residence. The exact country is never collected.'
     },
     { name: 'neededVisa', question: 'Did you need a visa for this hike?', label: 'Needed a visa for the hike', type: 'boolean', step: 2, input: 'field-neededVisa', requiredMessage: 'Please say whether you needed a visa for this hike', role: 'Binary feature' },
-    { name: 'preTrailWeightLbs', question: 'Body weight before the hike (lbs or kg)', label: 'Body weight before the hike', type: 'number', step: 2, input: 'field-weight', min: 60, max: 450, unit: 'lb', metricName: 'preTrailWeightKg', role: 'Continuous predictor' },
+    { name: 'preTrailWeightLbs', decimals: 2, question: 'Body weight before the hike (lbs or kg)', label: 'Body weight before the hike', type: 'number', step: 2, input: 'field-weight', min: 60, max: 450, unit: 'lb', metricName: 'preTrailWeightKg', role: 'Continuous predictor' },
     { name: 'preTrailFitnessRating', question: 'Fitness before the hike (1 to 10)', label: 'Fitness before the hike', type: 'integer', step: 2, input: 'field-preTrailFitnessRating', min: 1, max: 10, role: 'Ordinal predictor' },
     { name: 'priorExperience', question: 'Backpacking experience before this hike', label: 'Backpacking experience before this hike', type: 'enum', step: 2, input: 'field-priorExperience', values: ['none', 'weekend_trips', 'multi_week_trips', 'previous_thru_hike'], role: 'Ordinal predictor' },
     { name: 'startGroup', question: 'Did you start the hike alone or with others?', label: 'Start group', type: 'enum', step: 2, input: 'field-startGroup', values: ['solo', 'partner', 'group'], role: 'Categorical feature' },
@@ -407,9 +410,9 @@
     },
 
     // --- Pillar 3: Gear & physical load ---
-    { name: 'baseWeightLbs', question: 'Base weight (lbs or kg)', label: 'Base weight', type: 'number', step: 3, input: 'field-baseWeight', min: 2, max: 75, unit: 'lb', metricName: 'baseWeightKg', role: 'Continuous predictor' },
+    { name: 'baseWeightLbs', decimals: 2, question: 'Base weight (lbs or kg)', label: 'Base weight', type: 'number', step: 3, input: 'field-baseWeight', min: 2, max: 75, unit: 'lb', metricName: 'baseWeightKg', role: 'Continuous predictor' },
     {
-      name: 'maxHeavyLoadLbs', question: 'Heaviest pack weight (lbs or kg)', allowUnknown: true, label: 'Heaviest pack weight', type: 'number', step: 3, input: 'field-maxHeavyLoad', min: 2, max: 130,
+      name: 'maxHeavyLoadLbs', decimals: 2, question: 'Heaviest pack weight (lbs or kg)', allowUnknown: true, label: 'Heaviest pack weight', type: 'number', step: 3, input: 'field-maxHeavyLoad', min: 2, max: 130,
       unit: 'lb', metricName: 'maxHeavyLoadKg', role: 'Continuous predictor',
       check: (value, d) => (d.baseWeightLbs && value < d.baseWeightLbs ? 'Your heaviest pack can\'t weigh less than your base weight' : null)
     },
@@ -456,10 +459,10 @@
           : `Your dates cover ${days} days on trail, so please choose ${expected} week${expected === 1 ? '' : 's'} for the ramp-up`;
       }
     },
-    { name: 'week1DailyMiles', question: 'Week 1 (mi/day or km/day)', allowUnknown: true, label: 'Week 1 daily distance', type: 'number', step: 4, input: 'field-week1DailyMiles', min: 0, max: MAX_DAILY_MILES, unit: 'mi/day', role: 'Ramp-rate time series' },
-    { name: 'week2DailyMiles', question: 'Week 2 (mi/day or km/day)', allowUnknown: true, label: 'Week 2 daily distance', type: 'number', step: 4, input: 'field-week2DailyMiles', min: 0, max: MAX_DAILY_MILES, unit: 'mi/day', when: d => d.rampWeeksHiked >= 2, role: 'Ramp-rate time series' },
-    { name: 'week3DailyMiles', question: 'Week 3 (mi/day or km/day)', allowUnknown: true, label: 'Week 3 daily distance', type: 'number', step: 4, input: 'field-week3DailyMiles', min: 0, max: MAX_DAILY_MILES, unit: 'mi/day', when: d => d.rampWeeksHiked >= 3, role: 'Ramp-rate time series' },
-    { name: 'week4DailyMiles', question: 'Week 4 (mi/day or km/day)', allowUnknown: true, label: 'Week 4 daily distance', type: 'number', step: 4, input: 'field-week4DailyMiles', min: 0, max: MAX_DAILY_MILES, unit: 'mi/day', when: d => d.rampWeeksHiked >= 4, role: 'Ramp-rate time series' },
+    { name: 'week1DailyMiles', decimals: 2, question: 'Week 1 (mi/day or km/day)', allowUnknown: true, label: 'Week 1 daily distance', type: 'number', step: 4, input: 'field-week1DailyMiles', min: 0, max: MAX_DAILY_MILES, unit: 'mi/day', role: 'Ramp-rate time series' },
+    { name: 'week2DailyMiles', decimals: 2, question: 'Week 2 (mi/day or km/day)', allowUnknown: true, label: 'Week 2 daily distance', type: 'number', step: 4, input: 'field-week2DailyMiles', min: 0, max: MAX_DAILY_MILES, unit: 'mi/day', when: d => d.rampWeeksHiked >= 2, role: 'Ramp-rate time series' },
+    { name: 'week3DailyMiles', decimals: 2, question: 'Week 3 (mi/day or km/day)', allowUnknown: true, label: 'Week 3 daily distance', type: 'number', step: 4, input: 'field-week3DailyMiles', min: 0, max: MAX_DAILY_MILES, unit: 'mi/day', when: d => d.rampWeeksHiked >= 3, role: 'Ramp-rate time series' },
+    { name: 'week4DailyMiles', decimals: 2, question: 'Week 4 (mi/day or km/day)', allowUnknown: true, label: 'Week 4 daily distance', type: 'number', step: 4, input: 'field-week4DailyMiles', min: 0, max: MAX_DAILY_MILES, unit: 'mi/day', when: d => d.rampWeeksHiked >= 4, role: 'Ramp-rate time series' },
     {
       name: 'averageDailyMiles', label: 'Average daily distance', type: 'number', unit: 'mi/day', role: 'Continuous feature',
       derived: d => publishedPace(d),
@@ -519,7 +522,7 @@
     { name: 'severeInjuryOccurred', question: 'Did you have an injury that changed your hike?', label: 'Severe injury occurred', type: 'boolean', step: 5, input: 'field-severeInjuryOccurred', role: 'Target (binary)' },
     { name: 'injuryLocations', question: 'What kind of injury? (select all that apply)', label: 'Injury types', type: 'enumArray', step: 5, values: INJURY_LOCATIONS, requiredMessage: 'Please select at least one injury category / location', when: d => d.severeInjuryOccurred === true, role: 'Target (multi-label)'
     },
-    { name: 'injuryMilestoneMiles', question: 'After how many miles (or km) into the hike did the injury happen?', allowUnknown: true, label: 'Distance into the hike when the injury happened', type: 'number', step: 5, input: 'field-injuryMilestoneMiles', min: 0, max: 10000, unit: 'mi', metricName: 'injuryMilestoneKm', when: d => d.severeInjuryOccurred === true, role: 'Continuous feature' },
+    { name: 'injuryMilestoneMiles', decimals: 2, question: 'After how many miles (or km) into the hike did the injury happen?', allowUnknown: true, label: 'Distance into the hike when the injury happened', type: 'number', step: 5, input: 'field-injuryMilestoneMiles', min: 0, max: 10000, unit: 'mi', metricName: 'injuryMilestoneKm', when: d => d.severeInjuryOccurred === true, role: 'Continuous feature' },
     { name: 'gotSick', question: 'Did you get sick on the trail?', label: 'Got sick on trail', type: 'boolean', step: 5, input: 'field-gotSick', role: 'Binary outcome' },
     {
       name: 'illnessTypes', question: 'What did you have? (select all that apply)', label: 'Illness types', type: 'enumArray', step: 5, values: ILLNESS_TYPES,
@@ -529,7 +532,7 @@
       name: 'illnessEpisodes', question: 'How many separate times were you sick?', label: 'Times sick', type: 'integer', step: 5, input: 'field-illnessEpisodes', min: 1, max: 3,
       when: d => d.gotSick === true, role: 'Ordinal outcome', description: 'How many separate times; 3 means three or more.'
     },
-    { name: 'postTrailWeightLbs', question: 'Body weight after the hike (lbs or kg)', label: 'Body weight after the hike', type: 'number', step: 5, input: 'field-postTrailWeight', min: 50, max: 500, unit: 'lb', metricName: 'postTrailWeightKg', role: 'Continuous outcome' },
+    { name: 'postTrailWeightLbs', decimals: 2, question: 'Body weight after the hike (lbs or kg)', label: 'Body weight after the hike', type: 'number', step: 5, input: 'field-postTrailWeight', min: 50, max: 500, unit: 'lb', metricName: 'postTrailWeightKg', role: 'Continuous outcome' },
     { name: 'overallEnjoymentRating', question: 'How much did you enjoy the hike overall? (1 to 10)', label: 'Enjoyment of the hike', type: 'integer', step: 5, input: 'field-overallEnjoymentRating', min: 1, max: 10, role: 'Target (regression)' },
     {
       name: 'surveyMinutesBand', label: 'Time taken for the survey', type: 'enum', role: 'Data quality',
@@ -684,11 +687,22 @@
     return value / UNITS[unit].factor;
   }
 
+  /**
+   * A stored (imperial) value in metric, rounded as it is shown and published: 0.1 kg, km or cm,
+   * whole metres for elevation. Numbers entered in metric are stored precisely enough (2 decimals;
+   * elevation in whole feet) that this gives back what the hiker typed.
+   */
+  function toMetric(value, unit) {
+    if (typeof value !== 'number' || !UNITS[unit]) return value;
+    const u = UNITS[unit];
+    return round(value * u.factor, u.metricDecimals === undefined ? 1 : u.metricDecimals);
+  }
+
   /** "40 in" for imperial, "101.6 cm" for metric. `value` is in the stored unit. */
   function formatQuantity(value, unit, unitSystem) {
     if (!unit) return String(value);
     const u = UNITS[unit];
-    if (unitSystem === 'metric') return `${round(value * u.factor, 1)} ${u.metric}`;
+    if (unitSystem === 'metric') return `${toMetric(value, unit)} ${u.metric}`;
     return `${round(value, 1)} ${u.label}`;
   }
 
@@ -862,7 +876,7 @@
       if (typeof value === 'number') value = round(value, decimalsOf(field));
       doc[field.name] = value;
       if (field.metricName) {
-        doc[field.metricName] = typeof value === 'number' ? round(value * UNITS[field.unit].factor, 1) : null;
+        doc[field.metricName] = typeof value === 'number' ? toMetric(value, field.unit) : null;
       }
     });
 
@@ -949,6 +963,7 @@
     ageBand,
     monthsBetween,
     toStoredUnit,
+    toMetric,
     formatQuantity,
     isIsoDate,
     parseNumberInput

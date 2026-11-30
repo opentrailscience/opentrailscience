@@ -18,9 +18,9 @@ const UNIT_INPUTS = [
     metric: { label: 'Height (cm)', placeholder: 'e.g. 178', helper: 'e.g. 178 cm (~5 ft 10 in)', decimals: 0 }
   },
   {
-    input: 'field-weight', label: 'label-weight', helper: 'weight-helper',
-    imperial: { label: 'Body weight before the hike (lbs)', placeholder: 'e.g. 165 lbs', helper: 'e.g. 165 lbs (~75 kg)', decimals: 0 },
-    metric: { label: 'Body weight before the hike (kg)', placeholder: 'e.g. 75 kg', helper: 'e.g. 75 kg (~165 lbs)', decimals: 1 }
+    input: 'field-weight', label: 'label-weight',
+    imperial: { label: 'Body weight before the hike (lbs)', placeholder: 'e.g. 165 lbs', decimals: 0 },
+    metric: { label: 'Body weight before the hike (kg)', placeholder: 'e.g. 75 kg', decimals: 1 }
   },
   {
     input: 'field-baseWeight', label: 'label-baseweight',
@@ -29,7 +29,7 @@ const UNIT_INPUTS = [
   },
   {
     input: 'field-maxHeavyLoad', label: 'label-heavyweight',
-    imperial: { label: 'Heaviest pack weight (lbs)', placeholder: 'e.g. 32.0 lbs', decimals: 1 },
+    imperial: { label: 'Heaviest pack weight (lbs)', placeholder: 'e.g. 32 lbs', decimals: 1 },
     metric: { label: 'Heaviest pack weight (kg)', placeholder: 'e.g. 14.5 kg', decimals: 1 }
   },
   {
@@ -44,8 +44,8 @@ const UNIT_INPUTS = [
   },
   {
     input: 'field-totalElevationGain', label: 'label-totalElevationGain', helper: 'totalElevationGain-helper',
-    imperial: { label: 'Total elevation gain (feet)', placeholder: 'e.g. 420880', helper: 'Total climbing over the whole hike (your watch or app may show it)', decimals: 0 },
-    metric: { label: 'Total elevation gain (metres)', placeholder: 'e.g. 128406', helper: 'Total climbing over the whole hike (your watch or app may show it)', decimals: 0 }
+    imperial: { label: 'Total elevation gain (feet)', placeholder: 'e.g. 400000', helper: 'Total climbing over the whole hike (your watch or app may show it)', decimals: 0 },
+    metric: { label: 'Total elevation gain (metres)', placeholder: 'e.g. 120000', helper: 'Total climbing over the whole hike (your watch or app may show it)', decimals: 0 }
   },
   {
     input: 'field-week1DailyMiles', label: 'label-week1',

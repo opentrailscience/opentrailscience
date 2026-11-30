@@ -781,7 +781,7 @@
                   <label for="field-totalElevationGain" class="block text-sm font-semibold text-ink-soft mb-1.5">
                     <span id="label-totalElevationGain">Total elevation gain (feet)</span>&nbsp;<span class="text-red">*</span>
                   </label>
-                  <input type="text" inputmode="numeric" id="field-totalElevationGain" name="totalElevationGain" min="0" placeholder="e.g. 420880" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                  <input type="text" inputmode="numeric" id="field-totalElevationGain" name="totalElevationGain" min="0" placeholder="e.g. 400000" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                   <span id="totalElevationGain-helper" class="text-xs text-muted mt-1 block">Total climbing over the whole hike (your watch or app may show it)</span>
                 <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="totalElevationGainFt"> Don't know</label>
                 </div>
@@ -795,7 +795,7 @@
               
               <div class="border-b border-subtle pb-4">
                 <h2 class="text-xl sm:text-2xl font-bold">2. About you</h2>
-                <p class="text-xs sm:text-sm text-muted mt-0.5">Where you started from, before day one on the trail.</p>
+                <p class="text-xs sm:text-sm text-muted mt-0.5">A bit about you before day one on the trail.</p>
               </div>
 
               <!-- Age & Biological Sex -->
@@ -850,7 +850,6 @@
                     <span id="label-weight">Body weight before the hike (lbs)</span>&nbsp;<span class="text-red">*</span>
                   </label>
                   <input type="text" inputmode="decimal" id="field-weight" name="weight" placeholder="e.g. 165 lbs" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
-                  <span id="weight-helper" class="text-xs text-muted mt-1 block">e.g. 165 lbs (~75 kg)</span>
                 </div>
               </div>
 
@@ -1028,15 +1027,15 @@
                 </div>
                 <input type="range" id="field-trainingFocus" name="trainingFocus" min="0" max="1" step="0.01" value="0.5" class="slider-untouched w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                 <div class="grid grid-cols-3 gap-2 sm:flex sm:justify-between text-xs text-muted mt-1">
-                  <span>0.0 (Only cardio)</span>
-                  <span class="max-sm:text-center">0.5 (Hiking with a loaded pack)</span>
-                  <span class="max-sm:text-right">1.0 (Only strength training)</span>
+                  <span>Only cardio</span>
+                  <span class="max-sm:text-center">Half and half</span>
+                  <span class="max-sm:text-right">Only strength</span>
                 </div>
                 <p class="text-xs text-muted mt-1.5 italic">In between is fine: move it to match your mix.</p>
                 <input type="hidden" id="field-trainedBeforeHike" name="trainedBeforeHike" value="">
                 <label class="mt-3 inline-flex items-start gap-2 text-xs text-secondary cursor-pointer select-none">
                   <input type="checkbox" id="no-training-toggle" class="mt-0.5">
-                  <span><strong class="text-ink">I didn't train at all for this hike.</strong> Only tick this if you did no training; a little training counts, so please use the slider.</span>
+                  <span><strong class="text-ink">I didn't train at all for this hike</strong> (a little training counts)</span>
                 </label>
               </div>
 
@@ -1066,7 +1065,7 @@
                   <label for="field-maxHeavyLoad" class="block text-sm font-semibold text-ink-soft mb-1.5">
                     <span id="label-heavyweight">Heaviest pack weight (lbs)</span>&nbsp;<span class="text-red">*</span>
                   </label>
-                  <input type="text" inputmode="decimal" id="field-maxHeavyLoad" name="maxHeavyLoad" placeholder="e.g. 32.0 lbs" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                  <input type="text" inputmode="decimal" id="field-maxHeavyLoad" name="maxHeavyLoad" placeholder="e.g. 32 lbs" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                   <span class="text-xs text-muted mt-1 block">Your heaviest full pack, e.g. on a long food carry or a dry desert stretch.</span>
                 <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="maxHeavyLoadLbs"> Don't know</label>
                 </div>
@@ -1084,7 +1083,7 @@
                   </div>
                   <div class="choice-card rounded-xl p-4" data-name="backpackType" data-value="frameless">
                     <div class="text-sm font-bold">Frameless backpack</div>
-                    <p class="text-xs text-secondary mt-1">No frame, the weight sits on your shoulders and back (e.g. Zpacks Nero, Mountain Laurel Designs Burn).</p>
+                    <p class="text-xs text-secondary mt-1">No frame: the weight sits on your shoulders and back (e.g. Zpacks Nero, Mountain Laurel Designs Burn).</p>
                   </div>
                 </div>
                 <input type="hidden" id="field-backpackType" name="backpackType" value="">
@@ -1098,7 +1097,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="cook-radios">
                   <div class="choice-card rounded-xl p-3.5" data-name="cookSystem" data-value="stove_cooked">
                     <div class="text-sm font-bold">Stove, hot food</div>
-                    <p class="text-xs text-secondary mt-1">Canister stove, alcohol burner or Jetboil for hot meals and morning coffee.</p>
+                    <p class="text-xs text-secondary mt-1">A canister or alcohol stove for hot meals.</p>
                   </div>
                   <div class="choice-card rounded-xl p-3.5" data-name="cookSystem" data-value="cold_soaking">
                     <div class="text-sm font-bold">Cold soaking</div>
@@ -1128,11 +1127,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="sleep-radios">
                   <div class="choice-card rounded-xl p-3.5" data-name="sleepPadType" data-value="inflatable">
                     <div class="text-sm font-bold">Inflatable air pad</div>
-                    <p class="text-xs text-secondary mt-1">Comfortable and packs small (e.g. Therm-a-Rest NeoAir, Nemo Tensor, Big Agnes).</p>
+                    <p class="text-xs text-secondary mt-1">Inflated with air (e.g. Therm-a-Rest NeoAir, NEMO Tensor, Big Agnes).</p>
                   </div>
                   <div class="choice-card rounded-xl p-3.5" data-name="sleepPadType" data-value="foam_closed_cell">
                     <div class="text-sm font-bold">Closed-cell foam pad (CCF)</div>
-                    <p class="text-xs text-secondary mt-1">Can't puncture and is ready in seconds (e.g. Therm-a-Rest Z Lite, NEMO Switchback).</p>
+                    <p class="text-xs text-secondary mt-1">Foam that folds or rolls (e.g. Therm-a-Rest Z Lite, NEMO Switchback).</p>
                   </div>
                   <div class="choice-card rounded-xl p-3.5" data-name="sleepPadType" data-value="both_hybrid">
                     <div class="text-sm font-bold">Both</div>
@@ -1413,7 +1412,7 @@
                   <label for="field-hoursSleepPerNight" class="block text-sm font-semibold text-ink-soft mb-1.5">
                     Hours of sleep per night (average)&nbsp;<span class="text-red">*</span>
                   </label>
-                  <input type="text" inputmode="decimal" id="field-hoursSleepPerNight" name="hoursSleepPerNight" min="3" max="16" placeholder="e.g. 8.0" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                  <input type="text" inputmode="decimal" id="field-hoursSleepPerNight" name="hoursSleepPerNight" min="3" max="16" placeholder="e.g. 8" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                 <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="hoursSleepPerNight"> Don't know</label>
                 </div>
 
@@ -1445,7 +1444,7 @@
                   <option value="sometimes">Sometimes</option>
                   <option value="daily">Daily or almost daily</option>
                 </select>
-                <span class="text-xs text-muted mt-1 block">Any over-the-counter painkiller counts, e.g. naproxen or paracetamol too.</span>
+                <span class="text-xs text-muted mt-1 block">Any over-the-counter painkiller counts, like ibuprofen or paracetamol.</span>
               </div>
 
               <!-- Solo vs Tramily Hiking Percentage -->
@@ -1489,7 +1488,7 @@
                     <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="job_school">Job or school start</span>
                     <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="visa">Visa / permit expiry</span>
                     <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="weather_window">Weather or season window</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="money">Money</span>
+                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="money">Money running out</span>
                     <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="other">Other</span>
                   </div>
                 </div>
@@ -1519,15 +1518,15 @@
                   <div class="choice-card rounded-xl p-4" data-name="completionStatus" data-value="continuous_purist">
                     <div class="flex items-center justify-between">
                       <div class="text-sm font-bold">Continuous hike</div>
-                      <span class="inline-block px-2 py-0.5 rounded-sm font-sans text-xs font-semibold whitespace-nowrap bg-green-tint text-green-strong">In one go</span>
+                      <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-secondary whitespace-nowrap">In one go</span>
                     </div>
-                    <p class="text-xs text-secondary mt-1">You hiked every mile from one end to the other, without skipping or yellow-blazing.</p>
+                    <p class="text-xs text-secondary mt-1">You hiked every mile from one end to the other, without skipping anything.</p>
                   </div>
 
                   <div class="choice-card rounded-xl p-4" data-name="completionStatus" data-value="flip_flop">
                     <div class="flex items-center justify-between">
                       <div class="text-sm font-bold">Flip-flop</div>
-                      <span class="inline-block px-2 py-0.5 rounded-sm font-sans text-xs font-semibold whitespace-nowrap bg-yellow-tint text-yellow-strong">Every mile</span>
+                      <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-secondary whitespace-nowrap">Every mile</span>
                     </div>
                     <p class="text-xs text-secondary mt-1">You hiked every mile, just not in one go from end to end (e.g. jumped ahead and came back).</p>
                   </div>
@@ -1535,7 +1534,7 @@
                   <div class="choice-card rounded-xl p-4" data-name="completionStatus" data-value="skipped_sections">
                     <div class="flex items-center justify-between">
                       <div class="text-sm font-bold">Skipped parts</div>
-                      <span class="inline-block px-2 py-0.5 rounded-sm font-sans text-xs font-semibold whitespace-nowrap bg-blue-tint text-blue-strong">Reached the end</span>
+                      <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-secondary whitespace-nowrap">Reached the end</span>
                     </div>
                     <p class="text-xs text-secondary mt-1">You made it to the end but skipped some parts, e.g. because of fire, snow or other closures.</p>
                   </div>
@@ -1543,15 +1542,15 @@
                   <div class="choice-card rounded-xl p-4" data-name="completionStatus" data-value="section_hike">
                     <div class="flex items-center justify-between">
                       <div class="text-sm font-bold">Section hike</div>
-                      <span class="inline-block px-2 py-0.5 rounded-sm font-sans text-xs font-semibold whitespace-nowrap bg-subtle text-secondary">As planned</span>
+                      <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-secondary whitespace-nowrap">As planned</span>
                     </div>
-                    <p class="text-xs text-secondary mt-1">Hiked the part of the trail you planned (e.g. the Washington section or the 100-Mile Wilderness).</p>
+                    <p class="text-xs text-secondary mt-1">Hiked the part of the trail you planned.</p>
                   </div>
 
                   <div class="choice-card rounded-xl p-4" data-name="completionStatus" data-value="quit_early">
                     <div class="flex items-center justify-between">
                       <div class="text-sm font-bold">Ended early</div>
-                      <span class="inline-block px-2 py-0.5 rounded-sm font-sans text-xs font-semibold whitespace-nowrap bg-orange-tint text-orange-strong">Went home</span>
+                      <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-secondary whitespace-nowrap">Went home</span>
                     </div>
                     <p class="text-xs text-secondary mt-1">You left the trail before you planned to, for any reason: injury, money, burnout, closures or life.</p>
                   </div>
