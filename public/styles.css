@@ -139,7 +139,7 @@
     --chart-trail-ct: var(--sage);
     --chart-trail-tmb: var(--lavender);
     --chart-trail-ta: var(--teal);
-    --chart-trail-cds: var(--pink); /* the Camino's stone on the home page */
+    --chart-trail-cds: var(--pink);
     --chart-trail-other: #8b938c;
     --chart-injury-feet: var(--sage);
     --chart-injury-legs: var(--terracotta);
@@ -583,8 +583,8 @@
   .cairn .stone .meta { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; color: var(--text-secondary); white-space: nowrap; }
   .cairn .s1 { --n: 7; border-style: dashed; border-color: var(--text-muted); }
   .cairn .s2 { --n: 6; --c: var(--chart-trail-tmb); }
-  .cairn .s3 { --n: 5; --c: var(--sage); }
-  .cairn .s4 { --n: 4; --c: var(--chart-trail-cds); }
+  .cairn .s3 { --n: 5; --c: var(--pink); }
+  .cairn .s4 { --n: 4; --c: var(--chart-trail-ct); }
   .cairn .s5 { --n: 3; --c: var(--chart-trail-ta); }
   .cairn .s6 { --n: 2; --c: var(--chart-trail-at); }
   .cairn .s7 { --n: 1; --c: var(--chart-trail-pct); }
