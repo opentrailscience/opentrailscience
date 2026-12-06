@@ -118,7 +118,7 @@
     --yellow: #e5c77a;
     /* Three more, only where many things need their own color (trails in charts, the
        cairn, the data preview): teal, lavender, pink. */
-    --teal: #8fc2bc;
+    --teal: #4f9f99;
     --lavender: #bba9d6;
     --pink: #e3a6c8;
     --on-accent: #1e2622;
@@ -134,12 +134,13 @@
     --chart-outcome-section_hike: #8b938c;
     --chart-outcome-quit_early: var(--terracotta);
     --chart-trail-pct: var(--terracotta);
-    --chart-trail-at: var(--yellow);
+    --chart-trail-at: #7dbf6e; /* the green tunnel */
     --chart-trail-cdt: var(--blue);
-    --chart-trail-ct: var(--sage);
+    --chart-trail-ct: var(--yellow); /* aspen gold */
     --chart-trail-tmb: var(--lavender);
-    --chart-trail-ta: var(--teal);
-    --chart-trail-cds: var(--pink);
+    --chart-trail-kun: var(--teal);
+    --chart-trail-ta: var(--pink);
+    --chart-trail-cds: var(--sage); /* not on the home page cairn */
     --chart-trail-other: #8b938c;
     --chart-injury-feet: var(--sage);
     --chart-injury-legs: var(--terracotta);
@@ -583,7 +584,7 @@
   .cairn .stone .meta { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; color: var(--text-secondary); white-space: nowrap; }
   .cairn .s1 { --n: 7; border-style: dashed; border-color: var(--text-muted); }
   .cairn .s2 { --n: 6; --c: var(--chart-trail-tmb); }
-  .cairn .s3 { --n: 5; --c: var(--pink); }
+  .cairn .s3 { --n: 5; --c: var(--chart-trail-kun); }
   .cairn .s4 { --n: 4; --c: var(--chart-trail-ct); }
   .cairn .s5 { --n: 3; --c: var(--chart-trail-ta); }
   .cairn .s6 { --n: 2; --c: var(--chart-trail-at); }
@@ -593,8 +594,8 @@
   .trail-chip { --c: var(--chart-trail-other); display: inline-block; padding: 1px 8px; border-radius: 4px; font-weight: 600; color: var(--page-text); background: color-mix(in srgb, var(--c) var(--stone-tint), var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 60%, var(--page-text)); white-space: nowrap; }
   .trail-chip[data-trail="PCT"] { --c: var(--chart-trail-pct); } .trail-chip[data-trail="AT"] { --c: var(--chart-trail-at); }
   .trail-chip[data-trail="CDT"] { --c: var(--chart-trail-cdt); } .trail-chip[data-trail="CT"] { --c: var(--chart-trail-ct); }
-  .trail-chip[data-trail="TMB"] { --c: var(--chart-trail-tmb); }
-  .trail-chip[data-trail="TA"] { --c: var(--chart-trail-ta); } .trail-chip[data-trail="CDS"] { --c: var(--chart-trail-cds); }
+  .trail-chip[data-trail="TMB"] { --c: var(--chart-trail-tmb); } .trail-chip[data-trail="TA"] { --c: var(--chart-trail-ta); }
+  .trail-chip[data-trail="KUN"] { --c: var(--chart-trail-kun); } .trail-chip[data-trail="CDS"] { --c: var(--chart-trail-cds); }
   .cairn .ground { width: 100%; border-top: 2px solid var(--text-muted); margin-top: 8px; }
 
   .home-why { max-width: 720px; }

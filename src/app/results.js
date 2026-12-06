@@ -48,6 +48,8 @@ export function populateSuccessCard(data) {
   set('summary-zero-days', data.totalZeroDays === 1 ? '1 day' : orDash(data.totalZeroDays, ' days'));
   set('summary-enjoyment', orDash(data.overallEnjoymentRating, ' / 10'));
   renderAllAnswers(data);
+  // Not their first thru-hike: ask for the first one too (hidden again when looking up a hike later).
+  $('first-hike-note').classList.toggle('hidden', data.priorExperience !== 'previous_thru_hike');
 }
 
 // --- ALL MY ANSWERS: every stored column of the hike, as on the dataset page ---
@@ -313,6 +315,7 @@ export function setSuccessMode(mode) {
   // Both show the summary with the comparison: right after submitting under the personal code.
   $('success-summary-card').classList.remove('hidden');
   if (mode === 'revisit') {
+    $('first-hike-note').classList.add('hidden');
     populateDeletionCode(null); // they have the code already
     resetFeedback();
   }

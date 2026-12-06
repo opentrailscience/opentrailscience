@@ -165,7 +165,7 @@
           <ol class="cairn" aria-labelledby="pile-label">
             <li class="stone s1"><a href="/survey" class="trail-quick-card"><span class="name">More trails (50+)</span><span class="meta">OR ANY 70 MI +</span></a></li>
             <li class="stone s2"><a href="/survey" class="trail-quick-card" data-trail="TMB"><span class="name">Tour du Mont Blanc</span><span class="meta">TMB · 106 MI</span></a></li>
-            <li class="stone s3"><a href="/survey" class="trail-quick-card" data-trail="Annapurna"><span class="name">Annapurna Circuit</span><span class="meta">NEPAL · ~130 MI</span></a></li>
+            <li class="stone s3"><a href="/survey" class="trail-quick-card" data-trail="KUN"><span class="name">Kungsleden</span><span class="meta">KUN · ~285 MI</span></a></li>
             <li class="stone s4"><a href="/survey" class="trail-quick-card" data-trail="CT"><span class="name">Colorado Trail</span><span class="meta">CT · 486 MI</span></a></li>
             <li class="stone s5"><a href="/survey" class="trail-quick-card" data-trail="TA"><span class="name">Te Araroa</span><span class="meta">TA · 1,864 MI</span></a></li>
             <li class="stone s6"><a href="/survey" class="trail-quick-card" data-trail="AT"><span class="name">Appalachian Trail</span><span class="meta">AT · 2,198 MI</span></a></li>
@@ -474,7 +474,6 @@
           <div id="insights-feedback" hidden class="card p-6 max-[399px]:p-4 text-left">
             <label for="insights-feedback-message" class="block font-bold">How can I improve this page?</label>
             <p class="text-xs text-muted mt-1">Missing a chart, or is something unclear? Tell me! This isn't connected to any survey entry and isn't part of the released dataset.</p>
-            <p class="text-xs text-yellow-strong mt-1">Please don't include your name or personal or health details.</p>
             <textarea id="insights-feedback-message" rows="4" maxlength="1000" class="field mt-3 w-full" placeholder="e.g. I'd like to see…" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></textarea>
             <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
               <p id="insights-feedback-result" role="status" class="text-xs text-muted"></p>
@@ -1767,6 +1766,9 @@
           Your hike is now part of the open dataset. Thank you very much for participating!!
         </p>
 
+        <!-- Only right after submitting a hike by someone who had done a thru-hike before (src/app/results.js) -->
+        <p id="first-hike-note" class="hidden text-sm text-secondary mt-3 max-w-xl mx-auto">It seems this wasn't your first thru-hike. Please consider <button type="button" id="btn-share-first-hike" class="font-semibold text-blue hover:text-blue-strong underline underline-offset-2">sharing your first</button> as well.</p>
+
         <!-- Wide screens: the personal code (right after submitting) and the summary with the comparison on
              the left, the share card beside both on the right. Phones: card, code, summary. -->
         <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:items-start lg:mt-10">
@@ -1871,7 +1873,6 @@
         <div id="feedback-card" class="mt-8 max-w-xl lg:max-w-none mx-auto text-left p-5 rounded-2xl bg-surface/70 border border-subtle">
           <label for="feedback-message" class="block font-bold">How can I improve this survey?</label>
           <p class="text-xs text-muted mt-1">Was a question confusing, missing or just annoying? Tell me! This box is optional. It isn't connected to your survey entry and isn't part of the released dataset.</p>
-          <p class="text-xs text-yellow-strong mt-1">Please don't include your name or personal or health details.</p>
           <textarea id="feedback-message" rows="4" maxlength="1000" class="field mt-3 w-full" placeholder="e.g. I wasn't sure how to count nero days…" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></textarea>
           <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
             <p id="feedback-result" role="status" class="text-xs text-muted"></p>

@@ -177,6 +177,8 @@ export function initSurveyReset() {
     window.scrollTo({ top: 0, behavior: scrollMode() });
     showToast('Cleared. Starting fresh.');
   });
+  // "sharing your first" in the note for experienced thru-hikers does the same.
+  $('btn-share-first-hike').addEventListener('click', () => $('btn-add-another-hike').click());
   $('btn-add-another-hike').addEventListener('click', () => {
     clearDraft();
     resetSurveyForm();
