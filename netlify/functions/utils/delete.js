@@ -7,7 +7,7 @@
 const { getDb } = require('./db');
 const { json, methodNotAllowed, readJsonBody } = require('./http');
 const { isThrottled } = require('./spam');
-const { deleteByCode } = require('./deletion');
+const { deleteByCode, forgetCode, removedMessage } = require('./deletion');
 const { notePublicChange } = require('./rebuild');
 
 // { "code": "XXXX-XXXX-XXXX-XXXX" } is about 30 bytes.
@@ -34,6 +34,14 @@ exports.handler = async (event) => {
 
   try {
     const deleted = await deleteByCode(db, body.code);
+    if (!deleted) {
+      // A hike I removed already: tell its owner why, and forget its code too.
+      const removed = await removedMessage(db, body.code);
+      if (removed) {
+        await forgetCode(db, body.code);
+        return json(410, { success: false, removed: true, error: removed });
+      }
+    }
     if (!deleted) return json(404, { success: false, error: 'No hike found for this code. Please check it and try again.' });
     // The download files still contain the hike until the next rebuild.
     await notePublicChange(db, new Date());

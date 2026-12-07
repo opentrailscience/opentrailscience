@@ -45,3 +45,24 @@ test('lookups are limited per network and hour', async () => {
   for (let i = 0; i < THROTTLE_MAX; i++) assert.equal((await post(myHike, { code: '7K3Q-M9XD-2WPA-HV4T' })).statusCode, 404);
   assert.equal((await post(myHike, { code: '7K3Q-M9XD-2WPA-HV4T' })).statusCode, 429);
 });
+
+test('a hike removed because it spans several trips: its code tells its owner why, and is forgotten on deletion', async () => {
+  const db = freshDb();
+  const { removeForReason, REMOVED_MESSAGES } = require('../netlify/functions/utils/deletion');
+  const { COLLECTIONS } = require('../netlify/functions/utils/db');
+  const deleteFn = require('../netlify/functions/utils/delete');
+  const [code] = await submitHikes(1);
+  const entry = await db.collection(COLLECTIONS.deletionCodes).findOne({});
+  await removeForReason(db, entry.surveyId, 'multi_trip');
+  assert.equal(await db.collection(COLLECTIONS.surveys).findOne({ _id: entry.surveyId }), null, 'the answers are gone');
+  const left = await db.collection(COLLECTIONS.deletionCodes).findOne({ _id: entry._id });
+  assert.deepEqual(Object.keys(left).sort(), ['_id', 'codeHash', 'removedReason'], 'only the code hash and the reason stay');
+  const lookup = await post(myHike, { code }, from(210));
+  assert.equal(lookup.statusCode, 410);
+  assert.equal(JSON.parse(lookup.body).error, REMOVED_MESSAGES.multi_trip);
+  const del = await post(deleteFn, { code }, from(211));
+  assert.equal(del.statusCode, 410);
+  assert.equal(JSON.parse(del.body).error, REMOVED_MESSAGES.multi_trip);
+  assert.equal(await db.collection(COLLECTIONS.deletionCodes).findOne({ _id: entry._id }), null, 'deleting forgets the code too');
+  assert.equal((await post(myHike, { code }, from(212))).statusCode, 404);
+});

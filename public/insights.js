@@ -602,7 +602,7 @@
     overallEnjoymentRating: { sym: ['Joy'], label: 'Enjoyment (1 to 10)', decimals: 0, one: 'enjoyment point', many: 'enjoyment points' }
   };
   // The choice survives a re-render (switching units): kept here, not in the page.
-  const picked = { x: 'daysOnTrail', y: 'totalZeroDays', colour: 'long', trails: null }; // trails: the ones coloured (Colour: Trail)
+  const picked = { x: 'daysOnTrail', y: 'totalZeroDays', colour: 'long', trails: null, zoom: true }; // trails: the ones coloured (Colour: Trail)
   // "Colour by": long or shorter trail, or one of the answers in insights.json's points.kinds.
   const COLOUR_BY = [['long', 'Long or shorter trail'], ['trail', 'Trail'], ['completionStatus', 'Outcome'], ['shelterType', 'Shelter'], ['footwearCategory', 'Footwear']];
   // A line is drawn only for a strong link: |r| of 0.5 or more (from 3 hikes, see linearFit).
@@ -708,8 +708,29 @@
       const show = (spec, v) => (spec.ordered ? answerOf(spec === ax ? picked.x : picked.y)(v)
         : spec.plain ? String(v) : spec.signed ? signed(v, spec.unit, spec.decimals) : fmt(v, spec.unit, spec.decimals ?? 1));
       const ki = picked.colour === 'long' ? -1 : (points.kinds || []).indexOf(picked.colour);
-      const hikes = points.rows.map((r, i) => ({ r, kind: ki >= 0 ? points.kindRows[i][ki] : null })).filter(({ r }) => r[xi] !== null && r[yi] !== null)
+      const allHikes = points.rows.map((r, i) => ({ r, kind: ki >= 0 ? points.kindRows[i][ki] : null })).filter(({ r }) => r[xi] !== null && r[yi] !== null)
         .map(({ r, kind }) => ({ long: r[0] === 1, kind, x: inUnit(r[xi], ax.unit), y: inUnit(r[yi], ay.unit), rawX: r[xi], rawY: r[yi] }));
+      // A hike far outside the rest would squeeze everyone else into a corner: zoomed in on the others by
+      // default, with a note. Far out: on a number axis, the gap to the next hike is more than half the range of
+      // all the others (the 5,800 mi ECT next to hikes up to 2,800 mi), checked from both ends, at most a quarter.
+      const farOut = (spec, key) => {
+        if (spec.ordered || allHikes.length < 8) return () => false;
+        const v = allHikes.map(h => h[key]).sort((a, b) => a - b);
+        let lo = 0, hi = v.length - 1;
+        const most = Math.floor(v.length / 4);
+        while (v.length - 1 - hi + lo < most && hi - lo > 2) {
+          if (v[hi] - v[hi - 1] > 0.5 * (v[hi - 1] - v[lo])) hi -= 1;
+          else if (v[lo + 1] - v[lo] > 0.5 * (v[hi] - v[lo + 1])) lo += 1;
+          else break;
+        }
+        const top = v[hi], bottom = v[lo];
+        return h => h[key] > top || h[key] < bottom;
+      };
+      const outX = farOut(ax, 'x'), outY = farOut(ay, 'y');
+      const outside = allHikes.filter(h => outX(h) || outY(h));
+      const zoomed = picked.zoom && outside.length > 0 && outside.length < allHikes.length / 4;
+      // The chart, its line and its legend use the hikes shown; "Show the numbers" lists them all.
+      const hikes = zoomed ? allHikes.filter(h => !outside.includes(h)) : allHikes;
       // Each kind's colour: trails and outcomes their own (as everywhere), shelter and footwear the accents, most common first.
       const byCount = list => [...new Set(list)].sort((a, b) => hikes.filter(h => h.kind === b).length - hikes.filter(h => h.kind === a).length);
       const allKinds = ki < 0 ? [] : byCount(hikes.map(h => h.kind));
@@ -811,6 +832,23 @@
       chart.setAttribute('aria-label', `${ay.label} against ${ax.label}, one dot per hike, ${hikes.length} hikes. The table below has every value.`);
       plot.appendChild(el('p', 'mt-5 text-xs text-muted', `${ay.label}${unitOf(ay)}`));
       plot.appendChild(chart);
+      if (outside.length && outside.length < allHikes.length / 4) {
+        const wrap = el('label', 'mt-2 inline-flex items-center gap-2 min-h-11 text-xs text-secondary cursor-pointer select-none');
+        const check = el('input');
+        check.type = 'checkbox';
+        check.checked = picked.zoom;
+        Object.entries({ autocomplete: 'off', 'data-1p-ignore': '', 'data-lpignore': 'true', 'data-bwignore': '', 'data-form-type': 'other' })
+          .forEach(([k, v]) => check.setAttribute(k, v));
+        check.addEventListener('change', () => { picked.zoom = check.checked; draw(); });
+        wrap.append(check, document.createTextNode('Zoom in on most hikes'));
+        plot.appendChild(wrap);
+        if (zoomed) {
+          // "5,800 mi", "2,220 days on trail": with the unit, or the answer's own word when it has none.
+          const withWord = (spec, raw) => `${show(spec, raw)}${spec.unit || spec.ordered || !spec.many ? '' : ` ${spec.many}`}`;
+          const values = outside.map(h => (outX(h) ? withWord(ax, h.rawX) : withWord(ay, h.rawY))).join(', ');
+          plot.appendChild(el('p', 'text-xs text-muted', `${outside.length} ${outside.length === 1 ? 'hike' : 'hikes'} outside this view (${values}). Switch off to show ${outside.length === 1 ? 'it' : 'them'}.`));
+        }
+      }
       const groups = [['long', longLabel(longMiles)], ['short', 'Shorter trails']]
         .map(([key, text]) => ({ key, n: hikes.filter(h => h.long === (key === 'long')).length, text }))
         .filter(g => g.n);
@@ -855,7 +893,7 @@
       } else if (ax.ordered || ay.ordered) {
         plot.appendChild(el('p', 'text-xs text-muted mt-3', 'No straight line for answers without numbers (like age bands).'));
       }
-      const sorted = [...hikes].sort((a, b) => a.rawX - b.rawX || a.rawY - b.rawY);
+      const sorted = [...allHikes].sort((a, b) => a.rawX - b.rawX || a.rawY - b.rawY);
       const colourColumn = ki < 0 ? [] : [COLOUR_BY.find(([key]) => key === picked.colour)[1]];
       numbersOfChart.replaceChildren(tableNode([ax.label, ay.label, 'Trail', ...colourColumn],
         sorted.map(h => [show(ax, h.rawX), show(ay, h.rawY), h.long ? 'Long' : 'Shorter', ...(ki < 0 ? [] : [kindName(picked.colour, h.kind)])])));

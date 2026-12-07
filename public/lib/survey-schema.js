@@ -31,6 +31,9 @@
 
   // Published in the data dictionary and on the dataset page. Newest first.
   const CHANGELOG = [
+    { version: '1.14.0', date: '2026-12-07', changes: [
+      'Each hike is one continuous trip: start and end at most a year apart. A section hike over several years is answered for one section. One hike collected before spanned six years (2017 to 2023, a section hike) and was removed from the dataset, since its days, pace and other answers mixed several trips. Hikes spanning more than a year are also left out of the Insights charts and the comparisons.'
+    ] },
     { version: '1.13.0', date: '2026-12-07', changes: [
       'priorExperience: previous_thru_hike now means a finished thru-hike of 400+ miles (before 1.13.0: 500+ miles), and multi_week_trips trips of a week or more below 400 miles (before: trips of 1 to 3 weeks). Hikes collected before keep their answers, so before 1.13.0 previous_thru_hike means 500+ miles.',
       'totalNeroDays: the survey now adds that a short day with a huge climb is not a nero day (a clarification; the 10 mi / 16 km guide is unchanged).',
@@ -224,7 +227,7 @@
   const POPULAR_TRAILS = ['PCT', 'AT', 'CDT', 'CT', 'AZT', 'JMT', 'Long Trail', 'CDS', 'TMB', 'WHW', 'GR20', 'TA'];
 
   // Version of the consent text shown before the survey; stored with each record.
-  const CONSENT_VERSION = '5';
+  const CONSENT_VERSION = '6';
 
   /**
    * Field definitions, in storage / CSV column order.
@@ -299,6 +302,10 @@
       name: 'endDate', question: 'End date (finish, or the day you left)', label: 'End date', type: 'date', step: 1, input: 'field-endDate', store: false,
       check: (value, d, ctx) => {
         if (d.startDate && value < d.startDate) return 'End date cannot be before the start date';
+        // One row is one continuous trip (from 1.14.0): a section hike over several years is answered for one section.
+        if (d.startDate && daysOnTrail(d.startDate, value) > MAX_TRIP_DAYS) {
+          return 'Please describe one continuous trip. If you hiked this trail in sections over several years, choose one section, for example your longest, and answer for that trip.';
+        }
         // The survey is about finished (or abandoned) hikes. One day of slack for time zones.
         const latest = new Date(ctx.now.getTime() + 86400000).toISOString().slice(0, 10);
         return value > latest ? 'End date cannot be in the future' : null;
@@ -332,7 +339,7 @@
     {
       name: 'daysOnTrail', label: 'Days on trail', type: 'integer', role: 'Continuous feature',
       derived: d => publishedDays(d),
-      description: 'Start and end date inclusive. Rounded to whole weeks when datePrecision is "month".'
+      description: 'Start and end date inclusive. Rounded to whole weeks when datePrecision is "month". From 1.14.0 at most a year (one continuous trip).'
     },
     {
       name: 'monthsSinceTrail', label: 'Months since leaving the trail', type: 'integer', role: 'Recency-bias control',
@@ -588,6 +595,13 @@
   }
 
   /** Days on trail, counting start and end date inclusively. Null if not computable. */
+  // One continuous trip lasts at most a year (start and end dates inclusive); see endDate and isOneTrip.
+  const MAX_TRIP_DAYS = 366;
+  /** A stored hike that describes one continuous trip: not a section hike spread over years (before 1.14.0). */
+  function isOneTrip(record) {
+    return !(record && typeof record.daysOnTrail === 'number' && record.daysOnTrail > MAX_TRIP_DAYS);
+  }
+
   function daysOnTrail(startDate, endDate) {
     if (!isIsoDate(startDate) || !isIsoDate(endDate) || endDate < startDate) return null;
     const ms = Date.parse(endDate + 'T00:00:00Z') - Date.parse(startDate + 'T00:00:00Z');
@@ -979,6 +993,8 @@
     monthsBetween,
     toStoredUnit,
     toMetric,
+    MAX_TRIP_DAYS,
+    isOneTrip,
     formatQuantity,
     isIsoDate,
     parseNumberInput

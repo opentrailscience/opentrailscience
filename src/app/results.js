@@ -353,6 +353,12 @@ export function initMyHike() {
         body: JSON.stringify({ code })
       });
       const body = await res.json().catch(() => ({}));
+      // A hike I removed (it didn't fit the survey): the apology in normal text, not as an error.
+      if (body.removed) {
+        result.className = 'mt-3 text-sm text-ink';
+        result.textContent = body.error;
+        return;
+      }
       if (!res.ok || !body.success) throw new Error(errorText(res, body.error, `Lookup failed (HTTP ${res.status}).`));
       populateSuccessCard(body.data);
       renderCompareTable(body.data, body.table);

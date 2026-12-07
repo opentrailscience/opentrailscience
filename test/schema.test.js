@@ -437,3 +437,13 @@ test('1.13.0: loops on the "Other" trails can say clockwise or counter-clockwise
     assert.deepEqual(Schema.directionsFor(trail), ['NOBO', 'SOBO', 'EABO', 'WEBO', 'CW', 'CCW'], trail);
   }
 });
+
+test('1.14.0: one hike is one continuous trip, start and end at most a year apart', () => {
+  const error = (start, end) => (Schema.validateSurvey({ startDate: start, endDate: end }, { now: new Date('2026-12-07T12:00:00Z'), fields: ['endDate'] }).fieldErrors || {}).endDate;
+  assert.equal(error('2025-03-01', '2025-10-31'), undefined, 'a long thru-hike (8 months) is fine');
+  assert.equal(error('2024-11-01', '2025-11-01'), undefined, 'exactly a year is fine');
+  assert.match(error('2017-07-01', '2023-07-31'), /^Please describe one continuous trip\./);
+  assert.equal(Schema.isOneTrip({ daysOnTrail: 217 }), true);
+  assert.equal(Schema.isOneTrip({ daysOnTrail: 2220 }), false);
+  assert.equal(Schema.isOneTrip({ daysOnTrail: null }), true, 'unknown days: kept');
+});

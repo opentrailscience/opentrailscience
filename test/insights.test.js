@@ -146,3 +146,12 @@ test('"Make your own chart": one row per hike, numbers only, never in submission
   assert.deepEqual(rows, sorted);
   assert.equal(rows[0][fields.indexOf('weightChangeLbs') + 1], -10);
 });
+
+test('a hike spanning several trips (before 1.14.0) is counted, but left out of every chart', () => {
+  const hike = (i, extra) => Object.assign({ trail: 'CT', baseWeightLbs: 10 + i, daysOnTrail: 30, totalDistanceMiles: 486, averageDailyMiles: 16, completionStatus: 'continuous_purist' }, extra);
+  const records = [hike(1), hike(2), hike(3), hike(4, { daysOnTrail: 2220, totalDistanceMiles: 491, averageDailyMiles: 0.2, completionStatus: 'section_hike' })];
+  const result = computeInsights(records);
+  assert.equal(result.total, 4, 'the page still says how many hikes there are');
+  assert.deepEqual(result.describe.spread.daysOnTrail.long, [30, 30, 30], 'the six-year span is not drawn');
+  assert.equal(result.byTrail.CT.total, 3);
+});

@@ -7,6 +7,7 @@
 const { compareToPeers, compareAll, COMPARISON_FIELDS } = require('../../../public/lib/survey-stats');
 const { COLLECTIONS } = require('./db');
 const { publicFilter } = require('./dataset');
+const Schema = require('../../../public/lib/survey-schema');
 
 const PEER_CACHE_MS = 10 * 60 * 1000;
 const peerCache = new WeakMap(); // db -> { at, records }
@@ -15,7 +16,9 @@ async function peers(db) {
   let cached = peerCache.get(db);
   if (!cached || Date.now() - cached.at > PEER_CACHE_MS) {
     const projection = Object.fromEntries(COMPARISON_FIELDS.map(f => [f, 1]));
-    cached = { at: Date.now(), records: await db.collection(COLLECTIONS.surveys).find(publicFilter(), { projection }).toArray() };
+    // Compared only with hikes that are one continuous trip (Schema.isOneTrip).
+    const all = await db.collection(COLLECTIONS.surveys).find(publicFilter(), { projection }).toArray();
+    cached = { at: Date.now(), records: all.filter(Schema.isOneTrip) };
     peerCache.set(db, cached);
   }
   return cached;

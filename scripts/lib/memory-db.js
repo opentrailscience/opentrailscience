@@ -3,7 +3,7 @@
  * uses. Lets tests and `npm run dev` work without a database.
  *
  * Supported: insertOne, insertMany, find (projection, sort, skip, limit,
- * toArray), findOne, updateOne and findOneAndUpdate ($set, $inc, $setOnInsert,
+ * toArray), findOne, updateOne and findOneAndUpdate ($set, $inc, $unset, $setOnInsert,
  * upsert; returnDocument 'after'),
  * countDocuments, createIndex (no-op), deleteOne, deleteMany.
  * Query operators: equality, $ne, $exists, $gte, $gt, $lte, $lt.
@@ -58,7 +58,8 @@ function project(doc, projection) {
 function applyUpdate(doc, update) {
   Object.entries(update.$set || {}).forEach(([key, value]) => { doc[key] = value; });
   Object.entries(update.$inc || {}).forEach(([key, value]) => { doc[key] = (doc[key] || 0) + value; });
-  Object.keys(update).filter(op => !['$set', '$inc', '$setOnInsert'].includes(op)).forEach(op => {
+  Object.keys(update.$unset || {}).forEach(key => { delete doc[key]; });
+  Object.keys(update).filter(op => !['$set', '$inc', '$unset', '$setOnInsert'].includes(op)).forEach(op => {
     throw new Error(`memory-db: unsupported update operator ${op}`);
   });
 }

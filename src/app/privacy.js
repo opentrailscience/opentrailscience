@@ -54,6 +54,10 @@ export function initPrivacyPage() {
         forgetMySubmission(code);
         if (state.stats) renderStats(state.stats);
         markInsightsStale();
+      } else if (body.removed) {
+        // A hike I removed already (it didn't fit the survey): the apology in normal text, not as an error.
+        result.className = 'mt-3 text-sm text-ink';
+        result.textContent = body.error;
       } else {
         result.className = 'mt-3 text-sm text-red-strong';
         result.textContent = errorText(res, body.error, `Deletion failed (HTTP ${res.status}).`);

@@ -337,7 +337,9 @@ function describe(records) {
  * comparisons without groups smaller than MIN_GROUP (at most 8 rows per chart); the
  * correlations only from MIN_HIKES_FOR_LINKS hikes on.
  */
-function computeInsights(records) {
+function computeInsights(allRecords) {
+  // Hikes that span more than one trip (a section hike over years, before 1.14.0) would distort every chart.
+  const records = allRecords.filter(Schema.isOneTrip);
   const charts = {};
   for (const [id, rowsOf] of Object.entries(CHARTS)) {
     charts[id] = rowsOf(records)
@@ -352,7 +354,7 @@ function computeInsights(records) {
     if (trail && !String(trail).startsWith('Other ') && own.length >= MIN_TRAIL_FILTER) byTrail[trail] = Object.assign({ total: own.length }, describe(own));
   }
   return {
-    total: records.length,
+    total: allRecords.length, // every hike in the dataset (the page says how many); the charts leave the above out
     describe: describe(records),
     byTrail,
     charts,

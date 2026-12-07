@@ -8,7 +8,7 @@
 const { getDb } = require('./db');
 const { json, methodNotAllowed, readJsonBody } = require('./http');
 const { isThrottled } = require('./spam');
-const { findByCode } = require('./deletion');
+const { findByCode, removedMessage } = require('./deletion');
 const { comparisonFor } = require('./peers');
 const { toPublicRecord } = require('./dataset');
 
@@ -34,7 +34,12 @@ exports.handler = async (event) => {
 
   try {
     const record = await findByCode(db, parsed.body.code);
-    if (!record) return json(404, { success: false, error: 'No hike found for this code. Please check it and try again.' });
+    if (!record) {
+      // A hike I removed (it didn't fit the survey): tell its owner why.
+      const removed = await removedMessage(db, parsed.body.code);
+      if (removed) return json(410, { success: false, removed: true, error: removed });
+      return json(404, { success: false, error: 'No hike found for this code. Please check it and try again.' });
+    }
     const { comparison, comparisonAll, table } = await comparisonFor(db, record, record._id);
     return json(200, { success: true, data: toPublicRecord(record), comparison, comparisonAll, table });
   } catch (err) {

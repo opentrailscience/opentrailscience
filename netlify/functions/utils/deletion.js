@@ -36,11 +36,40 @@ async function createDeletionCode(db, surveyId) {
 
 /** The hike belonging to `code` (with its _id), or null. */
 async function findByCode(db, code) {
+  const entry = await codeEntry(db, code);
+  if (!entry || !entry.surveyId) return null;
+  return db.collection(COLLECTIONS.surveys).findOne({ _id: entry.surveyId });
+}
+
+async function codeEntry(db, code) {
   const normalized = normalizeCode(code);
   if (!/^[0-9A-HJKMNP-TV-Z]{16}$/.test(normalized)) return null;
-  const entry = await db.collection(COLLECTIONS.deletionCodes).findOne({ codeHash: hashCode(normalized) });
-  if (!entry) return null;
-  return db.collection(COLLECTIONS.surveys).findOne({ _id: entry.surveyId });
+  return db.collection(COLLECTIONS.deletionCodes).findOne({ codeHash: hashCode(normalized) });
+}
+
+// A hike I removed because it doesn't fit the survey keeps only its code's hash and the reason, so its owner
+// can be told why when they use the code (no answers, no date). scripts/remove-multi-trip.js.
+const REMOVED_MESSAGES = {
+  multi_trip: "Hey, I'm really sorry for not making this clearer in the survey: a section hike can only be shared as one trip, not spread out over several years. That's why your answers were removed from the dataset. You're very welcome to share your hike again for one section, for example your longest."
+};
+
+/** Why the hike belonging to `code` was removed (a message for its owner), or null. */
+async function removedMessage(db, code) {
+  const entry = await codeEntry(db, code);
+  return entry && !entry.surveyId && entry.removedReason ? REMOVED_MESSAGES[entry.removedReason] || null : null;
+}
+
+/** Removes a hike that doesn't fit the survey: its answers go, its code stays with the reason (removedMessage). */
+async function removeForReason(db, surveyId, reason) {
+  if (!REMOVED_MESSAGES[reason]) throw new Error(`unknown reason: ${reason}`);
+  await db.collection(COLLECTIONS.surveys).deleteOne({ _id: surveyId });
+  await db.collection(COLLECTIONS.deletionCodes).updateOne({ surveyId }, { $set: { removedReason: reason }, $unset: { surveyId: '' } });
+}
+
+/** Deletes what is left of a removed hike's code (its owner used it on the privacy page). */
+async function forgetCode(db, code) {
+  const entry = await codeEntry(db, code);
+  if (entry && !entry.surveyId) await db.collection(COLLECTIONS.deletionCodes).deleteOne({ _id: entry._id });
 }
 
 /** Deletes the record belonging to `code`. Returns true if something was deleted. */
@@ -49,10 +78,10 @@ async function deleteByCode(db, code) {
   if (!/^[0-9A-HJKMNP-TV-Z]{16}$/.test(normalized)) return false;
   const codes = db.collection(COLLECTIONS.deletionCodes);
   const entry = await codes.findOne({ codeHash: hashCode(normalized) });
-  if (!entry) return false;
+  if (!entry || !entry.surveyId) return false;
   await db.collection(COLLECTIONS.surveys).deleteOne({ _id: entry.surveyId });
   await codes.deleteOne({ codeHash: entry.codeHash });
   return true;
 }
 
-module.exports = { generateCode, normalizeCode, hashCode, createDeletionCode, findByCode, deleteByCode };
+module.exports = { generateCode, normalizeCode, hashCode, createDeletionCode, findByCode, deleteByCode, removedMessage, removeForReason, forgetCode, REMOVED_MESSAGES };
