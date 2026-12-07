@@ -29,7 +29,7 @@ exports.handler = async (event) => {
   // (it covers the list of questions) and be dropped as a bot. Tell the hiker
   // to reload instead; their draft is kept in the browser.
   if (body.schemaVersion !== undefined && body.schemaVersion !== SCHEMA_VERSION) {
-    return json(409, { success: false, outdated: true, errors: ['The survey was updated while you were filling it in. Please reload the page: your answers are saved.'] });
+    return json(409, { success: false, outdated: true, errors: ['The survey was updated while you were filling it in. Please reload the page: your answers are saved in this browser.'] });
   }
 
   // Bots get the same success response as people so they don't adapt.
@@ -52,7 +52,7 @@ exports.handler = async (event) => {
   // is shown: a real person can simply press Submit again.
   const turnstile = await checkTurnstile(body.turnstileToken, clientIp(event));
   if (turnstile === 'missing') {
-    return json(400, { success: false, errors: ['The bot check is missing. Please reload the page and submit again: your answers are saved.'] });
+    return json(400, { success: false, errors: ['The bot check is missing. Please reload the page and submit again: your answers are saved in this browser.'] });
   }
   if (turnstile === 'failed') {
     return json(400, { success: false, errors: ["Cloudflare's bot check didn't go through. Please press Submit again."] });
