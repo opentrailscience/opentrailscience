@@ -385,11 +385,13 @@
       });
       const track = el('div', 'relative mt-2 border-b border-line');
       track.style.height = `${lanes.length * 9 + 6}px`;
-      dots.forEach(d => {
+      dots.forEach((d, i) => {
         const dot = el('span', 'chart-swatch absolute w-2.5 h-2.5 rounded-full');
         dot.style.left = `calc(${d.pos}% - 5px)`;
         dot.style.bottom = `${d.lane * 9 + 2}px`;
         dot.style.backgroundColor = g.color;
+        // A group with `labels` says what each dot is, on hover, focus or tap: "1,800 mi: Achilles tendinitis".
+        if (g.labels) dotLabel(track, dot, `${spec.format(g.values[i])}${g.joiner || ': '}${g.labels[i]}`);
         track.appendChild(dot);
       });
       const mid = median(g.values);
@@ -424,10 +426,38 @@
 
   const longLabel = miles => `Long trails (${fmt(miles, 'mi', 0)} or more)`;
 
-  function spreadGroups(data, longMiles) {
+  /** A dot that shows what it is: a small label above it on hover, keyboard focus or tap. */
+  function dotLabel(track, dot, text) {
+    dot.classList.add('cursor-pointer');
+    dot.tabIndex = 0;
+    dot.setAttribute('role', 'img');
+    dot.setAttribute('aria-label', text);
+    const tip = el('span', 'hidden absolute z-10 pointer-events-none whitespace-nowrap px-2 py-1 rounded-md text-xs bg-sunken text-ink border border-line', text);
+    const show = () => {
+      track.querySelectorAll('.dot-label').forEach(t => t.classList.add('hidden'));
+      tip.classList.remove('hidden');
+      tip.style.bottom = `calc(${dot.style.bottom} + 16px)`;
+      // Kept inside the chart: anchored left near the left edge, right near the right edge.
+      const pos = parseFloat(dot.style.left.replace('calc(', ''));
+      tip.style.left = pos > 60 ? '' : `calc(${pos}% - 6px)`;
+      tip.style.right = pos > 60 ? `calc(${100 - pos}% - 6px)` : '';
+    };
+    const hide = () => tip.classList.add('hidden');
+    tip.classList.add('dot-label');
+    dot.addEventListener('pointerenter', show);
+    dot.addEventListener('pointerleave', hide);
+    dot.addEventListener('focus', show);
+    dot.addEventListener('blur', hide);
+    dot.addEventListener('click', show); // phones: a tap shows it, another tap elsewhere hides it
+    track.appendChild(tip);
+  }
+
+  function spreadGroups(data, longMiles, label) {
+    // Each dot's trail, when insights.json has them (older files have the values only).
+    const trails = list => (list && label ? { labels: list.map(code => label('trail', code)), joiner: ' · ' } : {});
     return [
-      { key: 'long', label: longLabel(longMiles), values: (data && data.long) || [] },
-      { key: 'short', label: `Shorter trails`, values: (data && data.short) || [] }
+      Object.assign({ key: 'long', label: longLabel(longMiles), values: (data && data.long) || [] }, trails(data && data.longTrails)),
+      Object.assign({ key: 'short', label: `Shorter trails`, values: (data && data.short) || [] }, trails(data && data.shortTrails))
     ].filter(g => g.values.length).map(g => Object.assign(g, { color: GROUP_COLOR[g.key] }));
   }
 
@@ -770,7 +800,7 @@
     grid = section(container, 'Hike by hike', `One dot per hike, with long trails (${fmt(longMiles, 'mi', 0)} or more) and shorter ones apart. The dark line marks the median: half the hikes are below it, half above.`);
     SPREADS.forEach(spec => {
       const box = card(spec.title, spec.subtitle);
-      const groups = spreadGroups(d.spread && d.spread[spec.id], longMiles);
+      const groups = spreadGroups(d.spread && d.spread[spec.id], longMiles, label);
       if (!groups.length) empty(box);
       // Days on trail: long and shorter hikes are so different that each group gets its own scale.
       else if (spec.ownScales) groups.forEach(g => renderDots(box, spec, [g]));
@@ -815,8 +845,12 @@
 
       const where = card('When injuries happened', 'Distance into the hike, one dot per injured hiker.');
       if (d.health.injury.miles.length) {
-        renderDots(where, { title: 'When injuries happened', unit: 'mi', format: v => fmt(v, 'mi', 0) },
-          [{ key: 'all', label: 'Injured hikers', values: d.health.injury.miles, color: GROUP_COLOR.all }]);
+        // Each dot says which injuries it is (insights.json from now on; older files have the distances only).
+        const dots = d.health.injury.dots;
+        const group = dots
+          ? { key: 'all', label: 'Injured hikers', values: dots.map(p => p.miles), labels: dots.map(p => p.injuries.map(v => label('injuryLocations', v)).join(', ')), color: GROUP_COLOR.all }
+          : { key: 'all', label: 'Injured hikers', values: d.health.injury.miles, color: GROUP_COLOR.all };
+        renderDots(where, { title: 'When injuries happened', unit: 'mi', format: v => fmt(v, 'mi', 0) }, [group]);
       } else empty(where);
       grid.appendChild(where);
 

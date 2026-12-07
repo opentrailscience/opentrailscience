@@ -226,7 +226,11 @@ const values = (list, read) => list.map(read).filter(isNum).sort((a, b) => a - b
 
 /** Every hike's value, long and short trails apart (sorted, so the order says nothing about who). */
 function spread(records, read) {
-  return { long: values(records.filter(isLong), read), short: values(records.filter(r => !isLong(r)), read) };
+  // With each value its hike's trail, in the same order, so a dot can say which trail it is (both are in
+  // the hike's public row anyway). Sorted by value, so the order says nothing about who answered when.
+  const group = list => list.map(r => ({ v: read(r), trail: r.trail })).filter(p => isNum(p.v)).sort((a, b) => a.v - b.v);
+  const long = group(records.filter(isLong)), short = group(records.filter(r => !isLong(r)));
+  return { long: long.map(p => p.v), short: short.map(p => p.v), longTrails: long.map(p => p.trail), shortTrails: short.map(p => p.trail) };
 }
 
 /** Each hike's daily distance in the weeks it was on trail, for the hikes with at least two known weeks. */
@@ -297,7 +301,10 @@ function describe(records) {
     rampUp: rampUp(records),
     health: {
       injury: { answered: records.filter(r => typeof r.severeInjuryOccurred === 'boolean').length, yes: injured.length,
-        locations: counts(injured, 'injuryLocations'), miles: values(injured, r => r.injuryMilestoneMiles) },
+        locations: counts(injured, 'injuryLocations'), miles: values(injured, r => r.injuryMilestoneMiles),
+        // Each injured hike's distance with its injuries, for the dots (both are in the hike's public row anyway).
+        dots: injured.filter(r => isNum(r.injuryMilestoneMiles)).map(r => ({ miles: r.injuryMilestoneMiles, injuries: r.injuryLocations || [] }))
+          .sort((a, b) => a.miles - b.miles) },
       illness: { answered: records.filter(r => typeof r.gotSick === 'boolean').length, yes: sick.length, types: counts(sick, 'illnessTypes') }
     },
     endings: {

@@ -32,6 +32,9 @@ test('injuries are counted among the injured hikers, most common first', () => {
   assert.deepEqual([injury.yes, injury.answered], [6, 10]);
   assert.deepEqual(injury.locations, { answered: 6, rows: [{ key: 'hip_flexor', n: 6 }, { key: 'ankle_sprain', n: 3 }] });
   assert.deepEqual(injury.miles, [100, 200, 300, 400, 500, 600], 'sorted, so the order says nothing about who');
+  assert.deepEqual(injury.dots.map(d => d.miles), injury.miles, 'the dots: the same distances, sorted');
+  assert.deepEqual(injury.dots[0], { miles: 100, injuries: ['hip_flexor'] });
+  assert.deepEqual(injury.dots[5], { miles: 600, injuries: ['hip_flexor', 'ankle_sprain'] });
 });
 
 test('the descriptions count every answer and keep long and short trails apart', () => {
@@ -43,7 +46,8 @@ test('the descriptions count every answer and keep long and short trails apart',
   const { describe } = computeInsights(records);
   assert.deepEqual(describe.sample.trail.rows, [{ key: 'PCT', n: 2 }, { key: 'TMB', n: 1 }]);
   assert.deepEqual(describe.gear.backpackType, { answered: 3, rows: [{ key: 'frameless', n: 2 }, { key: 'framed', n: 1 }] });
-  assert.deepEqual(describe.spread.baseWeightLbs, { long: [10, 14], short: [22] });
+  assert.deepEqual([describe.spread.baseWeightLbs.long, describe.spread.baseWeightLbs.short], [[10, 14], [22]]);
+  assert.equal(describe.spread.baseWeightLbs.longTrails.length, 2, 'each dot\'s trail, in the same order');
   // Only hikes with at least two known weeks; the TMB hike has one.
   assert.deepEqual(describe.rampUp.map(h => h.miles), [[12, 15, null, null], [18, 20, 22, null]]);
 });
