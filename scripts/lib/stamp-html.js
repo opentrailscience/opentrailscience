@@ -25,7 +25,7 @@ function stampHtml(html, count, date) {
   const day = date.toISOString().slice(0, 10);
   let out = html;
   out = setText(out, 'first50-count', `${Math.min(count, FIRST_HIKERS_GOAL)} of ${FIRST_HIKERS_GOAL} hikers so far`);
-  out = setText(out, 'insights-meta', `${count} ${count === 1 ? 'hike' : 'hikes'} in the dataset`);
+  out = setText(out, 'insights-meta', `${count} ${count === 1 ? 'hike' : 'hikes'}`);
   out = setText(out, 'dataset-meta', [`${count} public ${count === 1 ? 'record' : 'records'}`, `schema v${Schema.SCHEMA_VERSION}`, 'CC0 1.0 public domain', `updated ${day}`].join(' • '));
   out = setText(out, 'preview-pagination-info', count ? `Showing rows 1 - ${Math.min(count, PREVIEW_ROWS)} of ${count}` : 'No matching records');
   // Google Dataset Search reads this block: when it last changed, and how many hikes it holds.

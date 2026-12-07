@@ -25,6 +25,8 @@
   const TRAILS_WITH_COLOR = ['PCT', 'AT', 'CDT', 'CT', 'TMB', 'KUN', 'TA', 'CDS']; // the cairn's trails, plus the Camino // as on the home page; the rest grey
   const ACCENTS = ['var(--sage)', 'var(--terracotta)', 'var(--blue)', 'var(--yellow)', 'var(--teal)', 'var(--lavender)', 'var(--pink)'];
   const accent = i => ACCENTS[i % ACCENTS.length];
+  /** Answers that have no colour of their own: one calm colour, the most common answer a shade darker. */
+  const calm = rows => { const top = Math.max(...rows.map(r => r.n)); return row => (row.n === top ? 'var(--chart-calm-top)' : 'var(--chart-calm)'); };
   const trailColor = key => `var(--chart-trail-${TRAILS_WITH_COLOR.includes(key) ? key.toLowerCase() : 'other'})`;
   // Long and short trails in the dot plots and the first four weeks.
   const GROUP_COLOR = { long: 'var(--blue)', short: 'var(--sage)', all: 'var(--terracotta)' };
@@ -85,8 +87,8 @@
   const SPREADS = [
     { id: 'baseWeightLbs', title: 'Base weight', subtitle: 'Pack weight without food, water and fuel.', unit: 'lb', format: v => fmt(v, 'lb') },
     { id: 'averageDailyMiles', title: 'Daily distance', subtitle: 'Distance divided by days on trail, zero days included.', unit: 'mi/day', format: v => `${fmt(v, 'mi')} a day` },
-    { id: 'daysOnTrail', title: 'Days on trail', subtitle: 'From the first day to the last.', unitWord: 'days', format: v => `${Math.round(v)} days` },
-    { id: 'weightChangeLbs', title: 'Body weight change', subtitle: 'After the hike compared with before.', unit: 'lb', format: v => signed(v, 'lb') },
+    { id: 'daysOnTrail', title: 'Days on trail', subtitle: 'Each group on its own scale.', unitWord: 'days', ownScales: true, format: v => `${Math.round(v)} days` },
+    { id: 'weightChangeLbs', title: 'Body weight change', unit: 'lb', format: v => signed(v, 'lb') },
   ];
 
   // --- Building blocks ------------------------------------------------------------
@@ -109,64 +111,55 @@
     return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
   }
 
+  // The tables behind the charts of the section being built: one "Show the numbers" at its end.
+  let numbers = null; // { panel, tables: [{ title, node }] }
+  let figureTitle = ''; // the chart whose table comes next
+
+  /** A chart as a figure: a title over a thin line, at its natural height (no box). */
   function card(title, subtitle) {
-    const box = el('div', 'card p-6 relative flex flex-col');
+    figureTitle = title;
+    const box = el('div', 'chart-figure relative flex flex-col min-w-0 border-t border-line pt-4');
     box.appendChild(el('h3', 'font-bold', title));
     if (subtitle) box.appendChild(el('p', 'text-xs text-muted mt-1', subtitle));
     return box;
   }
 
-  // Sections open and close by their title; the first one starts open, and which ones are open
-  // survives a re-render (switching units). Wide screens: one bar of titles, built like the mi · lb |
-  // km · kg switch, with the open sections under it, each with its heading. Phones: each title is a
-  // full-width button with its section right under it.
-  const openSections = new Set(['Who answered']);
-  let sectionBar = null; // the bar on wide screens, made by render()
-  let sectionGrids = []; // every section's grid, to centre a lone last card (render())
-
-  /** A last card without a partner (an odd number of half-width cards) sits centred under the pair above. */
-  function centreLoneCards() {
-    sectionGrids.forEach(grid => {
-      const half = [...grid.children].filter(c => !c.classList.contains('lg:col-span-2'));
-      const last = grid.lastElementChild;
-      if (half.length > 1 && half.length % 2 === 1 && half.includes(last)) {
-        last.classList.add('lg:col-span-2', 'lg:w-[calc(50%-0.75rem)]', 'lg:justify-self-center');
-      }
+  /** Puts the section's tables under one "Show the numbers" at its end. */
+  function flushNumbers() {
+    if (!numbers || !numbers.tables.length) { numbers = null; return; }
+    const details = el('details', 'mt-8 text-xs');
+    details.appendChild(el('summary', 'inline-flex items-center min-h-11 cursor-pointer text-sm font-semibold text-secondary hover:text-ink underline underline-offset-4', 'Show the numbers'));
+    const list = el('div', 'grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-6 mt-3');
+    numbers.tables.forEach(({ title, node }) => {
+      const item = el('div', 'min-w-0');
+      item.append(el('h4', 'text-xs font-bold text-ink-soft', title), node);
+      list.appendChild(item);
     });
+    details.appendChild(list);
+    numbers.panel.appendChild(details);
+    numbers = null;
   }
-  const BAR_ON = 'px-3.5 py-1.5 rounded-md text-sm font-bold bg-brand text-on-color transition';
-  const BAR_OFF = 'px-3.5 py-1.5 rounded-md text-sm font-bold text-secondary hover:text-ink transition';
+
+  let sectionNav = null; // the row of section links above the charts (#insights-nav)
 
   function section(container, title, intro) {
+    flushNumbers();
     const id = `insights-${title.toLowerCase().replace(/[^a-z]+/g, '-')}`;
-    const tab = el('button', BAR_OFF, title);
-    tab.type = 'button';
-    tab.setAttribute('aria-controls', id);
-    sectionBar.appendChild(tab);
-    const heading = el('h2', 'lg:hidden');
-    const toggle = el('button', 'card !block w-full text-left px-4 py-3 text-base font-bold', title);
-    toggle.type = 'button';
-    toggle.setAttribute('aria-controls', id);
-    heading.appendChild(toggle);
-    const panel = el('section', 'insights-section pt-2 pb-6 lg:pt-10 lg:pb-0');
+    if (sectionNav) {
+      const link = el('a', 'inline-flex items-center min-h-11 text-sm font-semibold text-secondary hover:text-ink underline underline-offset-4 decoration-[var(--color-line)] hover:decoration-current', title);
+      link.href = `#${id}`;
+      // Scrolled to here, not followed: the router would read the #hash as an old link.
+      link.addEventListener('click', event => { event.preventDefault(); document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      sectionNav.appendChild(link);
+    }
+    const panel = el('section', 'insights-section pt-12 scroll-mt-24');
     panel.id = id;
-    panel.appendChild(el('h2', 'hidden lg:block text-2xl font-extrabold text-center', title));
-    if (intro) panel.appendChild(el('p', 'text-sm text-muted mt-1 max-w-3xl mx-auto text-center', intro));
-    const grid = el('div', 'grid grid-cols-1 lg:grid-cols-2 gap-6 mt-5');
+    panel.appendChild(el('h2', 'text-2xl font-extrabold', title));
+    if (intro) panel.appendChild(el('p', 'text-sm text-muted mt-1 max-w-3xl', intro));
+    const grid = el('div', 'grid grid-cols-1 lg:grid-cols-2 lg:items-start gap-x-12 gap-y-10 mt-6');
     panel.appendChild(grid);
-    sectionGrids.push(grid);
-    const show = open => {
-      panel.hidden = !open;
-      tab.className = open ? BAR_ON : BAR_OFF;
-      // The phone button filled like the bar's (set here: .card's own colours would win over classes).
-      toggle.style.backgroundColor = open ? 'var(--color-brand)' : '';
-      toggle.style.color = open ? 'var(--color-on-color)' : '';
-      [tab, toggle].forEach(b => b.setAttribute('aria-expanded', String(open)));
-      if (open) openSections.add(title); else openSections.delete(title);
-    };
-    [tab, toggle].forEach(b => b.addEventListener('click', () => show(panel.hidden)));
-    show(openSections.has(title));
-    container.append(heading, panel);
+    container.appendChild(panel);
+    numbers = { panel, tables: [] };
     return grid;
   }
 
@@ -174,12 +167,10 @@
     box.appendChild(el('p', 'mt-6 text-sm text-muted', 'Not enough answers for this chart yet.'));
   }
 
+  /** A chart's table: listed under the section's "Show the numbers" (flushNumbers). */
   function table(headers, rows) {
-    // mt-auto: 'Show table' sits at the bottom of every card, at the same height in a row.
-    const details = el('details', 'mt-auto pt-4 text-xs');
-    details.appendChild(el('summary', 'cursor-pointer text-muted hover:text-ink-soft', 'Show table'));
     const wrap = el('div', 'overflow-x-auto');
-    const t = el('table', 'mt-2 w-full text-left');
+    const t = el('table', 'mt-1 w-full text-left');
     const head = el('tr', 'text-muted border-b border-subtle');
     headers.forEach(h => head.appendChild(el('th', 'py-1.5 pr-3 font-medium', h)));
     t.appendChild(head);
@@ -189,8 +180,8 @@
       t.appendChild(tr);
     });
     wrap.appendChild(t);
-    details.appendChild(wrap);
-    return details;
+    if (numbers) numbers.tables.push({ title: figureTitle, node: wrap });
+    return document.createDocumentFragment(); // nothing in the chart itself
   }
 
   function legend(entries) {
@@ -255,7 +246,7 @@
       item.tabIndex = 0;
       item.setAttribute('aria-label', `${row.label}: ${text.value}, ${text.n}`);
 
-      const label = el('div', 'text-xs text-secondary sm:text-right truncate', row.label);
+      const label = el('div', 'text-xs text-secondary sm:text-right break-words', row.label);
       label.title = row.label;
 
       // Bar area: hairline baseline on the left, value at the bar's tip.
@@ -351,8 +342,8 @@
     if (!rows.length) empty(box);
     else {
       const of = opts.of || data.answered;
-      const chart = { unit: '%', nLabel: opts.nLabel || 'hikers', color: opts.color, foldSingles: opts.foldSingles };
       const shares = rows.map((r, i) => ({ key: r.key, label: opts.label(r.key), value: Math.round((r.n / of) * 100), n: r.n, of, index: i }));
+      const chart = { unit: '%', nLabel: opts.nLabel || 'hikers', color: opts.color || calm(shares), foldSingles: opts.foldSingles };
       (opts.pie ? renderPie : renderBars)(box, chart, shares);
     }
     grid.appendChild(box);
@@ -447,12 +438,17 @@
     const unit = unitName('mi');
     // Drawn at about the width it is shown (the card spans both columns), so the 12px labels stay 12px.
     const W = Math.round(Math.min(1100, Math.max(300, window.innerWidth - 90))), H = W < 560 ? 240 : 300, L = 60, R = 36, T = 12, B = 34;
-    const top = Math.max(5, Math.ceil(Math.max(...hikes.flatMap(h => h.miles.filter(v => v !== null))) / 5) * 5);
+    // Round ticks (0, 10, 20, 30 …), the top one above the highest week.
+    const highest = Math.max(...hikes.flatMap(h => h.miles.filter(v => v !== null)));
+    const { step } = niceTicks(0, highest, 3, true);
+    const top = Math.max(step, Math.ceil(highest / step) * step);
+    const yTicks = [];
+    for (let v = 0; v <= top + 1e-9; v += step) yTicks.push(Math.round(v * 1e6) / 1e6);
     const x = i => L + (i * (W - L - R)) / 3;
     const y = v => T + (1 - v / top) * (H - T - B);
     const chart = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'mt-5 w-full h-auto', role: 'img' });
 
-    [0, top / 2, top].forEach(v => {
+    yTicks.forEach(v => {
       const grid = svg('line', { x1: L, x2: W - R, y1: y(v), y2: y(v) });
       grid.style.stroke = 'var(--soft-border)';
       const label = svg('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 12 });
@@ -710,7 +706,7 @@
       if (strong) {
         const unitText = spec => (spec.unit === '%' ? ' percentage points' : spec.unit ? ` ${unitName(spec.unit)}` : spec.many ? ` ${spec.many}` : '');
         const per = ax.unit === '%' ? 'percentage point' : ax.unit ? unitName(ax.unit) : ax.one || 'step';
-        const maths = el('div', 'fit-formula mt-4 flex flex-wrap items-baseline gap-x-8 gap-y-2 text-ink [&_math]:text-xl');
+        const maths = el('div', 'fit-formula mt-4 flex flex-wrap items-baseline gap-x-8 gap-y-2 text-ink [&_math]:text-base');
         maths.append(formula(ax, ay, fit), fitStats(fit));
         maths.setAttribute('aria-label', `Dashed line (least squares): ${ay.label} = ${sig(fit.intercept)} ${fit.slope < 0 ? 'minus' : 'plus'} ${sig(Math.abs(fit.slope))} times ${ax.label}; r = ${sig(fit.r)}, R squared = ${sig(fit.r * fit.r)}, ${fit.n} hikes.`);
         // The key: what the symbols stand for (with the unit shown), then the slope in words.
@@ -748,42 +744,37 @@
     const d = insights.describe || {};
     const longMiles = d.longTrailMiles || 400;
     container.replaceChildren();
-    // The bar of section titles (wide screens), then the sections (see section()).
-    sectionGrids = [];
-    sectionBar = el('div', 'hidden lg:flex flex-wrap justify-center gap-1 w-fit max-w-full mx-auto rounded-lg p-1 bg-surface border border-line');
-    sectionBar.setAttribute('role', 'group');
-    sectionBar.setAttribute('aria-label', 'Sections');
-    const sections = el('div', 'flex flex-col gap-y-3 lg:gap-y-0');
-    container.append(sectionBar, sections);
-    container = sections;
+    // All sections one after another, with a link to each in the row above them (#insights-nav).
+    sectionNav = document.getElementById('insights-nav');
+    if (sectionNav) sectionNav.replaceChildren();
+    numbers = null;
 
-    let grid = section(container, 'Who answered', 'The hikes in the dataset so far, by trail, year, home region and age.');
+    let grid = section(container, 'Who answered');
     if (d.sample) {
       // Pies for a few answers that split everyone (one each), bars for the rest; laid out so a pie
       // never sits next to or under another pie (two columns on wide screens).
       countCard(grid, 'Trail', null, d.sample.trail, { label: v => label('trail', v), color: row => trailColor(row.key), foldSingles: 'trails' });
-      countCard(grid, 'Home region', null, d.sample.homeRegion, { label: v => label('homeRegion', v), color: row => accent(row.index), pie: true });
-      countCard(grid, 'Year of the hike', null, d.sample.hikeYear, { label: String, color: () => 'var(--sage)' });
-      countCard(grid, 'Age at the start of the hike', null, d.sample.ageBand, { label: v => label('ageBand', v), color: () => 'var(--sage)' });
+      countCard(grid, 'Home region', null, d.sample.homeRegion, { label: v => label('homeRegion', v) });
+      countCard(grid, 'Year of the hike', null, d.sample.hikeYear, { label: String });
+      countCard(grid, 'Age at the start of the hike', null, d.sample.ageBand, { label: v => label('ageBand', v) });
     }
 
     grid = section(container, 'What people used');
-    // In this order pies and bars alternate like a chessboard: pie | bar, bar | pie, pie | bar, bar.
     const gearTitles = { shelterType: 'Shelter', footwearCategory: 'Footwear', waterFiltration: 'Water treatment', backpackType: 'Backpack', trekkingPoleUsage: 'Trekking poles', cookSystem: 'Food and cooking', sleepPadType: 'Sleeping pad' };
     Object.entries(gearTitles).forEach(([field, title]) => {
-      const name = v => (field === 'shelterType' && v === 'indoors' ? 'Huts and hotels'
-        : field === 'sleepPadType' && v === 'none_indoors' ? 'No pad (hotels, huts)' : label(field, v));
-      const pie = ['shelterType', 'backpackType', 'trekkingPoleUsage'].includes(field);
-      // Trekking poles starts further along the palette, so its pie doesn't look like the backpack one.
-      const shift = field === 'trekkingPoleUsage' ? 2 : 0;
-      if (d.gear && d.gear[field]) countCard(grid, title, null, d.gear[field], { label: name, color: row => accent(row.index + shift), pie });
+      const name = v => (field === 'shelterType' && v === 'indoors' ? 'Huts, refuges or hotels'
+        : field === 'sleepPadType' && v === 'none_indoors' ? 'No pad (huts, refuges or hotels)' : label(field, v));
+      if (d.gear && d.gear[field]) countCard(grid, title, null, d.gear[field], { label: name });
     });
 
     grid = section(container, 'Hike by hike', `One dot per hike, with long trails (${fmt(longMiles, 'mi', 0)} or more) and shorter ones apart. The dark line marks the median: half the hikes are below it, half above.`);
     SPREADS.forEach(spec => {
       const box = card(spec.title, spec.subtitle);
       const groups = spreadGroups(d.spread && d.spread[spec.id], longMiles);
-      if (!groups.length) empty(box); else renderDots(box, spec, groups);
+      if (!groups.length) empty(box);
+      // Days on trail: long and shorter hikes are so different that each group gets its own scale.
+      else if (spec.ownScales) groups.forEach(g => renderDots(box, spec, [g]));
+      else renderDots(box, spec, groups);
       grid.appendChild(box);
     });
 
@@ -794,11 +785,12 @@
     ratings.forEach(v => { byRating[v] = (byRating[v] || 0) + 1; });
     countCard(grid, 'Enjoyment', 'How much hikers enjoyed their hike, from 1 to 10.',
       { answered: ratings.length, rows: Object.keys(byRating).map(Number).sort((a, b) => b - a).map(v => ({ key: v, n: byRating[v] })) },
-      { label: v => `${v} out of 10`, color: () => 'var(--yellow)' });
+      { label: v => `${v} out of 10` });
 
     if (d.points && d.points.rows.length) {
       grid = section(container, 'Make your own chart', 'One dot per hike. Choose what goes on each axis.');
-      const box = el('div', 'card p-6 relative flex flex-col lg:col-span-2');
+      const box = el('div', 'chart-figure relative flex flex-col min-w-0 border-t border-line pt-4 lg:col-span-2');
+      figureTitle = 'Make your own chart';
       renderPickTwo(box, d.points, longMiles, label);
       grid.appendChild(box);
     }
@@ -811,12 +803,13 @@
 
     grid = section(container, 'Injuries and illness');
     if (d.health) {
-      const injury = card('Trail-altering injuries', 'Injuries that changed or ended the hike. One hiker can report several.');
+      const injury = card('Injuries that changed the hike', 'Including ones that ended it. One hiker can report several.');
       headline(injury, d.health.injury.yes, d.health.injury.answered, 'hikers had one.');
       if (d.health.injury.locations.rows.length) {
-        renderBars(injury, { unit: '%', nLabel: 'injured hikers', color: row => accent(row.index) }, d.health.injury.locations.rows.map((r, i) => ({
+        const rows = d.health.injury.locations.rows.map((r, i) => ({
           key: r.key, label: label('injuryLocations', r.key), value: Math.round((r.n / d.health.injury.yes) * 100), n: r.n, of: d.health.injury.yes, index: i
-        })));
+        }));
+        renderBars(injury, { unit: '%', nLabel: 'injured hikers', color: calm(rows) }, rows);
       }
       grid.appendChild(injury);
 
@@ -830,9 +823,10 @@
       const illness = card('Illness', 'Getting sick on the trail. One hiker can report several kinds.');
       headline(illness, d.health.illness.yes, d.health.illness.answered, 'hikers got sick.');
       if (d.health.illness.types.rows.length) {
-        renderBars(illness, { unit: '%', nLabel: 'sick hikers', color: row => accent(row.index) }, d.health.illness.types.rows.map((r, i) => ({
+        const rows = d.health.illness.types.rows.map((r, i) => ({
           key: r.key, label: label('illnessTypes', r.key), value: Math.round((r.n / d.health.illness.yes) * 100), n: r.n, of: d.health.illness.yes, index: i
-        })));
+        }));
+        renderBars(illness, { unit: '%', nLabel: 'sick hikers', color: calm(rows) }, rows);
       }
       grid.appendChild(illness);
     }
@@ -840,9 +834,9 @@
     grid = section(container, 'How hikes ended');
     if (d.endings) {
       countCard(grid, 'Outcome', null, d.endings.outcome, { label: v => label('completionStatus', v), color: row => `var(--chart-outcome-${row.key})`, pie: true });
-      countCard(grid, 'Why hikers left the trail, skipped parts or flip-flopped', 'The main reason, as each hiker chose it.', d.endings.quitReason, { label: v => label('quitReason', v), color: row => accent(row.index) });
-      countCard(grid, 'Seriously thought about quitting: finished', null, d.endings.consideredQuittingFinished, { label: v => label('consideredQuitting', v), color: () => 'var(--sage)' });
-      countCard(grid, 'Seriously thought about quitting: didn’t hike every mile', null, d.endings.consideredQuittingNotEveryMile, { label: v => label('consideredQuitting', v), color: () => 'var(--terracotta)' });
+      countCard(grid, 'Why hikers left the trail, skipped parts or flip-flopped', 'The main reason, as each hiker chose it.', d.endings.quitReason, { label: v => label('quitReason', v) });
+      countCard(grid, 'Thoughts of quitting, among hikers who finished', null, d.endings.consideredQuittingFinished, { label: v => label('consideredQuitting', v), color: () => 'var(--sage)' });
+      countCard(grid, 'Thoughts of quitting, among hikers who didn’t hike every mile', null, d.endings.consideredQuittingNotEveryMile, { label: v => label('consideredQuitting', v), color: () => 'var(--terracotta)' });
     }
 
     // Comparisons between groups: only once insights.json has them (30 hikes per group).
@@ -856,7 +850,7 @@
         grid.appendChild(box);
       });
     }
-    centreLoneCards();
+    flushNumbers();
   }
 
   // Accent per card (rank 1-3): the validated outcome colors, per theme.

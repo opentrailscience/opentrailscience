@@ -29,17 +29,19 @@ export async function loadInsights() {
     if (res.ok) insights = await res.json();
   } catch (err) { /* handled below */ }
   if (!insights || !insights.charts) {
-    $('insights-meta').textContent = 'The dataset could not be loaded right now. Please try again later.';
+    $('insights-error').hidden = false;
     return;
   }
+  $('insights-error').hidden = true;
   insightsLoaded = true;
 
   const mine = mySubmissionsAfter(insights.generatedAt);
   const total = insights.total + mine.length;
   const early = total < FIRST_HIKERS_GOAL;
-  $('insights-meta').textContent = `${total} ${total === 1 ? 'hike' : 'hikes'} in the dataset`;
+  $('insights-meta').textContent = `${total} ${total === 1 ? 'hike' : 'hikes'}`;
   $('insights-locked').classList.toggle('hidden', !early);
   $('insights-charts').classList.toggle('hidden', early);
+  $('insights-toolbar').classList.toggle('hidden', early);
   $('insights-units').hidden = early; // the attribute: its inline-flex class would win over .hidden
   // While locked: no thank-you line and no feedback box; the code lookup alone, centred under the locked card.
   $('insights-thanks').hidden = early;

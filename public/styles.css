@@ -142,6 +142,10 @@
     --chart-trail-ta: var(--pink);
     --chart-trail-cds: var(--pink); /* shared with Te Araroa until it has hikes (docs/TODO.md) */
     --chart-trail-other: #8b938c;
+    /* Answers without a colour of their own (Insights): matplotlib's "Blues", light bars and the most
+       common answer in tab:blue. */
+    --chart-calm: #9ecae1;
+    --chart-calm-top: #1f77b4;
     --chart-injury-feet: var(--sage);
     --chart-injury-legs: var(--terracotta);
     --chart-injury-back: var(--blue);

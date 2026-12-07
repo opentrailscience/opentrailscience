@@ -252,7 +252,7 @@ test('Netlify builds write the real counts into the page for readers without Jav
   const html = fs.readFileSync(require('path').join(__dirname, '../public/index.html'), 'utf8');
   const out = stampHtml(html, 30, new Date('2026-11-24T12:00:00Z'));
   assert.match(out, /id="first50-count"[^>]*>30 of 50 hikers so far</);
-  assert.match(out, /id="insights-meta"[^>]*>30 hikes in the dataset</);
+  assert.match(out, /id="insights-meta"[^>]*>30 hikes</);
   assert.match(out, /id="dataset-meta"[^>]*>30 public records • schema v[\d.]+ • CC0 1.0 public domain • updated 2026-11-24</);
   assert.match(out, /id="preview-pagination-info"[^>]*>Showing rows 1 - 8 of 30</);
   const ld = JSON.parse(out.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
