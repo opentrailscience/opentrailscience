@@ -169,6 +169,18 @@
 
   /** A chart's table: listed under the section's "Show the numbers" (flushNumbers). */
   function table(headers, rows) {
+    if (numbers) numbers.tables.push({ title: figureTitle, node: tableNode(headers, rows) });
+    return document.createDocumentFragment(); // nothing in the chart itself
+  }
+
+  /** A place in "Show the numbers" that a chart refills when it is redrawn (Make your own chart). */
+  function numbersSlot() {
+    const slot = el('div');
+    if (numbers) numbers.tables.push({ title: figureTitle, node: slot });
+    return slot;
+  }
+
+  function tableNode(headers, rows) {
     const wrap = el('div', 'overflow-x-auto');
     const t = el('table', 'mt-1 w-full text-left');
     const head = el('tr', 'text-muted border-b border-subtle');
@@ -180,8 +192,7 @@
       t.appendChild(tr);
     });
     wrap.appendChild(t);
-    if (numbers) numbers.tables.push({ title: figureTitle, node: wrap });
-    return document.createDocumentFragment(); // nothing in the chart itself
+    return wrap;
   }
 
   function legend(entries) {
@@ -463,8 +474,8 @@
 
   // --- The first four weeks -------------------------------------------------------
 
-  function renderRampUp(box, stored, longMiles) {
-    const hikes = stored.map(h => ({ long: h.long, miles: h.miles.map(v => (v === null ? null : round1(inUnit(v, 'mi')))) }));
+  function renderRampUp(box, stored, longMiles, label) {
+    const hikes = stored.map(h => ({ long: h.long, trail: h.trail, miles: h.miles.map(v => (v === null ? null : round1(inUnit(v, 'mi')))) }));
     const unit = unitName('mi');
     // Drawn at about the width it is shown (the card spans both columns), so the 12px labels stay 12px.
     const W = Math.round(Math.min(1100, Math.max(300, window.innerWidth - 90))), H = W < 560 ? 240 : 300, L = 60, R = 36, T = 12, B = 34;
@@ -505,7 +516,36 @@
       p.style.opacity = opacity;
       return p;
     };
-    hikes.forEach(h => chart.appendChild(path(h.miles, GROUP_COLOR[h.long ? 'long' : 'short'], 1.5, 0.5)));
+    const lines = hikes.map(h => chart.appendChild(path(h.miles, GROUP_COLOR[h.long ? 'long' : 'short'], 1.5, 0.5)));
+    // Each line says whose trail it is, on hover or tap: "Colorado Trail: 12 · 14 · 15 · 16 mi a day".
+    if (label && hikes.some(h => h.trail)) {
+      box.classList.add('relative');
+      const tip = el('div', 'hidden absolute z-10 pointer-events-none whitespace-nowrap px-2 py-1 rounded-md text-xs bg-sunken text-ink border border-line');
+      hikes.forEach((h, i) => {
+        if (!h.trail) return;
+        const hit = path(h.miles, 'transparent', 12, 1); // a wider, invisible line that is easier to point at
+        hit.style.pointerEvents = 'stroke';
+        hit.style.cursor = 'pointer';
+        const text = `${label('trail', h.trail)}: ${h.miles.map(v => (v === null ? '–' : v)).join(' · ')} ${unit} a day`;
+        const show = event => {
+          lines.forEach(l => { l.style.opacity = 0.5; l.setAttribute('stroke-width', 1.5); });
+          lines[i].style.opacity = 1;
+          lines[i].setAttribute('stroke-width', 3);
+          tip.textContent = text;
+          tip.classList.remove('hidden');
+          const r = box.getBoundingClientRect();
+          const left = Math.min(Math.max(0, event.clientX - r.left + 10), r.width - tip.offsetWidth);
+          tip.style.left = `${left}px`;
+          tip.style.top = `${event.clientY - r.top - 36}px`;
+        };
+        hit.addEventListener('pointerenter', show);
+        hit.addEventListener('pointermove', show);
+        hit.addEventListener('click', show);
+        hit.addEventListener('pointerleave', () => { tip.classList.add('hidden'); lines[i].style.opacity = 0.5; lines[i].setAttribute('stroke-width', 1.5); });
+        chart.appendChild(hit);
+      });
+      box.appendChild(tip);
+    }
 
     const groups = [['long', longLabel(longMiles)], ['short', 'Shorter trails']]
       .map(([key, label]) => {
@@ -562,7 +602,9 @@
     overallEnjoymentRating: { sym: ['Joy'], label: 'Enjoyment (1 to 10)', decimals: 0, one: 'enjoyment point', many: 'enjoyment points' }
   };
   // The choice survives a re-render (switching units): kept here, not in the page.
-  const picked = { x: 'daysOnTrail', y: 'totalZeroDays' };
+  const picked = { x: 'daysOnTrail', y: 'totalZeroDays', colour: 'long', trails: null }; // trails: the ones coloured (Colour: Trail)
+  // "Colour by": long or shorter trail, or one of the answers in insights.json's points.kinds.
+  const COLOUR_BY = [['long', 'Long or shorter trail'], ['trail', 'Trail'], ['completionStatus', 'Outcome'], ['shelterType', 'Shelter'], ['footwearCategory', 'Footwear']];
   // A line is drawn only for a strong link: |r| of 0.5 or more (from 3 hikes, see linearFit).
   const LINE_MIN_R = 0.5;
 
@@ -638,7 +680,25 @@
       return wrap;
     };
     controls.append(pick('x', 'Across'), pick('y', 'Up'));
+    // Colour by: only the answers this insights.json has (older files: long or shorter only).
+    const colourBy = COLOUR_BY.filter(([key]) => key === 'long' || (points.kinds || []).includes(key));
+    if (!colourBy.some(([key]) => key === picked.colour)) picked.colour = 'long';
+    if (colourBy.length > 1) {
+      const wrap = el('label', 'flex items-center gap-2 text-sm max-w-full');
+      wrap.appendChild(el('span', 'font-semibold text-ink-soft', 'Colour'));
+      const select = el('select', 'field field-compact sm:text-xs min-w-0 max-w-full');
+      Object.entries({ autocomplete: 'off', 'data-1p-ignore': '', 'data-lpignore': 'true', 'data-bwignore': '', 'data-form-type': 'other' })
+        .forEach(([k, v]) => select.setAttribute(k, v));
+      colourBy.forEach(([key, text]) => select.appendChild(Object.assign(el('option', '', text), { value: key })));
+      select.value = picked.colour;
+      select.addEventListener('change', () => { picked.colour = select.value; draw(); });
+      wrap.appendChild(select);
+      controls.appendChild(wrap);
+    }
+    // The name and colour of each kind of answer (trail, outcome, shelter, footwear).
+    const kindName = (kind, v) => (v === null ? 'Unknown' : v === 'other-trails' ? 'Other trails' : kind === 'shelterType' && v === 'indoors' ? 'Huts, refuges or hotels' : label(kind, v));
     box.append(controls, plot);
+    const numbersOfChart = numbersSlot(); // follows the axes (draw())
 
     function draw() {
       plot.replaceChildren();
@@ -647,8 +707,30 @@
       const ansX = answerOf(picked.x), ansY = answerOf(picked.y);
       const show = (spec, v) => (spec.ordered ? answerOf(spec === ax ? picked.x : picked.y)(v)
         : spec.plain ? String(v) : spec.signed ? signed(v, spec.unit, spec.decimals) : fmt(v, spec.unit, spec.decimals ?? 1));
-      const hikes = points.rows.filter(r => r[xi] !== null && r[yi] !== null)
-        .map(r => ({ long: r[0] === 1, x: inUnit(r[xi], ax.unit), y: inUnit(r[yi], ay.unit), rawX: r[xi], rawY: r[yi] }));
+      const ki = picked.colour === 'long' ? -1 : (points.kinds || []).indexOf(picked.colour);
+      const hikes = points.rows.map((r, i) => ({ r, kind: ki >= 0 ? points.kindRows[i][ki] : null })).filter(({ r }) => r[xi] !== null && r[yi] !== null)
+        .map(({ r, kind }) => ({ long: r[0] === 1, kind, x: inUnit(r[xi], ax.unit), y: inUnit(r[yi], ay.unit), rawX: r[xi], rawY: r[yi] }));
+      // Each kind's colour: trails and outcomes their own (as everywhere), shelter and footwear the accents, most common first.
+      const byCount = list => [...new Set(list)].sort((a, b) => hikes.filter(h => h.kind === b).length - hikes.filter(h => h.kind === a).length);
+      const allKinds = ki < 0 ? [] : byCount(hikes.map(h => h.kind));
+      // Colour: Trail: only the trails picked get a colour (the most common one at first), the rest are "Other trails".
+      const byTrail = picked.colour === 'trail';
+      if (byTrail && !picked.trails) picked.trails = new Set(allKinds.filter(k => k !== null).slice(0, 1));
+      if (byTrail) hikes.forEach(h => { h.trail = h.kind; if (!picked.trails.has(h.kind)) h.kind = 'other-trails'; });
+      const kindsShown = byTrail ? [...byCount(hikes.map(h => h.kind)).filter(k => k !== 'other-trails'), ...(hikes.some(h => h.kind === 'other-trails') ? ['other-trails'] : [])] : allKinds;
+      // A picked trail without its own colour gets an accent no picked trail with its own colour uses.
+      const ownColour = code => TRAILS_WITH_COLOR.includes(code);
+      // The accent behind each trail colour (styles.css); the AT's green is closest to sage.
+      const TRAIL_ACCENT = { PCT: 'var(--terracotta)', AT: 'var(--sage)', CDT: 'var(--blue)', CT: 'var(--yellow)', TMB: 'var(--lavender)', KUN: 'var(--teal)', TA: 'var(--pink)', CDS: 'var(--pink)' };
+      const taken = new Set(kindsShown.filter(ownColour).map(k => TRAIL_ACCENT[k]));
+      const spare = ACCENTS.filter(c => !taken.has(c));
+      const trailColourOf = code => (ownColour(code) ? trailColor(code)
+        : spare.length ? spare[kindsShown.filter(k => k !== 'other-trails' && !ownColour(k)).indexOf(code) % spare.length] : 'var(--chart-trail-other)');
+      const colourOf = h => (ki < 0 ? GROUP_COLOR[h.long ? 'long' : 'short']
+        : h.kind === null || h.kind === 'other-trails' ? 'var(--chart-trail-other)'
+        : byTrail ? trailColourOf(h.kind)
+        : picked.colour === 'completionStatus' ? `var(--chart-outcome-${h.kind})`
+        : accent(kindsShown.filter(k => k !== null).indexOf(h.kind)));
       if (hikes.length < 2) { empty(plot); return; }
 
       // Drawn at about the width it is shown, so the 12px labels stay 12px on phones too.
@@ -696,19 +778,20 @@
       const xLabel = muted(svg('text', { x: (L + W - R) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 12 }));
       xLabel.textContent = `${ax.label}${unitOf(ax)}`;
       chart.appendChild(xLabel);
-      // Hikes with the same two answers (and kind of trail) share one dot, larger for more hikes.
+      // Hikes with the same two answers (and the same colour) share one dot, larger for more hikes.
       const same = new Map();
       hikes.forEach(h => {
-        const k = `${h.long}|${h.rawX}|${h.rawY}`;
+        const k = `${ki < 0 ? h.long : h.kind}|${h.rawX}|${h.rawY}`;
         if (same.has(k)) same.get(k).n += 1; else same.set(k, Object.assign({ n: 1 }, h));
       });
       [...same.values()].sort((a, b) => b.n - a.n).forEach(h => {
         const dot = svg('circle', { cx: sx.at(h.x), cy: sy.at(h.y), r: Math.min(12, 6 + 2 * (h.n - 1)), 'stroke-width': 1.5 });
-        dot.style.fill = GROUP_COLOR[h.long ? 'long' : 'short'];
+        dot.style.fill = colourOf(h);
+        if (h.kind === 'other-trails') dot.style.fillOpacity = '0.45';
         dot.style.stroke = 'var(--strong-border)';
         dot.style.fillOpacity = '0.85';
         const tip = svg('title');
-        tip.textContent = `${ax.label}: ${show(ax, h.rawX)} · ${ay.label}: ${show(ay, h.rawY)}${h.n > 1 ? ` · ${h.n} hikes` : ''}`;
+        tip.textContent = `${ki < 0 ? '' : `${kindName(picked.colour, h.kind)} · `}${ax.label}: ${show(ax, h.rawX)} · ${ay.label}: ${show(ay, h.rawY)}${h.n > 1 ? ` · ${h.n} hikes` : ''}`;
         dot.appendChild(tip);
         chart.appendChild(dot);
       });
@@ -731,7 +814,26 @@
       const groups = [['long', longLabel(longMiles)], ['short', 'Shorter trails']]
         .map(([key, text]) => ({ key, n: hikes.filter(h => h.long === (key === 'long')).length, text }))
         .filter(g => g.n);
-      plot.appendChild(legend(groups.map(g => ({ label: `${g.text} · ${g.n} ${g.n === 1 ? 'hike' : 'hikes'}`, color: GROUP_COLOR[g.key] }))));
+      if (ki < 0) plot.appendChild(legend(groups.map(g => ({ label: `${g.text} · ${g.n} ${g.n === 1 ? 'hike' : 'hikes'}`, color: GROUP_COLOR[g.key] }))));
+      else plot.appendChild(legend(kindsShown.map(k => {
+        const n = hikes.filter(h => h.kind === k).length;
+        return { label: `${kindName(picked.colour, k)} · ${n} ${n === 1 ? 'hike' : 'hikes'}`, color: colourOf({ kind: k }) };
+      })));
+      if (byTrail) {
+        // Which trails get a colour: one button per trail in the chart, most hikes first.
+        const pickRow = el('div', 'mt-3 flex flex-wrap items-center gap-2');
+        pickRow.appendChild(el('span', 'text-xs font-semibold text-ink-soft mr-1', 'Colour these trails:'));
+        const hikesOn = code => hikes.filter(h => h.trail === code).length;
+        [...new Set(hikes.map(h => h.trail))].filter(code => code !== null).sort((x, y) => hikesOn(y) - hikesOn(x)).forEach(code => {
+          const on = picked.trails.has(code);
+          const pill = el('button', `select-pill px-3 py-1.5 text-xs${on ? ' active' : ''}`, label('trail', code));
+          pill.type = 'button';
+          pill.setAttribute('aria-pressed', String(on));
+          pill.addEventListener('click', () => { if (on) picked.trails.delete(code); else picked.trails.add(code); draw(); });
+          pickRow.appendChild(pill);
+        });
+        plot.appendChild(pickRow);
+      }
       if (same.size < hikes.length) plot.appendChild(el('p', 'text-xs text-muted mt-2', 'A larger dot is several hikes with the same two answers.'));
       if (strong) {
         const unitText = spec => (spec.unit === '%' ? ' percentage points' : spec.unit ? ` ${unitName(spec.unit)}` : spec.many ? ` ${spec.many}` : '');
@@ -754,7 +856,9 @@
         plot.appendChild(el('p', 'text-xs text-muted mt-3', 'No straight line for answers without numbers (like age bands).'));
       }
       const sorted = [...hikes].sort((a, b) => a.rawX - b.rawX || a.rawY - b.rawY);
-      plot.appendChild(table([ax.label, ay.label, 'Trail'], sorted.map(h => [show(ax, h.rawX), show(ay, h.rawY), h.long ? 'Long' : 'Shorter'])));
+      const colourColumn = ki < 0 ? [] : [COLOUR_BY.find(([key]) => key === picked.colour)[1]];
+      numbersOfChart.replaceChildren(tableNode([ax.label, ay.label, 'Trail', ...colourColumn],
+        sorted.map(h => [show(ax, h.rawX), show(ay, h.rawY), h.long ? 'Long' : 'Shorter', ...(ki < 0 ? [] : [kindName(picked.colour, h.kind)])])));
     }
     draw();
   }
@@ -767,11 +871,57 @@
     box.appendChild(p);
   }
 
+  // The trail filter: '' for every hike, or a trail with its own charts in insights.byTrail.
+  let trailFilter = '';
+  let lastRender = null; // the arguments of the last render(), to draw again for another trail
+
+  /** The "Trail" dropdown next to the section links (#insights-filter). */
+  function trailFilterControl(trails, label) {
+    const host = document.getElementById('insights-filter');
+    if (!host) return;
+    host.replaceChildren();
+    const codes = Object.keys(trails).sort((a, b) => trails[b].total - trails[a].total);
+    if (!codes.length) return;
+    const wrap = el('label', 'flex items-center gap-2 text-sm');
+    wrap.appendChild(el('span', 'font-semibold text-ink-soft', 'Trail'));
+    const select = el('select', 'field field-compact sm:text-xs min-w-0');
+    Object.entries({ autocomplete: 'off', 'data-1p-ignore': '', 'data-lpignore': 'true', 'data-bwignore': '', 'data-form-type': 'other' })
+      .forEach(([k, v]) => select.setAttribute(k, v));
+    select.appendChild(Object.assign(el('option', '', 'All trails'), { value: '' }));
+    codes.forEach(code => select.appendChild(Object.assign(el('option', '', `${label('trail', code)} (${trails[code].total} hikes)`), { value: code })));
+    select.value = trailFilter;
+    select.addEventListener('change', () => { trailFilter = select.value; if (lastRender) render(...lastRender); });
+    wrap.appendChild(select);
+    host.appendChild(wrap);
+  }
+
+  /** "A typical Colorado Trail hike so far: 486 mi in 31 days, 14 lb base weight, 2 zero days." (medians) */
+  function typicalHike(d, name) {
+    const col = field => {
+      const i = d.points ? d.points.fields.indexOf(field) + 1 : 0;
+      const vals = i ? d.points.rows.map(r => r[i]).filter(v => v !== null).sort((a, b) => a - b) : [];
+      return vals.length ? median(vals) : null;
+    };
+    const miles = col('totalDistanceMiles'), days = col('daysOnTrail'), base = col('baseWeightLbs'), zeros = col('totalZeroDays');
+    const parts = [];
+    if (miles !== null && days !== null) parts.push(`${fmt(miles, 'mi', 0)} in ${Math.round(days)} days`);
+    if (base !== null) parts.push(`${fmt(base, 'lb')} base weight`);
+    if (zeros !== null) parts.push(`${Math.round(zeros)} zero ${Math.round(zeros) === 1 ? 'day' : 'days'}`);
+    const p = el('p', 'pt-8 text-base text-ink-soft');
+    p.append(el('strong', 'font-semibold text-ink', `A typical ${name} hike so far: `), document.createTextNode(`${parts.join(', ')}.`));
+    return p;
+  }
+
   /** Draws everything from insights.json ({ total, describe, charts, correlations }). */
   function render(container, insights, options) {
     const label = (options && options.label) || ((field, value) => String(value));
     metric = !!options && options.unitSystem === 'metric';
-    const d = insights.describe || {};
+    lastRender = [container, insights, options];
+    // The trail filter: the whole page for one trail (insights.byTrail), or every hike.
+    const trails = insights.byTrail || {};
+    if (trailFilter && !trails[trailFilter]) trailFilter = '';
+    const d = (trailFilter ? trails[trailFilter] : insights.describe) || {};
+    trailFilterControl(trails, label);
     const longMiles = d.longTrailMiles || 400;
     container.replaceChildren();
     // All sections one after another, with a link to each in the row above them (#insights-nav).
@@ -779,11 +929,13 @@
     if (sectionNav) sectionNav.replaceChildren();
     numbers = null;
 
+    if (trailFilter) container.appendChild(typicalHike(d, label('trail', trailFilter)));
+
     let grid = section(container, 'Who answered');
     if (d.sample) {
       // Pies for a few answers that split everyone (one each), bars for the rest; laid out so a pie
       // never sits next to or under another pie (two columns on wide screens).
-      countCard(grid, 'Trail', null, d.sample.trail, { label: v => label('trail', v), color: row => trailColor(row.key), foldSingles: 'trails' });
+      if (!trailFilter) countCard(grid, 'Trail', null, d.sample.trail, { label: v => label('trail', v), color: row => trailColor(row.key), foldSingles: 'trails' });
       countCard(grid, 'Home region', null, d.sample.homeRegion, { label: v => label('homeRegion', v) });
       countCard(grid, 'Year of the hike', null, d.sample.hikeYear, { label: String });
       countCard(grid, 'Age at the start of the hike', null, d.sample.ageBand, { label: v => label('ageBand', v) });
@@ -827,7 +979,7 @@
 
     grid = section(container, 'The first four weeks');
     const ramp = card('Daily distance in the first four weeks', 'Average distance a day in each week, for the hikes with at least two weeks answered.');
-    if (!d.rampUp || d.rampUp.length < 2) empty(ramp); else renderRampUp(ramp, d.rampUp, longMiles);
+    if (!d.rampUp || d.rampUp.length < 2) empty(ramp); else renderRampUp(ramp, d.rampUp, longMiles, label);
     ramp.classList.add('lg:col-span-2');
     grid.appendChild(ramp);
 

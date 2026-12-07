@@ -20,6 +20,9 @@ const MIN_HIKES_FOR_LINKS = 300;
 // Hikes of at least this distance count as long trails (the PCT, the AT, the GR10, …);
 // shorter ones (the TMB, the GR20, the JMT, …) are shown apart so the two don't mix.
 const LONG_TRAIL_MILES = 400; // as the survey's "Veteran thru-hiker" (400+ miles)
+// A trail gets its own set of charts on the Insights page (the trail filter) from this many hikes.
+// The "Other" choices are many different trails, so they don't get one.
+const MIN_TRAIL_FILTER = 3;
 
 function numbers(list, key) {
   return list.map(r => r[key]).filter(v => typeof v === 'number' && Number.isFinite(v));
@@ -237,7 +240,7 @@ function spread(records, read) {
 function rampUp(records) {
   const weeks = ['week1DailyMiles', 'week2DailyMiles', 'week3DailyMiles', 'week4DailyMiles'];
   return records
-    .map(r => ({ long: isLong(r), miles: weeks.map(w => (isNum(r[w]) ? r[w] : null)) }))
+    .map(r => ({ long: isLong(r), trail: r.trail, miles: weeks.map(w => (isNum(r[w]) ? r[w] : null)) }))
     .filter(h => h.miles.filter(isNum).length >= 2)
     .sort((a, b) => (a.miles[0] ?? 0) - (b.miles[0] ?? 0) || (a.miles[3] ?? 0) - (b.miles[3] ?? 0));
 }
@@ -252,6 +255,15 @@ const POINT_FIELDS = ['baseWeightLbs', 'maxHeavyLoadLbs', 'preTrailWeightLbs', '
   'overallEnjoymentRating', 'sleepQualityRating', 'hoursSleepPerNight', 'averageCalories', 'percentHikingAlone', 'shoePairsUsed',
   ...ORDERED_POINT_FIELDS];
 
+// The answers "Make your own chart" can colour its dots by (each hike's public row has them).
+const POINT_KINDS = ['trail', 'completionStatus', 'shelterType', 'footwearCategory'];
+const KIND_OF = {
+  trail: r => r.trail,
+  completionStatus: r => r.completionStatus,
+  shelterType: r => (r.sleepLocation === 'huts_refuges' ? 'indoors' : r.shelterType),
+  footwearCategory: r => r.footwearCategory
+};
+
 /** Each hike's answers to POINT_FIELDS (null if unknown), with 1 first for a long trail; sorted, so the order says nothing about who. */
 function points(records) {
   const read = { weightChangeLbs: weightChange };
@@ -259,13 +271,17 @@ function points(records) {
     const values = Schema.FIELDS_BY_NAME[f].values;
     read[f] = r => (values.includes(r[f]) ? values.indexOf(r[f]) : null);
   });
-  const rows = records.map(r => [isLong(r) ? 1 : 0, ...POINT_FIELDS.map(f => {
-    const v = read[f] ? read[f](r) : r[f];
-    return isNum(v) ? Math.round(v * 10) / 10 : null;
-  })]);
+  const entries = records.map(r => ({
+    row: [isLong(r) ? 1 : 0, ...POINT_FIELDS.map(f => {
+      const v = read[f] ? read[f](r) : r[f];
+      return isNum(v) ? Math.round(v * 10) / 10 : null;
+    })],
+    // For "Colour by": the answers the dots can be coloured by, in the same order as the rows.
+    kinds: POINT_KINDS.map(k => KIND_OF[k](r) ?? null)
+  }));
   const key = v => (v === null ? -Infinity : v);
-  rows.sort((a, b) => { for (let i = 0; i < a.length; i++) if (key(a[i]) !== key(b[i])) return key(a[i]) - key(b[i]); return 0; });
-  return { fields: POINT_FIELDS, rows };
+  entries.sort((a, b) => { for (let i = 0; i < a.row.length; i++) if (key(a.row[i]) !== key(b.row[i])) return key(a.row[i]) - key(b.row[i]); return 0; });
+  return { fields: POINT_FIELDS, rows: entries.map(e => e.row), kinds: POINT_KINDS, kindRows: entries.map(e => e.kinds) };
 }
 
 // Thru-hikes that didn't cover every mile: ended early, or reached the end but skipped parts.
@@ -329,13 +345,20 @@ function computeInsights(records) {
       .slice(0, 8);
   }
   const links = records.length >= MIN_HIKES_FOR_LINKS;
+  // The trail filter: each named trail with enough hikes, described on its own.
+  const byTrail = {};
+  for (const trail of new Set(records.map(r => r.trail))) {
+    const own = records.filter(r => r.trail === trail);
+    if (trail && !String(trail).startsWith('Other ') && own.length >= MIN_TRAIL_FILTER) byTrail[trail] = Object.assign({ total: own.length }, describe(own));
+  }
   return {
     total: records.length,
     describe: describe(records),
+    byTrail,
     charts,
     correlations: links ? computeCorrelations(records) : [],
     comparisonsTried: links ? CANDIDATES.length : 0
   };
 }
 
-module.exports = { computeInsights, computeCorrelations, scoreAllPairs, MIN_GROUP, MIN_HIKES_FOR_LINKS, LONG_TRAIL_MILES, MIN_PAIRS, MIN_SPLIT_GROUP, MIN_STRENGTH };
+module.exports = { computeInsights, computeCorrelations, scoreAllPairs, MIN_GROUP, MIN_HIKES_FOR_LINKS, LONG_TRAIL_MILES, MIN_TRAIL_FILTER, MIN_PAIRS, MIN_SPLIT_GROUP, MIN_STRENGTH };
