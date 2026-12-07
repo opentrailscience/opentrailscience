@@ -253,3 +253,22 @@ test('every required question shows a red * in the form', () => {
     .map(f => f.name);
   assert.deepEqual(missing, []);
 });
+
+test('one definition of a long hike: the experience question and the Insights split use the same miles', () => {
+  const { LONG_TRAIL_MILES } = require('../netlify/functions/utils/insights');
+  const veteran = (html.match(/Already finished a thru-hike of <span data-imperial="(\d+)\+ mi"/) || [])[1];
+  const multiWeek = (html.match(/Trips of a week or more, below <span data-imperial="(\d+) mi"/) || [])[1];
+  assert.equal(Number(veteran), LONG_TRAIL_MILES, '"Veteran thru-hiker" and the Insights cut-off');
+  assert.equal(Number(multiWeek), LONG_TRAIL_MILES, '"Multi-week treks" ends where "Veteran" starts');
+});
+
+test('distances in the survey text follow the unit switch (both units given, miles shown first)', () => {
+  const spans = [...html.matchAll(/<span data-imperial="([^"]+)" data-metric="([^"]+)">([^<]*)<\/span>/g)];
+  assert.ok(spans.length >= 3, 'the nero hint and the two experience options');
+  for (const [, imperial, metric, shown] of spans) {
+    assert.match(imperial, / mi$/); assert.match(metric, / km$/); assert.equal(shown, imperial);
+  }
+  const survey = html.slice(html.indexOf('id="view-survey"'), html.indexOf('id="view-success"'));
+  const plain = survey.replace(/<!--[\s\S]*?-->/g, '').replace(/<span data-imperial[^>]*>[^<]*<\/span>/g, '').replace(/data-hint="[^"]*"/g, '');
+  assert.doesNotMatch(plain.replace(/<[^>]+>/g, ' '), /\b\d[\d,]* ?mi\b \(\d|mileage/, 'no "10 mi (16 km)" pairs or "mileage" left in plain text');
+});

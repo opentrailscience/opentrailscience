@@ -91,6 +91,8 @@ export function restoreDraft() {
       card.click();
     } else if (toggle) {
       $(`btn-${toggle.name}-${value === 'true' ? 'yes' : 'no'}`).click();
+    } else if (el.type === 'range' && Number(value) < Number(el.min)) {
+      // Saved on an older scale (sleep quality was 0 to 10 before 1.13.0): asked again, not moved to 1.
     } else {
       el.value = value;
       el.dispatchEvent(new Event(el.type === 'range' ? 'input' : 'change'));
@@ -177,7 +179,7 @@ export function initSurveyReset() {
     window.scrollTo({ top: 0, behavior: scrollMode() });
     showToast('Cleared. Starting fresh.');
   });
-  // "sharing your first" in the note for experienced thru-hikers does the same.
+  // The link in the note for hikers with an earlier long hike ("sharing your first") does the same.
   $('btn-share-first-hike').addEventListener('click', () => $('btn-add-another-hike').click());
   $('btn-add-another-hike').addEventListener('click', () => {
     clearDraft();

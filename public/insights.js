@@ -529,7 +529,7 @@
     totalElevationGainFt: { sym: ['Elev'], label: 'Elevation gain', unit: 'ft', decimals: 0 },
     averageCalories: { sym: ['kcal'], label: 'Calories eaten per day', decimals: 0, one: 'calorie a day', many: 'calories a day' },
     hoursSleepPerNight: { sym: ['Sleep'], label: 'Hours of sleep per night', one: 'hour of sleep', many: 'hours of sleep' },
-    sleepQualityRating: { sym: ['Q', 'sleep'], label: 'Sleep quality (0 to 10)', decimals: 0, one: 'sleep quality point', many: 'sleep quality points' },
+    sleepQualityRating: { sym: ['Q', 'sleep'], label: 'Sleep quality (1 to 10)', decimals: 0, one: 'sleep quality point', many: 'sleep quality points' },
     percentHikingAlone: { sym: ['Alone'], label: 'Time hiking alone', unit: '%', decimals: 0 },
     painkillerUse: { label: 'Painkillers', ordered: ['never', 'sometimes', 'daily'] },
     consideredQuitting: { label: 'Seriously thought about quitting', ordered: ['never', 'once_or_twice', 'several_times', 'almost_constantly'] },
@@ -746,7 +746,7 @@
     const label = (options && options.label) || ((field, value) => String(value));
     metric = !!options && options.unitSystem === 'metric';
     const d = insights.describe || {};
-    const longMiles = d.longTrailMiles || 300;
+    const longMiles = d.longTrailMiles || 400;
     container.replaceChildren();
     // The bar of section titles (wide screens), then the sections (see section()).
     sectionGrids = [];

@@ -26,6 +26,12 @@ export function statusBadge(status) {
   return `<span class="${statusBadgeClass(status)}">${escapeHtml(STATUS_LABELS[status] || status || '')}</span>`;
 }
 
+// The thank-you note for hikers who had done a long hike before this one.
+const FIRST_HIKE_NOTE = {
+  previous_thru_hike: { lead: "It seems this wasn't your first thru-hike.", link: 'sharing your first' },
+  multi_week_trips: { lead: "It seems you've already done a multi-week trek.", link: 'sharing it' }
+};
+
 export function populateSuccessCard(data) {
   const set = (id, text) => {
     const el = $(id);
@@ -48,8 +54,13 @@ export function populateSuccessCard(data) {
   set('summary-zero-days', data.totalZeroDays === 1 ? '1 day' : orDash(data.totalZeroDays, ' days'));
   set('summary-enjoyment', orDash(data.overallEnjoymentRating, ' / 10'));
   renderAllAnswers(data);
-  // Not their first thru-hike: ask for the first one too (hidden again when looking up a hike later).
-  $('first-hike-note').classList.toggle('hidden', data.priorExperience !== 'previous_thru_hike');
+  // Not their first long hike: ask for the earlier one too (hidden again when looking up a hike later).
+  const earlier = FIRST_HIKE_NOTE[data.priorExperience];
+  $('first-hike-note').classList.toggle('hidden', !earlier);
+  if (earlier) {
+    $('first-hike-lead').textContent = earlier.lead;
+    $('btn-share-first-hike').textContent = earlier.link;
+  }
 }
 
 // --- ALL MY ANSWERS: every stored column of the hike, as on the dataset page ---

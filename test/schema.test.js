@@ -415,3 +415,25 @@ test('the form has no type="number" fields (they refuse a decimal comma), but th
     assert.match(tag, /inputmode="(decimal|numeric)"/, field.input);
   }
 });
+
+test('1.13.0: at least 70 mi planned, with a plain message in the hiker\'s units', () => {
+  const error = (miles, unitSystem) => (Schema.validateSurvey({ plannedDistanceMiles: miles }, { unitSystem, fields: ['plannedDistanceMiles'] }).fieldErrors || {}).plannedDistanceMiles;
+  assert.equal(error(50, 'imperial'), 'The survey is for hikes of at least 70 mi');
+  assert.equal(error(112 / 1.60934, 'metric'), 'The survey is for hikes of at least 113 km');
+  assert.equal(error(70, 'imperial'), undefined);
+  assert.match(error(20000, 'imperial'), /between 70 mi and 10000 mi/, 'too long keeps the range message');
+});
+
+test('1.13.0: sleep quality is 1 to 10 like the other ratings', () => {
+  const error = v => (Schema.validateSurvey({ sleepQualityRating: v }, { fields: ['sleepQualityRating'] }).fieldErrors || {}).sleepQualityRating;
+  assert.ok(error(0), '0 is refused');
+  assert.equal(error(1), undefined);
+  ['preTrailFitnessRating', 'sleepQualityRating', 'overallEnjoymentRating'].forEach(name =>
+    assert.deepEqual([Schema.FIELDS_BY_NAME[name].min, Schema.FIELDS_BY_NAME[name].max], [1, 10], name));
+});
+
+test('1.13.0: loops on the "Other" trails can say clockwise or counter-clockwise', () => {
+  for (const trail of Schema.TRAILS.filter(t => t.startsWith('Other '))) {
+    assert.deepEqual(Schema.directionsFor(trail), ['NOBO', 'SOBO', 'EABO', 'WEBO', 'CW', 'CCW'], trail);
+  }
+});

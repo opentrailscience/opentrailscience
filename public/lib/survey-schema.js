@@ -31,6 +31,16 @@
 
   // Published in the data dictionary and on the dataset page. Newest first.
   const CHANGELOG = [
+    { version: '1.13.0', date: '2026-12-07', changes: [
+      'priorExperience: previous_thru_hike now means a finished thru-hike of 400+ miles (before 1.13.0: 500+ miles), and multi_week_trips trips of a week or more below 400 miles (before: trips of 1 to 3 weeks). Hikes collected before keep their answers, so before 1.13.0 previous_thru_hike means 500+ miles.',
+      'totalNeroDays: the survey now adds that a short day with a huge climb is not a nero day (a clarification; the 10 mi / 16 km guide is unchanged).',
+      'direction: the "Other" trail choices also offer CW/CCW, for loops.',
+      'sleepLocation: huts_refuges is now shown as "Huts, refuges or hotels" (before: "Huts, refuges or shelters"), so trail shelters are not counted as huts.',
+      'plannedDistanceMiles: at least 70 mi, the survey\'s minimum for a long-distance hike. Hikes collected before may have planned less.',
+      'sleepQualityRating: now 1 to 10, like the other ratings (before 1.13.0: 0 to 10; no hike had answered 0, so no stored value changed). If hikers placed their sleep at the same spot on the scale, an older answer v corresponds to about 1 + 0.9 × v now (7 becomes 7.3, 5 becomes 5.5, 10 stays 10), so older answers may read up to about 0.3 lower for typical ratings around 7. This is an estimate: hikers also go by the scale\'s end labels.',
+      'priorExperience: weekend_trips now reads "Trips of 2 to 4 days" (before: "Several trips of 2 to 4 days"), so a single such trip fits too.',
+      'injuryMilestoneMiles: the survey now asks about the first injury when there were several (before 1.13.0 the question did not say which; 2 of the 5 hikes with an injury listed more than one).'
+    ] },
     { version: '1.12.0', date: '2026-11-30', changes: [
       'Distances, daily distances, weights and height are stored with 2 decimals (before: 1), so a number entered in metric converts back to exactly what the hiker typed. Elevation gain stays in whole feet; its metric copy totalElevationGainM is in whole metres (before: 0.1 m, e.g. 9999.9 for 10000). Hikes collected before keep their values.'
     ] },
@@ -116,7 +126,7 @@
    * offer both NOBO/SOBO and EABO/WEBO, and everything else is NOBO/SOBO.
    * Flip-flops and section hikes are outcomes (completionStatus), not directions.
    */
-  const ANY_COMPASS_DIRECTION = ['NOBO', 'SOBO', 'EABO', 'WEBO'];
+  const ANY_COMPASS_DIRECTION = ['NOBO', 'SOBO', 'EABO', 'WEBO', 'CW', 'CCW']; // CW/CCW for loops (from 1.13.0)
   const TRAIL_DIRECTIONS = {
     PNT: ['WEBO', 'EABO'], C2C: ['EABO', 'WEBO'], GR10: ['EABO', 'WEBO'], GR11: ['EABO', 'WEBO'], GSB: ['EABO', 'WEBO'], VIA: ['WEBO', 'EABO'], IAT: ['WEBO', 'EABO'],
     Hayduke: ['WEBO', 'EABO'], // Arches to Zion
@@ -271,7 +281,7 @@
       values: Object.keys(DIRECTION_LABELS), role: 'Categorical feature',
       check: (value, d) => (directionsFor(d.trail).includes(value)
         ? null : 'Please pick a direction for this trail'),
-      description: 'NOBO/SOBO on most trails; EABO/WEBO on east-west trails; CW/CCW on loops, the Annapurna Circuit, the South West Coast Path and Torres del Paine; TO_SANTIAGO/FROM_SANTIAGO on the Camino; OUT_AND_BACK (or CW/CCW for its loop variants) on the Everest Base Camp trek; the "Other" trail choices offer NOBO/SOBO and EABO/WEBO. For a flip-flop, the direction it started in. Before 1.8.0 it could also be Flip-flop or Section (no hike used them).'
+      description: 'NOBO/SOBO on most trails; EABO/WEBO on east-west trails; CW/CCW on loops, the Annapurna Circuit, the South West Coast Path and Torres del Paine; TO_SANTIAGO/FROM_SANTIAGO on the Camino; OUT_AND_BACK (or CW/CCW for its loop variants) on the Everest Base Camp trek; the "Other" trail choices offer NOBO/SOBO, EABO/WEBO and (from 1.13.0) CW/CCW. For a flip-flop, the direction it started in. Before 1.8.0 it could also be Flip-flop or Section (no hike used them).'
     },
     {
       name: 'startDate', question: 'Start date', label: 'Start date', type: 'date', step: 1, input: 'field-startDate', store: false,
@@ -331,7 +341,8 @@
     },
     {
       name: 'plannedDistanceMiles', decimals: 2, question: 'How far did you plan to hike? (miles or km)', label: 'Planned distance', type: 'number', step: 1, input: 'field-plannedDistance',
-      min: 0, max: 10000, unit: 'mi', metricName: 'plannedDistanceKm', role: 'Continuous feature',
+      min: 70, max: 10000, unit: 'mi', metricName: 'plannedDistanceKm', role: 'Continuous feature', // the survey is for hikes of 70+ mi (from 1.13.0)
+      tooShort: unitSystem => `The survey is for hikes of at least ${unitSystem === 'metric' ? '113 km' : '70 mi'}`,
       publish: (value, d) => publishedMiles(value, d),
       description: 'What the hiker set out to hike (for a section hike, the section). Rounded to the nearest 10 mi when datePrecision is "month". See plannedDistanceDerived for hikes collected before 1.9.0.'
     },
@@ -376,7 +387,8 @@
     { name: 'neededVisa', question: 'Did you need a visa for this hike?', label: 'Needed a visa for the hike', type: 'boolean', step: 2, input: 'field-neededVisa', requiredMessage: 'Please say whether you needed a visa for this hike', role: 'Binary feature' },
     { name: 'preTrailWeightLbs', decimals: 2, question: 'Body weight before the hike (lbs or kg)', label: 'Body weight before the hike', type: 'number', step: 2, input: 'field-weight', min: 60, max: 450, unit: 'lb', metricName: 'preTrailWeightKg', role: 'Continuous predictor' },
     { name: 'preTrailFitnessRating', question: 'Fitness before the hike (1 to 10)', label: 'Fitness before the hike', type: 'integer', step: 2, input: 'field-preTrailFitnessRating', min: 1, max: 10, role: 'Ordinal predictor' },
-    { name: 'priorExperience', question: 'Backpacking experience before this hike', label: 'Backpacking experience before this hike', type: 'enum', step: 2, input: 'field-priorExperience', values: ['none', 'weekend_trips', 'multi_week_trips', 'previous_thru_hike'], role: 'Ordinal predictor' },
+    { name: 'priorExperience', question: 'Backpacking experience before this hike', label: 'Backpacking experience before this hike', type: 'enum', step: 2, input: 'field-priorExperience', values: ['none', 'weekend_trips', 'multi_week_trips', 'previous_thru_hike'], role: 'Ordinal predictor',
+      description: 'none: 0 to 1 nights of backpacking before the hike. weekend_trips: trips of 2 to 4 days (before 1.13.0: several such trips). multi_week_trips: trips of a week or more, below 400 miles (before 1.13.0: trips of 1 to 3 weeks). previous_thru_hike: had finished a thru-hike of 400+ miles (before 1.13.0: 500+ miles).' },
     { name: 'startGroup', question: 'Did you start the hike alone or with others?', label: 'Start group', type: 'enum', step: 2, input: 'field-startGroup', values: ['solo', 'partner', 'group'], role: 'Categorical feature' },
     {
       name: 'trainedBeforeHike', question: "I didn't train at all for this hike", label: 'Trained before the hike', type: 'boolean', step: 2, input: 'field-trainedBeforeHike',
@@ -480,10 +492,11 @@
     },
     {
       name: 'totalNeroDays', question: 'Nero days (short hiking days)', allowUnknown: true, label: 'Nero days', type: 'integer', step: 4, input: 'field-totalNeroDays', min: 0, max: 150, role: 'Recovery feature',
-      description: 'Short hiking days ("near zero"), roughly under 10 mi / 16 km, e.g. into or out of town. Zero days are not counted here.'
+      description: 'Short hiking days ("near zero"), roughly under 10 mi / 16 km, e.g. into or out of town. Zero days are not counted here. From 1.13.0 the survey adds that a short day with a huge climb is not a nero day.'
     },
     { name: 'hoursSleepPerNight', question: 'Hours of sleep per night (average)', allowUnknown: true, label: 'Hours of sleep per night', type: 'number', step: 4, input: 'field-hoursSleepPerNight', min: 3, max: 16, role: 'Recovery feature' },
-    { name: 'sleepQualityRating', question: 'Sleep quality (0 to 10)', label: 'Sleep quality', type: 'integer', step: 4, input: 'field-sleepQualityRating', min: 0, max: 10, role: 'Ordinal feature' },
+    { name: 'sleepQualityRating', question: 'Sleep quality (1 to 10)', label: 'Sleep quality', type: 'integer', step: 4, input: 'field-sleepQualityRating', min: 1, max: 10, role: 'Ordinal feature',
+      description: 'From 1.13.0 on a 1 to 10 scale like the other ratings; before, 0 to 10 (no hike answered 0). See the 1.13.0 changelog for comparing the two.' },
     {
       name: 'painkillerUse', question: 'How often did you take painkillers such as ibuprofen?', label: 'Painkiller use', type: 'enum', step: 4, input: 'field-painkillerUse',
       values: ['never', 'sometimes', 'daily'], role: 'Ordinal feature',
@@ -522,7 +535,7 @@
     { name: 'severeInjuryOccurred', question: 'Did you have an injury that changed your hike?', label: 'Severe injury occurred', type: 'boolean', step: 5, input: 'field-severeInjuryOccurred', role: 'Target (binary)' },
     { name: 'injuryLocations', question: 'What kind of injury? (select all that apply)', label: 'Injury types', type: 'enumArray', step: 5, values: INJURY_LOCATIONS, requiredMessage: 'Please select at least one injury category / location', when: d => d.severeInjuryOccurred === true, role: 'Target (multi-label)'
     },
-    { name: 'injuryMilestoneMiles', decimals: 2, question: 'After how many miles (or km) into the hike did the injury happen?', allowUnknown: true, label: 'Distance into the hike when the injury happened', type: 'number', step: 5, input: 'field-injuryMilestoneMiles', min: 0, max: 10000, unit: 'mi', metricName: 'injuryMilestoneKm', when: d => d.severeInjuryOccurred === true, role: 'Continuous feature' },
+    { name: 'injuryMilestoneMiles', decimals: 2, question: 'After how many miles (or km) into the hike did the first injury happen?', allowUnknown: true, label: 'Distance into the hike when the injury happened', type: 'number', step: 5, input: 'field-injuryMilestoneMiles', min: 0, max: 10000, unit: 'mi', metricName: 'injuryMilestoneKm', when: d => d.severeInjuryOccurred === true, role: 'Continuous feature' },
     { name: 'gotSick', question: 'Did you get sick on the trail?', label: 'Got sick on trail', type: 'boolean', step: 5, input: 'field-gotSick', role: 'Binary outcome' },
     {
       name: 'illnessTypes', question: 'What did you have? (select all that apply)', label: 'Illness types', type: 'enumArray', step: 5, values: ILLNESS_TYPES,
@@ -847,7 +860,9 @@
         const min = resolve(field.min, ctx);
         const max = resolve(field.max, ctx);
         if ((min !== undefined && value < min) || (max !== undefined && value > max)) {
-          error = `${field.label} must be between ${formatQuantity(min, field.unit, ctx.unitSystem)} and ${formatQuantity(max, field.unit, ctx.unitSystem)}`;
+          error = field.tooShort && min !== undefined && value < min
+            ? field.tooShort(ctx.unitSystem)
+            : `${field.label} must be between ${formatQuantity(min, field.unit, ctx.unitSystem)} and ${formatQuantity(max, field.unit, ctx.unitSystem)}`;
         }
       }
       if (!error && field.check) error = field.check(value, d, ctx);

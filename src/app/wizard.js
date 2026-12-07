@@ -18,7 +18,6 @@ const MILESTONES = [
   {
     badge: 'Step 1 of 5',
     title: 'Your hike',
-    percent: '20%',
     nextLabel: 'Next: About you',
     milestoneTitle: 'Mood: Unreasonably optimistic',
     milestoneDesc: 'Fresh legs, clean socks, and a survey that surely can\'t be that long. Let\'s start with where and when you hiked.'
@@ -26,7 +25,6 @@ const MILESTONES = [
   {
     badge: 'Step 2 of 5',
     title: 'About you',
-    percent: '40%',
     nextLabel: 'Next: Your gear',
     milestoneTitle: 'Mood: Still smiling',
     milestoneDesc: 'The honeymoon phase. A few questions about you before day one on trail.'
@@ -34,7 +32,6 @@ const MILESTONES = [
   {
     badge: 'Step 3 of 5',
     title: 'Your gear',
-    percent: '60%',
     nextLabel: 'Next: On the trail',
     milestoneTitle: 'Mood: Suddenly very awake',
     milestoneDesc: 'Gear talk. You\'ve been waiting for someone to finally ask about your base weight.'
@@ -42,7 +39,6 @@ const MILESTONES = [
   {
     badge: 'Step 4 of 5',
     title: 'On the trail',
-    percent: '80%',
     nextLabel: 'Next: How it ended',
     milestoneTitle: 'Mood: Questioning your life choices',
     milestoneDesc: 'The mid-survey slump is real. Grab a snack; this part is about pacing, rest days and sleep.'
@@ -50,7 +46,6 @@ const MILESTONES = [
   {
     badge: 'Step 5 of 5',
     title: 'How it ended',
-    percent: '100%',
     nextLabel: 'Submit my hike',
     milestoneTitle: 'Mood: Summit fever',
     milestoneDesc: 'The last climb, I promise. How did it end, and how did it feel?'
@@ -63,6 +58,35 @@ export function initWizardControls() {
   const btnPrev = $('btn-wizard-prev');
   if (btnNext) btnNext.addEventListener('click', handleNextStep);
   if (btnPrev) btnPrev.addEventListener('click', handlePrevStep);
+  // The progress bar follows every answer (cards, pills and toggles change hidden inputs, so clicks count too).
+  ['input', 'change', 'click'].forEach(type => $('survey-form').addEventListener(type, updateProgressSoon));
+  document.addEventListener('ots:unit-system', updateProgressSoon);
+}
+
+/**
+ * The progress bar: the share of the questions that apply to this hiker (follow-up questions only once they
+ * do) that are answered and pass their checks, across all five steps.
+ */
+function updateProgress() {
+  const answers = collectAnswers();
+  const fields = [];
+  for (let step = 1; step <= state.totalSteps; step++) fields.push(...Schema.fieldsForStep(step));
+  const asked = fields.filter(name => {
+    const field = Schema.FIELDS_BY_NAME[name];
+    return !field.optional && !field.notAsked && !field.derived && (!field.when || field.when(answers));
+  });
+  const { fieldErrors } = Schema.validateSurvey(answers, { fields, unitSystem: state.unitSystem });
+  const done = asked.filter(name => !fieldErrors[name]).length;
+  const percent = asked.length ? Math.round((done / asked.length) * 100) : 0;
+  const bar = $('wizard-progress-bar');
+  bar.style.width = `${percent}%`;
+  bar.parentElement.setAttribute('aria-valuenow', String(percent));
+}
+
+let progressFrame = 0;
+function updateProgressSoon() {
+  cancelAnimationFrame(progressFrame);
+  progressFrame = requestAnimationFrame(updateProgress);
 }
 
 export function renderWizardStep(stepNumber, options) {
@@ -76,7 +100,7 @@ export function renderWizardStep(stepNumber, options) {
 
   $('wizard-step-badge').textContent = meta.badge;
   $('wizard-step-title').textContent = meta.title;
-  $('wizard-progress-bar').style.width = meta.percent;
+  updateProgress();
   $('wizard-milestone-title').textContent = meta.milestoneTitle;
   $('wizard-milestone-desc').textContent = meta.milestoneDesc;
 

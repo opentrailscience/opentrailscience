@@ -73,10 +73,16 @@ function hintInLabel(select) {
   return wideScreen.matches && HINT_IN_LABEL_SELECTS.includes(select.id);
 }
 
+/** An option's hint in the chosen units: "2,650 mi / 4,265 km" becomes "2,650 mi" or "4,265 km". */
+function hintText(option) {
+  return (option.getAttribute('data-hint') || '')
+    .replace(/([~\d.,]+\+? mi) \/ ([~\d.,]+\+? km)/g, (all, mi, km) => (state.unitSystem === 'metric' ? km : mi));
+}
+
 export function updateOptionHint(select) {
   const hint = $(`${select.id}-hint`);
   const option = select.options[select.selectedIndex];
-  const text = (option && !hintInLabel(select) && option.getAttribute('data-hint')) || '';
+  const text = (option && !hintInLabel(select) && hintText(option)) || '';
   hint.textContent = text;
   hint.classList.toggle('hidden', !text);
 }
@@ -85,7 +91,7 @@ export function applyOptionLabels(select) {
   select.querySelectorAll('option[data-hint]').forEach(option => {
     if (!option.hasAttribute('data-label')) option.setAttribute('data-label', option.textContent);
     const label = option.getAttribute('data-label');
-    option.textContent = hintInLabel(select) ? `${label} - ${option.getAttribute('data-hint')}` : label;
+    option.textContent = hintInLabel(select) ? `${label} - ${hintText(option)}` : label;
   });
   updateOptionHint(select);
 }

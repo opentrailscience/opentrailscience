@@ -2,7 +2,7 @@
  * Survey inputs that depend on other answers: yes/no follow-ups, units, height, direction, ramp-up weeks and "Don't know".
  * Part of the browser app (src/app/, bundled by scripts/build-js.js into public/js/app.bundle.js).
  */
-import { setCardSelected } from './controls.js';
+import { applyOptionLabels, setCardSelected } from './controls.js';
 import { $, Schema, state } from './core.js';
 import { fetchPreviewData } from './dataset.js';
 import { readDraft } from './draft.js';
@@ -189,6 +189,9 @@ export function setUnitSystem(system) {
 
   state.unitSystem = system;
   renderUnitButtons();
+  // Distances in the survey's text and the trail hints follow the units too ("10 mi" or "16 km").
+  document.querySelectorAll('[data-imperial][data-metric]').forEach(el => { el.textContent = el.dataset[system]; });
+  document.querySelectorAll('select[data-has-hints]').forEach(applyOptionLabels);
   document.dispatchEvent(new CustomEvent('ots:unit-system')); // the Insights charts redraw (insights-page.js)
   applyHeightMode();
   if (state.previewRows) fetchPreviewData();
@@ -226,8 +229,8 @@ export function initHeightFeetInches() {
 // --- DIRECTION: the first two options follow the trail ------------------------
 export function updateDirectionCards() {
   const options = Schema.directionsFor($('field-trail').value);
-  // Four cards; most trails use two, the "Other" trails all four.
-  [0, 1, 2, 3].forEach(i => {
+  // Six cards; most trails use two, the "Other" trails all six.
+  [0, 1, 2, 3, 4, 5].forEach(i => {
     const card = $(`direction-card-${i}`);
     const value = options[i];
     card.classList.toggle('hidden', !value);

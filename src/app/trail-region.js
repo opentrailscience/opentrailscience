@@ -5,7 +5,7 @@
  * draft) picks its region too. The region is only a way to the trail: it is not an answer.
  * Part of the browser app (src/app/, bundled by scripts/build-js.js into public/js/app.bundle.js).
  */
-import { $ } from './core.js';
+import { $, Schema, state } from './core.js';
 import { applyOptionLabels, updateOptionHint } from './controls.js';
 
 let regions = []; // [{ label, options: [<option>, …] }], read once from the markup
@@ -55,6 +55,28 @@ export function resetTrailRegion() {
   updateOptionHint($('field-trail'));
 }
 
+/** The trail's length in miles from its hint in the list ("about 2,650 mi / 4,265 km"), or null (Camino, "Other"). */
+function trailLengthMiles(code) {
+  const option = regions.flatMap(region => region.options).find(o => o.value === code);
+  const match = option && (option.getAttribute('data-hint') || '').match(/([\d,]+) mi\b/);
+  return match ? Number(match[1].replace(/,/g, '')) : null;
+}
+
+/**
+ * "Continuous" or "Flip-flop" (every mile) with a distance far below the trail's length is most likely a
+ * section hike or a typo: ask gently, without blocking. Under three quarters of the length counts as far below.
+ */
+function updateSectionHikeNote() {
+  const code = $('field-trail').value;
+  const length = trailLengthMiles(code);
+  const typed = Schema.parseNumberInput($('field-totalDistance').value);
+  const miles = Number.isFinite(typed) ? Schema.toStoredUnit(typed, 'mi', state.unitSystem) : null;
+  const everyMile = ['continuous_purist', 'flip_flop'].includes($('field-completionStatus').value);
+  const show = everyMile && length && miles !== null && miles < 0.75 * length;
+  $('section-hike-note').classList.toggle('hidden', !show);
+  if (show) $('section-hike-trail').textContent = Schema.trailName(code) || code;
+}
+
 export function initTrailRegions() {
   const trail = $('field-trail');
   const select = $('field-trail-region');
@@ -63,6 +85,14 @@ export function initTrailRegions() {
     options: Array.from(group.querySelectorAll('option'))
   }));
   regions.forEach(region => select.add(new Option(region.label, region.label)));
+  ['field-trail', 'field-completionStatus', 'field-totalDistance'].forEach(id => {
+    $(id).addEventListener('change', updateSectionHikeNote);
+    $(id).addEventListener('input', updateSectionHikeNote);
+  });
+  document.addEventListener('ots:unit-system', updateSectionHikeNote);
+  $('btn-pick-section-hike').addEventListener('click', () => {
+    document.querySelector('.choice-card[data-name="completionStatus"][data-value="section_hike"]').click();
+  });
   select.addEventListener('change', () => {
     showRegion(select.value);
     trail.dispatchEvent(new Event('change')); // no trail picked yet: directions, hints and "Other" follow

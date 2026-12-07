@@ -284,7 +284,7 @@
               <tbody class="divide-y divide-subtle/60 align-top">
                 <tr><td class="py-2.5 px-3">Start and end date<br><span class="text-muted">18 Apr – 22 Sep 2025</span></td><td class="py-2.5 px-3">Calendar weeks and months, number of days<br><span class="text-muted">2025-W16 to 2025-W39, 158 days</span></td><td class="py-2.5 px-3">Exact dates are the easiest way to recognise someone. Weeks still show the season.</td></tr>
                 <tr><td class="py-2.5 px-3">Dates and distances on a small trail</td><td class="py-2.5 px-3">Months only, distances to the nearest 10 mi, days rounded to whole weeks</td><td class="py-2.5 px-3">Few people hike these trails, so even a week could point to you.</td></tr>
-                <tr><td class="py-2.5 px-3">Age at the start of the hike<br><span class="text-muted">29</span></td><td class="py-2.5 px-3">5-year range (everyone 20 or younger shares one)<br><span class="text-muted">25–29</span></td><td class="py-2.5 px-3">An exact age plus dates narrows things down a lot.</td></tr>
+                <tr><td class="py-2.5 px-3">Age at the start of the hike<br><span class="text-muted">29</span></td><td class="py-2.5 px-3">A range like 25–29 (everyone 20 or younger shares one)<br><span class="text-muted">25–29</span></td><td class="py-2.5 px-3">An exact age plus dates narrows things down a lot.</td></tr>
                 <tr><td class="py-2.5 px-3">Where you live</td><td class="py-2.5 px-3">A world region<br><span class="text-muted">Western Europe</span></td><td class="py-2.5 px-3">On a trail few people hike, a country can be enough to tell who someone is.</td></tr>
                 <tr><td class="py-2.5 px-3">Injuries, illness, prior injuries, deadline, urination aids</td><td class="py-2.5 px-3">The categories you picked from a list</td><td class="py-2.5 px-3">Free text can accidentally contain names, places or other people's details, so there is none.</td></tr>
                 <tr><td class="py-2.5 px-3">Height, weight, what you spent on the trail and on gear (in USD or EUR), visa, gear, food, painkillers, mileage, zero days, ratings</td><td class="py-2.5 px-3">As you entered them</td><td class="py-2.5 px-3">These are what the research is about, and on their own they don't reveal who you are.</td></tr>
@@ -512,8 +512,8 @@
             </div>
           </div>
           <!-- Bar -->
-          <div class="w-full bg-subtle rounded-full h-2 overflow-hidden">
-            <div id="wizard-progress-bar" class="h-2 rounded-full progress-fill w-1/5"></div>
+          <div class="w-full bg-subtle rounded-full h-2 overflow-hidden" role="progressbar" aria-label="Survey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="wizard-progress-bar" class="h-2 rounded-full progress-fill w-0"></div>
           </div>
         </div>
       </div>
@@ -525,7 +525,7 @@
           <ul class="mt-5 space-y-3 text-sm text-secondary">
             <li class="flex gap-3"><span class="text-blue font-bold">1</span><span>The survey takes <strong class="text-ink">about 10 minutes</strong>. I never ask for your name, email or an account.</span></li>
             <li class="flex gap-3"><span class="text-blue font-bold">2</span><span>Your answers are <strong class="text-ink">published as an open dataset</strong> that anyone can download. That's the whole point of the project: free data for hikers and researchers.</span></li>
-            <li class="flex gap-3"><span class="text-blue font-bold">3</span><span>Before anything is saved, I <strong class="text-ink">blur the details that could point to you</strong>: dates become calendar weeks (months on small trails), your age becomes a 5-year range (everyone 20 or younger shares one) and you only enter a world region. There are no free-text answers. That makes your row harder to pick out, but it's blurred, not anonymous, and a small dataset limits the effectiveness of blurring.</span></li>
+            <li class="flex gap-3"><span class="text-blue font-bold">3</span><span>Before anything is saved, I <strong class="text-ink">blur the details that could point to you</strong>: dates become calendar weeks (months on small trails), your age becomes a range like 25–29 (everyone 20 or younger shares one) and you only enter a world region. There are no free-text answers. That makes your row harder to pick out, but it's blurred, not anonymous, and a small dataset limits the effectiveness of blurring.</span></li>
             <li class="flex gap-3"><span class="text-blue font-bold">4</span><span>Some answers are <strong class="text-ink">health information</strong> (injuries, illness, painkiller use, body weight). Please only take part if you're comfortable with them being published this way.</span></li>
             <li class="flex gap-3"><span class="text-blue font-bold">5</span><span>After submitting you get a <strong class="text-ink">personal code</strong>: come back with it to see how your hike compares as more hikers join, or to remove your answers from the dataset in case you change your mind later. Copies that others already downloaded can't be recalled, though.</span></li>
           </ul>
@@ -717,7 +717,7 @@
                   </div>
                   <div class="grid grid-cols-2 gap-2" id="direction-radios">
                     <!-- These follow the trail (Schema.directionsFor): NOBO/SOBO, EABO/WEBO, loops, Camino, out and back;
-                         the last two are only shown for the "Other" trails, which offer NOBO/SOBO and EABO/WEBO.
+                         cards 3 to 6 are only shown for the "Other" trails, which offer NOBO/SOBO, EABO/WEBO and CW/CCW.
                          Flip-flops and section hikes are outcomes (step 5), not directions. -->
                     <div id="direction-card-0" class="choice-card rounded-xl p-2.5 text-center" data-name="direction" data-value="NOBO">
                       <div class="text-xs font-bold">NOBO</div>
@@ -734,6 +734,14 @@
                     <div id="direction-card-3" class="hidden choice-card rounded-xl p-2.5 text-center" data-name="direction" data-value="WEBO">
                       <div class="text-xs font-bold">WEBO</div>
                       <div class="text-[11px] text-muted">Westbound</div>
+                    </div>
+                    <div id="direction-card-4" class="hidden choice-card rounded-xl p-2.5 text-center" data-name="direction" data-value="CW">
+                      <div class="text-xs font-bold">Clockwise</div>
+                      <div class="text-[11px] text-muted">Loop</div>
+                    </div>
+                    <div id="direction-card-5" class="hidden choice-card rounded-xl p-2.5 text-center" data-name="direction" data-value="CCW">
+                      <div class="text-xs font-bold">Counter-clockwise</div>
+                      <div class="text-[11px] text-muted">Loop</div>
                     </div>
                   </div>
                   <input type="hidden" id="field-direction" name="direction" value="">
@@ -764,7 +772,7 @@
                   <label for="field-plannedDistance" class="block text-sm font-semibold text-ink-soft mb-1.5">
                     <span id="label-plannedDistance">How far did you plan to hike? (miles)</span>&nbsp;<span class="text-red">*</span>
                   </label>
-                  <input type="text" inputmode="decimal" id="field-plannedDistance" name="plannedDistance" min="0" placeholder="e.g. 2650" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                  <input type="text" inputmode="decimal" id="field-plannedDistance" name="plannedDistance" min="70" placeholder="e.g. 2650" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                   <span id="plannedDistance-helper" class="text-xs text-muted mt-1 block">The whole trail, or the section you set out to hike</span>
                 </div>
 
@@ -903,7 +911,7 @@
                 <input type="range" id="field-preTrailFitnessRating" name="preTrailFitnessRating" min="1" max="10" value="6" class="slider-untouched w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                 <div class="grid grid-cols-3 gap-2 sm:flex sm:justify-between text-xs text-muted mt-1">
                   <span>Couch to trail</span>
-                  <span class="max-sm:text-center">Gym or 5K runner</span>
+                  <span class="max-sm:text-center">Casual gym or 5K</span>
                   <span class="max-sm:text-right">Elite mountain athlete</span>
                 </div>
               </div>
@@ -920,15 +928,15 @@
                   </div>
                   <div class="choice-card rounded-xl p-3" data-name="priorExperience" data-value="weekend_trips">
                     <div class="text-xs font-bold">Weekend trips (casual)</div>
-                    <div class="text-xs text-muted mt-0.5">Several trips of 2–4 days</div>
+                    <div class="text-xs text-muted mt-0.5">Trips of 2–4 days</div>
                   </div>
                   <div class="choice-card rounded-xl p-3" data-name="priorExperience" data-value="multi_week_trips">
                     <div class="text-xs font-bold">Multi-week treks (experienced)</div>
-                    <div class="text-xs text-muted mt-0.5">Trips of 1 to 3 weeks</div>
+                    <div class="text-xs text-muted mt-0.5">Trips of a week or more, below <span data-imperial="400 mi" data-metric="640 km">400 mi</span></div>
                   </div>
                   <div class="choice-card rounded-xl p-3" data-name="priorExperience" data-value="previous_thru_hike">
                     <div class="text-xs font-bold">Veteran thru-hiker</div>
-                    <div class="text-xs text-muted mt-0.5">Already finished a thru-hike of 500+ miles</div>
+                    <div class="text-xs text-muted mt-0.5">Already finished a thru-hike of <span data-imperial="400+ mi" data-metric="640+ km">400+ mi</span></div>
                   </div>
                 </div>
                 <input type="hidden" id="field-priorExperience" name="priorExperience" value="">
@@ -1279,7 +1287,7 @@
                     <p class="text-xs text-secondary mt-1">A tent, tarp, bivy or hammock that you carried</p>
                   </div>
                   <div class="choice-card rounded-xl p-3.5" data-name="sleepLocation" data-value="huts_refuges">
-                    <div class="text-sm font-bold">Huts, refuges or shelters</div>
+                    <div class="text-sm font-bold">Huts, refuges or hotels</div>
                     <p class="text-xs text-secondary mt-1">Alpine huts, mountain refuges or dorms</p>
                   </div>
                 </div>
@@ -1338,7 +1346,7 @@
               
               <div>
                 <h2 class="text-xl sm:text-2xl font-bold">4. On the trail</h2>
-                <p class="text-xs sm:text-sm text-muted mt-1">How you built up mileage, rested and slept.</p>
+                <p class="text-xs sm:text-sm text-muted mt-1">How you built up your daily distance, rested and slept.</p>
               </div>
 
               <!-- Starting Mileage Ramp-up (Weeks 1 to 4) -->
@@ -1381,7 +1389,7 @@
                   </div>
                 </div>
                 <span class="text-xs text-muted block">Your average distance per day in each of the first weeks.</span>
-                <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="week1DailyMiles,week2DailyMiles,week3DailyMiles,week4DailyMiles"> I don't remember my weekly mileage</label>
+                <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="week1DailyMiles,week2DailyMiles,week3DailyMiles,week4DailyMiles"> I don't remember my daily distances</label>
               </div>
 
               <!-- Overall Daily Miles & Rest Days -->
@@ -1391,7 +1399,7 @@
                     Zero days (full rest days)&nbsp;<span class="text-red">*</span>
                   </label>
                   <input type="text" inputmode="numeric" id="field-totalZeroDays" name="totalZeroDays" min="0" max="150" placeholder="e.g. 18" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
-                  <span class="text-xs text-muted mt-1 block">Days you didn't hike any trail miles at all.</span>
+                  <span class="text-xs text-muted mt-1 block">Days you didn't hike at all.</span>
                 </div>
 
                 <div>
@@ -1399,7 +1407,7 @@
                     Nero days (short hiking days)&nbsp;<span class="text-red">*</span>
                   </label>
                   <input type="text" inputmode="numeric" id="field-totalNeroDays" name="totalNeroDays" min="0" max="150" placeholder="e.g. 14" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
-                  <span class="text-xs text-muted mt-1 block">Days you hiked only a little, roughly under 10 mi (16 km), e.g. into or out of town. Don't count your zero days here too.</span>
+                  <span class="text-xs text-muted mt-1 block">Days you hiked only a little, roughly under <span data-imperial="10 mi" data-metric="16 km">10 mi</span> (unless you did a huge climb that day), e.g. into or out of town. Don't count your zero days here too.</span>
                 <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="totalNeroDays"> Don't know</label>
                 </div>
               </div>
@@ -1418,15 +1426,15 @@
                 <div>
                   <div class="flex items-center justify-between mb-1.5 max-sm:flex-col max-sm:items-start max-sm:gap-1.5">
                     <label for="field-sleepQualityRating" class="text-sm font-semibold text-ink-soft">
-                      Sleep quality (0 to 10)&nbsp;<span class="text-red">*</span>
+                      Sleep quality (1 to 10)&nbsp;<span class="text-red">*</span>
                     </label>
                     <span id="sleep-label" class="text-xs font-bold text-blue bg-blue-tint px-2 py-0.5 rounded-sm border border-blue-edge">
                     Tap where it fits
                   </span>
                   </div>
-                  <input type="range" id="field-sleepQualityRating" name="sleepQualityRating" min="0" max="10" value="7" class="slider-untouched w-full mt-2" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                  <input type="range" id="field-sleepQualityRating" name="sleepQualityRating" min="1" max="10" value="7" class="slider-untouched w-full mt-2" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                   <div class="grid grid-cols-2 gap-2 sm:flex sm:justify-between text-xs text-muted mt-1">
-                    <span>Tossing and freezing</span>
+                    <span>Tossing and turning</span>
                     <span class="max-sm:text-right">Deep, restful sleep</span>
                   </div>
                 </div>
@@ -1458,7 +1466,7 @@
                 </div>
                 <input type="range" id="field-percentHikingAlone" name="percentHikingAlone" min="0" max="100" value="50" class="slider-untouched w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                 <div class="grid grid-cols-3 gap-2 sm:flex sm:justify-between text-xs text-muted mt-1">
-                  <span>0% (Always with trail family)</span>
+                  <span>0% (Always with others)</span>
                   <span class="max-sm:text-center">50% (Equal mix)</span>
                   <span class="max-sm:text-right">100% (Always alone)</span>
                 </div>
@@ -1555,6 +1563,8 @@
                   </div>
                 </div>
                 <input type="hidden" id="field-completionStatus" name="completionStatus" value="">
+                <!-- Every mile, but much less than the trail's length: a gentle question (src/app/trail-region.js) -->
+                <p id="section-hike-note" class="hidden text-sm text-ink-soft mt-3" role="status">That's much shorter than the whole <span id="section-hike-trail"></span>. Was it <button type="button" id="btn-pick-section-hike" class="font-semibold text-blue hover:text-blue-strong underline underline-offset-2">a section hike</button>?</p>
               </div>
 
               <!-- Main reason for leaving (only for early ends, flip-flops and skipped parts) -->
@@ -1628,7 +1638,7 @@
 
                   <div>
                     <label for="field-injuryMilestoneMiles" class="block text-xs font-semibold text-secondary mb-1">
-                      After how many <span id="label-injuryMilestoneUnit">miles</span> into the hike did the injury happen?&nbsp;<span class="text-red">*</span>
+                      After how many <span id="label-injuryMilestoneUnit">miles</span> into the hike did the first injury happen?&nbsp;<span class="text-red">*</span>
                     </label>
                     <input type="text" inputmode="decimal" id="field-injuryMilestoneMiles" name="injuryMilestoneMiles" min="0" placeholder="e.g. 450" class="field field-compact w-full sm:text-xs" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                 <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="injuryMilestoneMiles"> Don't know</label>
@@ -1766,8 +1776,8 @@
           Your hike is now part of the open dataset. Thank you very much for participating!!
         </p>
 
-        <!-- Only right after submitting a hike by someone who had done a thru-hike before (src/app/results.js) -->
-        <p id="first-hike-note" class="hidden text-sm text-secondary mt-3 max-w-xl mx-auto">It seems this wasn't your first thru-hike. Please consider <button type="button" id="btn-share-first-hike" class="font-semibold text-blue hover:text-blue-strong underline underline-offset-2">sharing your first</button> as well.</p>
+        <!-- Only right after submitting, for hikers with a thru-hike or a multi-week trek before (src/app/results.js) -->
+        <p id="first-hike-note" class="hidden text-sm text-secondary mt-3 max-w-xl mx-auto"><span id="first-hike-lead">It seems this wasn't your first thru-hike.</span> Please consider <button type="button" id="btn-share-first-hike" class="font-semibold text-blue hover:text-blue-strong underline underline-offset-2">sharing your first</button> as well.</p>
 
         <!-- Wide screens: the personal code (right after submitting) and the summary with the comparison on
              the left, the share card beside both on the right. Phones: card, code, summary. -->
@@ -2031,7 +2041,7 @@
             </div>
             <div>
               <dt class="font-semibold text-ink">Privacy protection</dt>
-              <dd class="text-muted mt-1">Anything that could help identify someone (quasi-identifiers) is generalised before it's stored, so the database is exactly the public file: ISO weeks instead of dates (months, 10-mi distances and whole-week durations on small trails, see <code class="text-secondary">datePrecision</code>), 5-year age bands (one band for 20 and under) for the age at the start of the hike, world regions instead of countries, no submission timestamp and no free text. Derived values are computed from the exact answers first, then the exact answers are discarded. Rows are ordered by trail, year and start month (random within a group), never by submission order. In a small dataset blurring protects less.</dd>
+              <dd class="text-muted mt-1">Anything that could help identify someone (quasi-identifiers) is generalised before it's stored, so the database is exactly the public file: ISO weeks instead of dates (months, 10-mi distances and whole-week durations on small trails, see <code class="text-secondary">datePrecision</code>), age bands for the age at the start of the hike (20 and under, 21–24, then 5-year bands from 25–29), world regions instead of countries, no submission timestamp and no free text. Derived values are computed from the exact answers first, then the exact answers are discarded. Rows are ordered by trail, year and start month (random within a group), never by submission order. In a small dataset blurring protects less.</dd>
             </div>
             <div>
               <dt class="font-semibold text-ink">Spam and test data</dt>

@@ -19,7 +19,7 @@ const MIN_GROUP = 30;
 const MIN_HIKES_FOR_LINKS = 300;
 // Hikes of at least this distance count as long trails (the PCT, the AT, the GR10, …);
 // shorter ones (the TMB, the GR20, the JMT, …) are shown apart so the two don't mix.
-const LONG_TRAIL_MILES = 300;
+const LONG_TRAIL_MILES = 400; // as the survey's "Veteran thru-hiker" (400+ miles)
 
 function numbers(list, key) {
   return list.map(r => r[key]).filter(v => typeof v === 'number' && Number.isFinite(v));

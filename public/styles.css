@@ -140,7 +140,7 @@
     --chart-trail-tmb: var(--lavender);
     --chart-trail-kun: var(--teal);
     --chart-trail-ta: var(--pink);
-    --chart-trail-cds: var(--sage); /* not on the home page cairn */
+    --chart-trail-cds: var(--pink); /* shared with Te Araroa until it has hikes (docs/TODO.md) */
     --chart-trail-other: #8b938c;
     --chart-injury-feet: var(--sage);
     --chart-injury-legs: var(--terracotta);
@@ -497,7 +497,8 @@
   .choice-card.selected { border-color: var(--strong-border); background: var(--choice-selected-bg); box-shadow: inset 0 0 0 1px var(--strong-border); }
   .select-pill { border: 1.5px solid var(--pill-border); border-radius: 999px; }
   .select-pill:hover { border-color: var(--strong-border); }
-  .select-pill.active { border-color: var(--pill-active-bg); background: var(--pill-active-bg); color: var(--pill-active-text); }
+  /* Selected like a choice card (a light tint and a darker outline), not filled: one selection look for every question. */
+  .select-pill.active { border-color: var(--strong-border); background: var(--choice-selected-bg); color: var(--page-text); box-shadow: inset 0 0 0 1px var(--strong-border); }
 
   /* The survey's progress bar and its "Mood" note */
   .sticky-progress { border-bottom: var(--frame-line) solid var(--card-border); }
