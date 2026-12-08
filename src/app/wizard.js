@@ -11,7 +11,7 @@ import { fetchStats, rememberMySubmission } from './home.js';
 import { markInsightsStale } from './insights-page.js';
 import { populateDeletionCode } from './privacy.js';
 import { populateSuccessCard, renderCompareTable, resetFeedback, setSuccessMode, showComparison } from './results.js';
-import { YES_NO_TOGGLES, syncRampWeeksWithDates } from './units.js';
+import { YES_NO_TOGGLES, syncRampWeeksWithDates, updateDaysOnTrailNote } from './units.js';
 
 // Milestone banner per wizard step: the hiker's likely mood by now.
 const MILESTONES = [
@@ -111,6 +111,7 @@ export function renderWizardStep(stepNumber, options) {
 
   $('btn-wizard-next-text').textContent = meta.nextLabel;
 
+  if (stepNumber === 1) updateDaysOnTrailNote(); // also after a restored draft
   if (stepNumber === 4) syncRampWeeksWithDates();
   // The bot check sits on the last step; load it early so Submit doesn't wait for it.
   const lastStep = stepNumber === state.totalSteps;

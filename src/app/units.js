@@ -342,6 +342,19 @@ function refreshInputState(fieldName) {
   }
 }
 
+/** Under the dates: the days on trail they make, so a wrong guess shows (a number too high or too low). */
+export function updateDaysOnTrailNote() {
+  const days = Schema.daysOnTrail($('field-startDate').value, $('field-endDate').value);
+  const note = $('days-on-trail-note');
+  note.classList.toggle('hidden', days === null);
+  note.textContent = days === null ? '' : `That's ${days.toLocaleString('en-US')} ${days === 1 ? 'day' : 'days'} on trail, counting the first and last day.`;
+}
+
+export function initDaysOnTrailNote() {
+  ['field-startDate', 'field-endDate'].forEach(id => ['input', 'change'].forEach(type => $(id).addEventListener(type, updateDaysOnTrailNote)));
+  updateDaysOnTrailNote();
+}
+
 /** The number of weeks with mileage boxes follows the trail dates from step 1 (not asked). */
 export function syncRampWeeksWithDates() {
   const days = Schema.daysOnTrail($('field-startDate').value, $('field-endDate').value);

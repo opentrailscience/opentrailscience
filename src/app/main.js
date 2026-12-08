@@ -14,7 +14,7 @@ import { initRouter } from './router.js';
 import { initTrailSuggestions } from './suggestions.js';
 import { initTrailRegions } from './trail-region.js';
 import { initTheme } from './theme-switch.js';
-import { initConditionals, initDefaultUnits, initDirectionCards, initDontKnowToggles, initHeightFeetInches, initRampCalculator, initUnitSwitcher } from './units.js';
+import { initConditionals, initDefaultUnits, initDirectionCards, initDontKnowToggles, initHeightFeetInches, initRampCalculator, initUnitSwitcher, initDaysOnTrailNote } from './units.js';
 import { initInvalidMarks, initStepHistory, initWizardControls, markRequiredInputs } from './wizard.js';
 
 // --- INITIALIZATION ---
@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initHeightFeetInches();
   initDirectionCards();
   initRampCalculator();
+  initDaysOnTrailNote();
   initWizardControls();
   initBotCheckBanner();
   initStepHistory();
