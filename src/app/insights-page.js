@@ -28,6 +28,8 @@ export async function loadInsights() {
     const res = await fetch(STATIC_INSIGHTS_URL);
     if (res.ok) insights = await res.json();
   } catch (err) { /* handled below */ }
+  // Everything under the charts waits for them (hidden in index.html), so the page doesn't jump.
+  ['insights-more', 'insights-bottom'].forEach(id => $(id).classList.remove('hidden'));
   if (!insights || !insights.charts) {
     $('insights-error').hidden = false;
     return;

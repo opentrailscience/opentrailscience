@@ -462,14 +462,15 @@
         </div>
 
         <!-- Halfway Anywhere's yearly PCT and CDT surveys: on the left edge, like the intro at the top -->
-        <div class="mt-12 max-w-3xl border-t border-subtle pt-6">
+        <div id="insights-more" class="hidden mt-12 max-w-3xl border-t border-subtle pt-6">
           <h2 class="text-base font-semibold text-ink-soft">The best annual in-depth PCT and CDT data</h2>
           <p class="text-sm text-muted mt-1">Are you looking for detailed information on the PCT or CDT? Then check out Halfway Anywhere's annual hiker surveys: <a href="https://www.halfwayanywhere.com/go/pct-survey-all-posts/" target="_blank" rel="noopener" class="underline underline-offset-2 whitespace-nowrap">PCT survey</a> · <a href="https://www.halfwayanywhere.com/continental-divide-trail-survey-all" target="_blank" rel="noopener" class="underline underline-offset-2 whitespace-nowrap">CDT survey</a></p>
         </div>
 
         <!-- Under the charts, side by side on wide screens: your own hike, and feedback on the page.
-             While the charts are locked only the lookup, centred under the locked card (insights-page.js). -->
-        <div id="insights-bottom" class="mt-12 grid grid-cols-1 lg:grid-cols-2 gap-6">
+             While the charts are locked only the lookup, centred under the locked card (insights-page.js).
+             Hidden with insights-more until insights.json is in, so they don't show first and then jump down. -->
+        <div id="insights-bottom" class="hidden mt-12 grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Look up your own hike with the deletion code (/api/my-hike) -->
           <div id="insights-lookup" class="card p-6 max-[399px]:p-4">
             <h2 class="font-bold">Shared your hike already?</h2>
