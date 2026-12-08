@@ -383,7 +383,7 @@
       name: 'ageBand', questionFrom: 'age', label: 'Age band', type: 'enum', role: 'Ordinal predictor',
       values: ['20-and-under', '21-24', '25-29', '30-34', '35-39', '40-44', '45-49', '50-54', '55-59', '60-64', '65-69', '70+'],
       derived: d => ageBand(d.age),
-      description: 'Age at the start of the hike: one band for 20 and under, then 21-24 and 5-year bands from 25-29.'
+      description: 'Age at the start of the hike: one band for 20 and under, then 21-24, 5-year bands from 25-29 to 65-69, and 70+.'
     },
     { name: 'biologicalSex', question: 'Biological sex', label: 'Biological sex', type: 'enum', step: 2, input: 'field-biologicalSex', values: ['male', 'female', 'prefer_not_to_say'], role: 'Categorical feature' },
     { name: 'heightInches', decimals: 2, question: 'Height (feet and inches, or cm)', label: 'Height', type: 'number', step: 2, input: 'field-height', min: 40, max: 90, unit: 'in', metricName: 'heightCm', role: 'Continuous predictor' },

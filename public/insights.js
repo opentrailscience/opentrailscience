@@ -776,6 +776,8 @@
       const sx = scale(hikes.map(h => h.x), L, W - R, narrow ? 4 : 6, whole(ax), ax.ordered);
       const sy = scale(hikes.map(h => h.y), H - B, T, narrow ? 4 : 5, whole(ay), ay.ordered);
       const chart = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'mt-2 w-full h-auto', role: 'img' });
+      const chartBox = el('div', 'relative');
+      const label = el('span', 'hidden absolute z-10 pointer-events-none w-max max-w-full px-2 py-1 rounded-md text-xs bg-sunken text-ink border border-line');
       const muted = node => { node.style.fill = 'var(--text-muted)'; return node; };
       const tickText = (s, v, ans, plain) => (ans ? ans(v) : plain ? String(v) : number(v, s.step >= 1 ? 0 : s.step >= 0.1 ? 1 : 2));
       sy.ticks.forEach(v => {
@@ -811,9 +813,26 @@
         if (h.kind === 'other-trails') dot.style.fillOpacity = '0.45';
         dot.style.stroke = 'var(--strong-border)';
         dot.style.fillOpacity = '0.85';
-        const tip = svg('title');
-        tip.textContent = `${ki < 0 ? '' : `${kindName(picked.colour, h.kind)} · `}${ax.label}: ${show(ax, h.rawX)} · ${ay.label}: ${show(ay, h.rawY)}${h.n > 1 ? ` · ${h.n} hikes` : ''}`;
-        dot.appendChild(tip);
+        const text = `${ki < 0 ? '' : `${kindName(picked.colour, h.kind)} · `}${ax.label}: ${show(ax, h.rawX)} · ${ay.label}: ${show(ay, h.rawY)}${h.n > 1 ? ` · ${h.n} hikes` : ''}`;
+        dot.classList.add('cursor-pointer');
+        dot.setAttribute('tabindex', '0');
+        dot.setAttribute('role', 'img');
+        dot.setAttribute('aria-label', text);
+        // The same label above the dot as on the other dot charts: on hover, keyboard focus or tap.
+        const showLabel = () => {
+          label.textContent = text;
+          label.classList.remove('hidden');
+          const box = chartBox.getBoundingClientRect(), r = dot.getBoundingClientRect();
+          const left = r.left + r.width / 2 - box.left - label.offsetWidth / 2;
+          label.style.left = `${Math.min(Math.max(0, left), box.width - label.offsetWidth)}px`;
+          label.style.top = `${r.top - box.top - label.offsetHeight - 6}px`;
+        };
+        const hideLabel = () => label.classList.add('hidden');
+        dot.addEventListener('pointerenter', showLabel);
+        dot.addEventListener('pointerleave', hideLabel);
+        dot.addEventListener('focus', showLabel);
+        dot.addEventListener('blur', hideLabel);
+        dot.addEventListener('click', showLabel); // phones: a tap shows it
         chart.appendChild(dot);
       });
       // The straight line that fits the dots best (least squares), when both answers are numbers.
@@ -831,7 +850,8 @@
       }
       chart.setAttribute('aria-label', `${ay.label} against ${ax.label}, one dot per hike, ${hikes.length} hikes. The table below has every value.`);
       plot.appendChild(el('p', 'mt-5 text-xs text-muted', `${ay.label}${unitOf(ay)}`));
-      plot.appendChild(chart);
+      chartBox.append(chart, label);
+      plot.appendChild(chartBox);
       if (outside.length && outside.length < allHikes.length / 4) {
         const wrap = el('label', 'mt-2 inline-flex items-center gap-2 min-h-11 text-xs text-secondary cursor-pointer select-none');
         const check = el('input');

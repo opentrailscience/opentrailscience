@@ -78,7 +78,7 @@ the derived values and then saves only the blurred version:
 |---|---|
 | Start and end date | calendar week and month, number of days on trail |
 | Small trails and "Other" | months only, distance to 10 mi, days to whole weeks |
-| Age | a 5-year range (everyone 20 or younger in one group) |
+| Age | a range: 20 and under, 21–24, 5-year ranges from 25–29 to 65–69, then 70 and over |
 | Country | a world region |
 | Submission time, names, free text | not collected |
 

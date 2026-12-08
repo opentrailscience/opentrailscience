@@ -27,7 +27,7 @@ The first column is `schemaVersion`: the schema the record was collected under (
 | `plannedDistanceDerived` |  | boolean |  | Metadata | Not asked. false: the hiker answered plannedDistanceMiles. true: a hike collected before 1.9.0 that was finished (continuous or flip-flop), whose plannedDistanceMiles was set to totalDistanceMiles. null: an older hike that was not finished, so the planned distance is unknown (plannedDistanceMiles is null too). |
 | `totalDistanceMiles` | "Total distance hiked (miles or km)" | number | 0 – 10000 mi | Continuous feature | Required. Metric copy: `totalDistanceKm` (km). Rounded to the nearest 10 mi when datePrecision is "month". |
 | `totalElevationGainFt` | "Total elevation gain (feet or metres)" | integer | 0 – 2000000 ft | Continuous feature | Required. Can be answered "Don't know" (null, listed in `unknownAnswers`). Metric copy: `totalElevationGainM` (m). |
-| `ageBand` | "How old were you when you started this hike?" | string (category) | `20-and-under`, `21-24`, `25-29`, `30-34`, `35-39`, `40-44`, `45-49`, `50-54`, `55-59`, `60-64`, `65-69`, `70+` | Ordinal predictor | Not asked. Age at the start of the hike: one band for 20 and under, then 21-24 and 5-year bands from 25-29. |
+| `ageBand` | "How old were you when you started this hike?" | string (category) | `20-and-under`, `21-24`, `25-29`, `30-34`, `35-39`, `40-44`, `45-49`, `50-54`, `55-59`, `60-64`, `65-69`, `70+` | Ordinal predictor | Not asked. Age at the start of the hike: one band for 20 and under, then 21-24, 5-year bands from 25-29 to 65-69, and 70+. |
 | `biologicalSex` | "Biological sex" | string (category) | `male`, `female`, `prefer_not_to_say` | Categorical feature | Required. |
 | `heightInches` | "Height (feet and inches, or cm)" | number | 40 – 90 in | Continuous predictor | Required. Metric copy: `heightCm` (cm). |
 | `homeRegion` | "Home region" | string (category) | `north_america`, `latin_america`, `western_europe`, `eastern_europe`, `africa`, `middle_east`, `asia`, `oceania` | Categorical feature | Required. World region of residence. The exact country is never collected. |
@@ -102,7 +102,7 @@ In the CSV, list columns (`injuryLocations`, `illnessTypes`, `priorInjuryAreas`,
   On these, `startWeek`/`endWeek` are null, `totalDistanceMiles` is rounded to 10 mi, `daysOnTrail` to whole
   weeks, and `averageDailyMiles` is computed from the rounded values.
 - Asked columns list the exact question; the form shows the unit the hiker chose (imperial or metric).
-- Age at the start of the hike is stored as `ageBand`: one `20-and-under` band, then `21-24` and 5-year bands; country as `homeRegion`.
+- Age at the start of the hike is stored as `ageBand`: one `20-and-under` band, then `21-24`, 5-year bands from `25-29` to `65-69`, and `70+`; country as `homeRegion`.
 - Derived values (`daysOnTrail` on popular trails, `monthsSinceTrail`, the ramp-up check) are computed from the
   exact answers before those are discarded.
 

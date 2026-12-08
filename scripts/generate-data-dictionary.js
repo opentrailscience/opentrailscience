@@ -82,7 +82,7 @@ In the CSV, list columns (\`injuryLocations\`, \`illnessTypes\`, \`priorInjuryAr
   On these, \`startWeek\`/\`endWeek\` are null, \`totalDistanceMiles\` is rounded to 10 mi, \`daysOnTrail\` to whole
   weeks, and \`averageDailyMiles\` is computed from the rounded values.
 - Asked columns list the exact question; the form shows the unit the hiker chose (imperial or metric).
-- Age at the start of the hike is stored as \`ageBand\`: one \`20-and-under\` band, then \`21-24\` and 5-year bands; country as \`homeRegion\`.
+- Age at the start of the hike is stored as \`ageBand\`: one \`20-and-under\` band, then \`21-24\`, 5-year bands from \`25-29\` to \`65-69\`, and \`70+\`; country as \`homeRegion\`.
 - Derived values (\`daysOnTrail\` on popular trails, \`monthsSinceTrail\`, the ramp-up check) are computed from the
   exact answers before those are discarded.
 
