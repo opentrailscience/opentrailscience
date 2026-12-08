@@ -31,6 +31,7 @@
 
   // Published in the data dictionary and on the dataset page. Newest first.
   const CHANGELOG = [
+    { version: '1.15.0', date: '2026-12-08', changes: ['trail can be Manaslu (the Manaslu Circuit in Nepal; directions CCW or CW, dates by month like other small trails).'] },
     { version: '1.14.0', date: '2026-12-07', changes: [
       'Each hike is one continuous trip: start and end at most a year apart. A section hike over several years is answered for one section. One hike collected before spanned six years (2017 to 2023, a section hike) and was removed from the dataset, since its days, pace and other answers mixed several trips. Hikes spanning more than a year are also left out of the Insights charts and the comparisons.'
     ] },
@@ -103,7 +104,7 @@
     'NCT', 'GDT', 'Bruce Trail', 'MST', 'OCT', 'ODT', 'Blue Mountains Trail', 'ECT',
     'CDS', 'TMB', 'WHW', 'GR20', 'GR10', 'GR11', 'HEX', 'VIA', 'AV1', 'KUN', 'GSB', 'C2C', 'Cumbria Way',
     'HRP', 'GR5', 'E5', 'Pennine Way', 'SWCP', 'Cape Wrath', 'Via Dinarica',
-    'INT', 'Lycian Way', 'Jordan Trail', 'Drakensberg', 'Wild Coast', 'GTAM', 'Annapurna', 'EBC', 'Shikoku', 'TA', 'Bibbulmun', 'Larapinta', 'Torres del Paine',
+    'INT', 'Lycian Way', 'Jordan Trail', 'Drakensberg', 'Wild Coast', 'GTAM', 'Annapurna', 'Manaslu', 'EBC', 'Shikoku', 'TA', 'Bibbulmun', 'Larapinta', 'Torres del Paine',
     // An unlisted trail, by region (the regions of the home region question; Europe is one, as before 1.7.0).
     'Other North America', 'Other Latin America', 'Other Europe', 'Other Africa', 'Other Middle East', 'Other Asia', 'Other Oceania'
   ];
@@ -114,7 +115,7 @@
     PNT: 'PNT', 'Long Trail': 'Long Trail', Hayduke: 'Hayduke', CDS: 'Camino', TMB: 'Tour du Mont Blanc',
     WHW: 'West Highland Way', GR20: 'GR20', TA: 'Te Araroa', KUN: 'Kungsleden', C2C: 'Coast to Coast', SHT: 'Superior Hiking Trail',
     GR10: 'GR10', HEX: 'Hexatrek', VIA: 'Via Alpina', AV1: 'Alta Via 1', FT: 'Florida Trail', IAT: 'Ice Age Trail', BMT: 'Benton MacKaye Trail',
-    Annapurna: 'Annapurna Circuit', GR11: 'GR11', 'Cumbria Way': 'Cumbria Way', GSB: 'Main Beskid Trail',
+    Annapurna: 'Annapurna Circuit', Manaslu: 'Manaslu Circuit', GR11: 'GR11', 'Cumbria Way': 'Cumbria Way', GSB: 'Main Beskid Trail',
     NCT: 'North Country Trail', GDT: 'Great Divide Trail', 'Bruce Trail': 'Bruce Trail', MST: 'Mountains-to-Sea Trail',
     OCT: 'Oregon Coast Trail', ODT: 'Oregon Desert Trail', 'Blue Mountains Trail': 'Blue Mountains Trail', ECT: 'Eastern Continental Trail',
     'Jordan Trail': 'Jordan Trail', Drakensberg: 'Drakensberg Grand Traverse', 'Wild Coast': 'Wild Coast', GTAM: 'Grand Atlas Traverse',
@@ -134,6 +135,7 @@
     PNT: ['WEBO', 'EABO'], C2C: ['EABO', 'WEBO'], GR10: ['EABO', 'WEBO'], GR11: ['EABO', 'WEBO'], GSB: ['EABO', 'WEBO'], VIA: ['WEBO', 'EABO'], IAT: ['WEBO', 'EABO'],
     Hayduke: ['WEBO', 'EABO'], // Arches to Zion
     Annapurna: ['CCW', 'CW'], // usually counter-clockwise, Besisahar over the Thorong La to Jomsom
+    Manaslu: ['CCW', 'CW'], // usually counter-clockwise, up the Budhi Gandaki and over the Larkya La to Dharapani
     TMB: ['CCW', 'CW'], TRT: ['CW', 'CCW'],
     CDS: ['TO_SANTIAGO', 'FROM_SANTIAGO'],
     // Added in 1.7.0, the usual direction first.
@@ -284,7 +286,7 @@
       values: Object.keys(DIRECTION_LABELS), role: 'Categorical feature',
       check: (value, d) => (directionsFor(d.trail).includes(value)
         ? null : 'Please pick a direction for this trail'),
-      description: 'NOBO/SOBO on most trails; EABO/WEBO on east-west trails; CW/CCW on loops, the Annapurna Circuit, the South West Coast Path and Torres del Paine; TO_SANTIAGO/FROM_SANTIAGO on the Camino; OUT_AND_BACK (or CW/CCW for its loop variants) on the Everest Base Camp trek; the "Other" trail choices offer NOBO/SOBO, EABO/WEBO and (from 1.13.0) CW/CCW. For a flip-flop, the direction it started in. Before 1.8.0 it could also be Flip-flop or Section (no hike used them).'
+      description: 'NOBO/SOBO on most trails; EABO/WEBO on east-west trails; CW/CCW on loops, the Annapurna and Manaslu Circuits, the South West Coast Path and Torres del Paine; TO_SANTIAGO/FROM_SANTIAGO on the Camino; OUT_AND_BACK (or CW/CCW for its loop variants) on the Everest Base Camp trek; the "Other" trail choices offer NOBO/SOBO, EABO/WEBO and (from 1.13.0) CW/CCW. For a flip-flop, the direction it started in. Before 1.8.0 it could also be Flip-flop or Section (no hike used them).'
     },
     {
       name: 'startDate', question: 'Start date', label: 'Start date', type: 'date', step: 1, input: 'field-startDate', store: false,
