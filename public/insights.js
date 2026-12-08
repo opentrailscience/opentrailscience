@@ -22,7 +22,7 @@
 
   // Colors are CSS variables (public/styles.css, one set per theme), so switching
   // light/dark recolors the charts. Every bar, dot and swatch has an ink outline.
-  const TRAILS_WITH_COLOR = ['PCT', 'AT', 'CDT', 'CT', 'TMB', 'KUN', 'TA', 'CDS']; // the cairn's trails, plus the Camino // as on the home page; the rest grey
+  const TRAILS_WITH_COLOR = ['PCT', 'AT', 'CDT', 'CT', 'TMB', 'JMT', 'TA', 'CDS']; // the cairn's trails, plus the Camino // as on the home page; the rest grey
   const ACCENTS = ['var(--sage)', 'var(--terracotta)', 'var(--blue)', 'var(--yellow)', 'var(--teal)', 'var(--lavender)', 'var(--pink)'];
   const accent = i => ACCENTS[i % ACCENTS.length];
   /** Answers that have no colour of their own: one calm colour, the most common answer a shade darker. */
@@ -749,7 +749,7 @@
       // A picked trail without its own colour gets an accent no picked trail with its own colour uses.
       const ownColour = code => TRAILS_WITH_COLOR.includes(code);
       // The accent behind each trail colour (styles.css); the AT's green is closest to sage.
-      const TRAIL_ACCENT = { PCT: 'var(--terracotta)', AT: 'var(--sage)', CDT: 'var(--blue)', CT: 'var(--yellow)', TMB: 'var(--lavender)', KUN: 'var(--teal)', TA: 'var(--pink)', CDS: 'var(--pink)' };
+      const TRAIL_ACCENT = { PCT: 'var(--terracotta)', AT: 'var(--sage)', CDT: 'var(--blue)', CT: 'var(--yellow)', TMB: 'var(--lavender)', JMT: 'var(--teal)', TA: 'var(--pink)', CDS: 'var(--pink)' };
       const taken = new Set(kindsShown.filter(ownColour).map(k => TRAIL_ACCENT[k]));
       const spare = ACCENTS.filter(c => !taken.has(c));
       const trailColourOf = code => (ownColour(code) ? trailColor(code)
