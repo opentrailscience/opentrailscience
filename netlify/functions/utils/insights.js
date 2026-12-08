@@ -256,12 +256,13 @@ const POINT_FIELDS = ['baseWeightLbs', 'maxHeavyLoadLbs', 'preTrailWeightLbs', '
   ...ORDERED_POINT_FIELDS];
 
 // The answers "Make your own chart" can colour its dots by (each hike's public row has them).
-const POINT_KINDS = ['trail', 'completionStatus', 'shelterType', 'footwearCategory'];
+const POINT_KINDS = ['trail', 'completionStatus', 'shelterType', 'footwearCategory', 'biologicalSex'];
 const KIND_OF = {
   trail: r => r.trail,
   completionStatus: r => r.completionStatus,
   shelterType: r => (r.sleepLocation === 'huts_refuges' ? 'indoors' : r.shelterType),
-  footwearCategory: r => r.footwearCategory
+  footwearCategory: r => r.footwearCategory,
+  biologicalSex: r => r.biologicalSex
 };
 
 /** Each hike's answers to POINT_FIELDS (null if unknown), with 1 first for a long trail; sorted, so the order says nothing about who. */

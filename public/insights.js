@@ -608,7 +608,7 @@
   // The choice survives a re-render (switching units): kept here, not in the page.
   const picked = { x: 'daysOnTrail', y: 'totalZeroDays', colour: 'long', trails: null, zoom: true }; // trails: the ones coloured (Colour: Trail)
   // "Colour by": long or shorter trail, or one of the answers in insights.json's points.kinds.
-  const COLOUR_BY = [['long', 'Long or shorter trail'], ['trail', 'Trail'], ['completionStatus', 'Outcome'], ['shelterType', 'Shelter'], ['footwearCategory', 'Footwear']];
+  const COLOUR_BY = [['long', 'Long or shorter trail'], ['trail', 'Trail'], ['completionStatus', 'Outcome'], ['shelterType', 'Shelter'], ['footwearCategory', 'Footwear'], ['biologicalSex', 'Sex']];
   // A line is drawn only for a strong link: |r| of 0.5 or more (from 3 hikes, see linearFit).
   const LINE_MIN_R = 0.5;
 
@@ -699,7 +699,7 @@
       wrap.appendChild(select);
       controls.appendChild(wrap);
     }
-    // The name and colour of each kind of answer (trail, outcome, shelter, footwear).
+    // The name and colour of each kind of answer (trail, outcome, shelter, footwear, sex).
     const kindName = (kind, v) => (v === null ? 'Unknown' : v === 'other-trails' ? 'Other trails' : kind === 'shelterType' && v === 'indoors' ? 'Huts, refuges or hotels' : label(kind, v));
     box.append(controls, plot);
     const numbersOfChart = numbersSlot(); // follows the axes (draw())
