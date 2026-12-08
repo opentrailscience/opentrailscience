@@ -38,6 +38,17 @@
   to = "/data/thru_hiker_survey_dataset.json"
   status = 200
 
+# /data is only the folder of the data files (no page of its own): send people who type it to the dataset page.
+[[redirects]]
+  from = "/data"
+  to = "/dataset"
+  status = 301
+
+[[redirects]]
+  from = "/data/"
+  to = "/dataset"
+  status = 301
+
 # The pages of the site: one page that shows the view for its address (VIEW_PATHS in
 # src/app/core.js; test/entrypoints.test.js checks that both lists match). Each page is served from
 # its own copy of index.html with its own title and description (scripts/build-pages.js, made at
