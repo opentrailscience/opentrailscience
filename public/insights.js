@@ -385,7 +385,7 @@
     plot.setAttribute('aria-hidden', 'true');
     groups.forEach(g => {
       const row = el('div');
-      row.appendChild(el('div', 'text-xs text-secondary', `${g.label} · ${g.values.length} ${g.values.length === 1 ? 'hike' : 'hikes'}`));
+      row.appendChild(el('div', 'text-xs text-secondary', groupCount(g.label, g.values.length)));
       // Stack: a dot goes into the lowest lane where it doesn't touch the previous dot.
       const lanes = [];
       const dots = g.values.map(v => {
@@ -435,7 +435,10 @@
       [g.label, g.values.length, spec.format(g.values[0]), spec.format(median(g.values)), spec.format(g.values[g.values.length - 1])])));
   }
 
-  const longLabel = miles => `Long trails (${fmt(miles, 'mi', 0)} or more)`;
+  // Long and shorter trails apart; for one trail (the trail filter) its long and shorter hikes.
+  const longLabel = miles => `Long ${trailFilter ? 'hikes' : 'trails'} (${fmt(miles, 'mi', 0)} or more)`;
+  const groupLabel = (key, miles) => (key === 'long' ? longLabel(miles) : `Shorter ${trailFilter ? 'hikes' : 'trails'}`);
+  const groupCount = (text, n) => `${text} · ${n} ${n === 1 ? 'hike' : 'hikes'}`;
 
   /** A dot that shows what it is: a small label above it on hover, keyboard focus or tap. */
   function dotLabel(track, dot, text) {
@@ -466,10 +469,11 @@
   function spreadGroups(data, longMiles, label) {
     // Each dot's trail, when insights.json has them (older files have the values only).
     const trails = list => (list && label ? { labels: list.map(code => label('trail', code)), joiner: ' · ' } : {});
-    return [
-      Object.assign({ key: 'long', label: longLabel(longMiles), values: (data && data.long) || [] }, trails(data && data.longTrails)),
-      Object.assign({ key: 'short', label: `Shorter trails`, values: (data && data.short) || [] }, trails(data && data.shortTrails))
+    const groups = [
+      Object.assign({ key: 'long', label: groupLabel('long', longMiles), values: (data && data.long) || [] }, trails(data && data.longTrails)),
+      Object.assign({ key: 'short', label: groupLabel('short', longMiles), values: (data && data.short) || [] }, trails(data && data.shortTrails))
     ].filter(g => g.values.length).map(g => Object.assign(g, { color: GROUP_COLOR[g.key] }));
+    return groups;
   }
 
   // --- The first four weeks -------------------------------------------------------
@@ -547,7 +551,7 @@
       box.appendChild(tip);
     }
 
-    const groups = [['long', longLabel(longMiles)], ['short', 'Shorter trails']]
+    const groups = [['long', groupLabel('long', longMiles)], ['short', groupLabel('short', longMiles)]]
       .map(([key, label]) => {
         const list = hikes.filter(h => h.long === (key === 'long'));
         const medians = [0, 1, 2, 3].map(i => {
@@ -563,7 +567,7 @@
     });
     chart.setAttribute('aria-label', groups.map(g => `${g.label}, median ${unit} a day in weeks 1 to 4: ${g.medians.map(m => (m.value === null ? 'no answers' : m.value)).join(', ')}`).join('; '));
     box.appendChild(chart);
-    box.appendChild(legend(groups.map(g => ({ label: `${g.label} · ${g.hikes} hikes`, color: GROUP_COLOR[g.key] }))));
+    box.appendChild(legend(groups.map(g => ({ label: groupCount(g.label, g.hikes), color: GROUP_COLOR[g.key] }))));
     box.appendChild(el('p', 'text-xs text-muted mt-2', 'Thin lines: one hike each. Thick lines: the median of each week.'));
     box.appendChild(table(['Week', ...groups.map(g => `${g.label}: median`)], [0, 1, 2, 3].map(i =>
       [`Week ${i + 1}`, ...groups.map(g => (g.medians[i].value === null ? '–' : `${g.medians[i].value} ${unit} · ${g.medians[i].n} hikes`))])));
@@ -689,7 +693,7 @@
       const select = el('select', 'field field-compact sm:text-xs min-w-0 max-w-full');
       Object.entries({ autocomplete: 'off', 'data-1p-ignore': '', 'data-lpignore': 'true', 'data-bwignore': '', 'data-form-type': 'other' })
         .forEach(([k, v]) => select.setAttribute(k, v));
-      colourBy.forEach(([key, text]) => select.appendChild(Object.assign(el('option', '', text), { value: key })));
+      colourBy.forEach(([key, text]) => select.appendChild(Object.assign(el('option', '', key === 'long' && trailFilter ? 'Long or shorter hike' : text), { value: key })));
       select.value = picked.colour;
       select.addEventListener('change', () => { picked.colour = select.value; draw(); });
       wrap.appendChild(select);
@@ -777,7 +781,7 @@
       const sy = scale(hikes.map(h => h.y), H - B, T, narrow ? 4 : 5, whole(ay), ay.ordered);
       const chart = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'mt-2 w-full h-auto', role: 'img' });
       const chartBox = el('div', 'relative');
-      const label = el('span', 'hidden absolute z-10 pointer-events-none w-max max-w-full px-2 py-1 rounded-md text-xs bg-sunken text-ink border border-line');
+      const dotTip = el('span', 'hidden absolute z-10 pointer-events-none w-max max-w-full px-2 py-1 rounded-md text-xs bg-sunken text-ink border border-line');
       const muted = node => { node.style.fill = 'var(--text-muted)'; return node; };
       const tickText = (s, v, ans, plain) => (ans ? ans(v) : plain ? String(v) : number(v, s.step >= 1 ? 0 : s.step >= 0.1 ? 1 : 2));
       sy.ticks.forEach(v => {
@@ -820,14 +824,14 @@
         dot.setAttribute('aria-label', text);
         // The same label above the dot as on the other dot charts: on hover, keyboard focus or tap.
         const showLabel = () => {
-          label.textContent = text;
-          label.classList.remove('hidden');
+          dotTip.textContent = text;
+          dotTip.classList.remove('hidden');
           const box = chartBox.getBoundingClientRect(), r = dot.getBoundingClientRect();
-          const left = r.left + r.width / 2 - box.left - label.offsetWidth / 2;
-          label.style.left = `${Math.min(Math.max(0, left), box.width - label.offsetWidth)}px`;
-          label.style.top = `${r.top - box.top - label.offsetHeight - 6}px`;
+          const left = r.left + r.width / 2 - box.left - dotTip.offsetWidth / 2;
+          dotTip.style.left = `${Math.min(Math.max(0, left), box.width - dotTip.offsetWidth)}px`;
+          dotTip.style.top = `${r.top - box.top - dotTip.offsetHeight - 6}px`;
         };
-        const hideLabel = () => label.classList.add('hidden');
+        const hideLabel = () => dotTip.classList.add('hidden');
         dot.addEventListener('pointerenter', showLabel);
         dot.addEventListener('pointerleave', hideLabel);
         dot.addEventListener('focus', showLabel);
@@ -850,7 +854,7 @@
       }
       chart.setAttribute('aria-label', `${ay.label} against ${ax.label}, one dot per hike, ${hikes.length} hikes. The table below has every value.`);
       plot.appendChild(el('p', 'mt-5 text-xs text-muted', `${ay.label}${unitOf(ay)}`));
-      chartBox.append(chart, label);
+      chartBox.append(chart, dotTip);
       plot.appendChild(chartBox);
       if (outside.length && outside.length < allHikes.length / 4) {
         const wrap = el('label', 'mt-2 inline-flex items-center gap-2 min-h-11 text-xs text-secondary cursor-pointer select-none');
@@ -869,10 +873,10 @@
           plot.appendChild(el('p', 'text-xs text-muted', `${outside.length} ${outside.length === 1 ? 'hike' : 'hikes'} outside this view (${values}). Switch off to show ${outside.length === 1 ? 'it' : 'them'}.`));
         }
       }
-      const groups = [['long', longLabel(longMiles)], ['short', 'Shorter trails']]
+      const groups = [['long', groupLabel('long', longMiles)], ['short', groupLabel('short', longMiles)]]
         .map(([key, text]) => ({ key, n: hikes.filter(h => h.long === (key === 'long')).length, text }))
         .filter(g => g.n);
-      if (ki < 0) plot.appendChild(legend(groups.map(g => ({ label: `${g.text} · ${g.n} ${g.n === 1 ? 'hike' : 'hikes'}`, color: GROUP_COLOR[g.key] }))));
+      if (ki < 0) plot.appendChild(legend(groups.map(g => ({ label: groupCount(g.text, g.n), color: GROUP_COLOR[g.key] }))));
       else plot.appendChild(legend(kindsShown.map(k => {
         const n = hikes.filter(h => h.kind === k).length;
         return { label: `${kindName(picked.colour, k)} · ${n} ${n === 1 ? 'hike' : 'hikes'}`, color: colourOf({ kind: k }) };
@@ -915,7 +919,7 @@
       }
       const sorted = [...allHikes].sort((a, b) => a.rawX - b.rawX || a.rawY - b.rawY);
       const colourColumn = ki < 0 ? [] : [COLOUR_BY.find(([key]) => key === picked.colour)[1]];
-      numbersOfChart.replaceChildren(tableNode([ax.label, ay.label, 'Trail', ...colourColumn],
+      numbersOfChart.replaceChildren(tableNode([ax.label, ay.label, trailFilter ? 'Hike' : 'Trail', ...colourColumn],
         sorted.map(h => [show(ax, h.rawX), show(ay, h.rawY), h.long ? 'Long' : 'Shorter', ...(ki < 0 ? [] : [kindName(picked.colour, h.kind)])])));
     }
     draw();
@@ -1007,7 +1011,7 @@
       if (d.gear && d.gear[field]) countCard(grid, title, null, d.gear[field], { label: name });
     });
 
-    grid = section(container, 'Hike by hike', `One dot per hike, with long trails (${fmt(longMiles, 'mi', 0)} or more) and shorter ones apart. The dark line marks the median: half the hikes are below it, half above.`);
+    grid = section(container, 'Hike by hike', `One dot per hike, with long ${trailFilter ? 'hikes' : 'trails'} (${fmt(longMiles, 'mi', 0)} or more) and shorter ones apart. The dark line marks the median: half the hikes are below it, half above.`);
     SPREADS.forEach(spec => {
       const box = card(spec.title, spec.subtitle);
       const groups = spreadGroups(d.spread && d.spread[spec.id], longMiles, label);
