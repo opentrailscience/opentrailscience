@@ -712,8 +712,11 @@
       const show = (spec, v) => (spec.ordered ? answerOf(spec === ax ? picked.x : picked.y)(v)
         : spec.plain ? String(v) : spec.signed ? signed(v, spec.unit, spec.decimals) : fmt(v, spec.unit, spec.decimals ?? 1));
       const ki = picked.colour === 'long' ? -1 : (points.kinds || []).indexOf(picked.colour);
-      const allHikes = points.rows.map((r, i) => ({ r, kind: ki >= 0 ? points.kindRows[i][ki] : null })).filter(({ r }) => r[xi] !== null && r[yi] !== null)
-        .map(({ r, kind }) => ({ long: r[0] === 1, kind, x: inUnit(r[xi], ax.unit), y: inUnit(r[yi], ay.unit), rawX: r[xi], rawY: r[yi] }));
+      // Each hike's trail too, for the label on hover whatever the dots are coloured by.
+      const ti = (points.kinds || []).indexOf('trail');
+      const allHikes = points.rows.map((r, i) => ({ r, kind: ki >= 0 ? points.kindRows[i][ki] : null, trail: ti >= 0 ? points.kindRows[i][ti] : null }))
+        .filter(({ r }) => r[xi] !== null && r[yi] !== null)
+        .map(({ r, kind, trail }) => ({ long: r[0] === 1, kind, trail, x: inUnit(r[xi], ax.unit), y: inUnit(r[yi], ay.unit), rawX: r[xi], rawY: r[yi] }));
       // A hike far outside the rest would squeeze everyone else into a corner: zoomed in on the others by
       // default, with a note. Far out: on a number axis, the gap to the next hike is more than half the range of
       // all the others (the 5,800 mi ECT next to hikes up to 2,800 mi), checked from both ends, at most a quarter.
@@ -741,7 +744,7 @@
       // Colour: Trail: only the trails picked get a colour (the most common one at first), the rest are "Other trails".
       const byTrail = picked.colour === 'trail';
       if (byTrail && !picked.trails) picked.trails = new Set(allKinds.filter(k => k !== null).slice(0, 1));
-      if (byTrail) hikes.forEach(h => { h.trail = h.kind; if (!picked.trails.has(h.kind)) h.kind = 'other-trails'; });
+      if (byTrail) hikes.forEach(h => { if (!picked.trails.has(h.kind)) h.kind = 'other-trails'; });
       const kindsShown = byTrail ? [...byCount(hikes.map(h => h.kind)).filter(k => k !== 'other-trails'), ...(hikes.some(h => h.kind === 'other-trails') ? ['other-trails'] : [])] : allKinds;
       // A picked trail without its own colour gets an accent no picked trail with its own colour uses.
       const ownColour = code => TRAILS_WITH_COLOR.includes(code);
@@ -809,15 +812,22 @@
       const same = new Map();
       hikes.forEach(h => {
         const k = `${ki < 0 ? h.long : h.kind}|${h.rawX}|${h.rawY}`;
-        if (same.has(k)) same.get(k).n += 1; else same.set(k, Object.assign({ n: 1 }, h));
+        if (!same.has(k)) same.set(k, Object.assign({}, h, { n: 0, trails: new Map() }));
+        const dot = same.get(k);
+        dot.n += 1;
+        if (h.trail !== null) dot.trails.set(h.trail, (dot.trails.get(h.trail) || 0) + 1);
       });
+
       [...same.values()].sort((a, b) => b.n - a.n).forEach(h => {
         const dot = svg('circle', { cx: sx.at(h.x), cy: sy.at(h.y), r: Math.min(12, 6 + 2 * (h.n - 1)), 'stroke-width': 1.5 });
         dot.style.fill = colourOf(h);
         if (h.kind === 'other-trails') dot.style.fillOpacity = '0.45';
         dot.style.stroke = 'var(--strong-border)';
         dot.style.fillOpacity = '0.85';
-        const text = `${ki < 0 ? '' : `${kindName(picked.colour, h.kind)} · `}${ax.label}: ${show(ax, h.rawX)} · ${ay.label}: ${show(ay, h.rawY)}${h.n > 1 ? ` · ${h.n} hikes` : ''}`;
+        const colourText = ki < 0 || byTrail ? '' : `${kindName(picked.colour, h.kind)} · `;
+        // The trail only on a dot of one hike.
+        const trailText = h.n === 1 && h.trails.size ? `${label('trail', [...h.trails.keys()][0])} · ` : '';
+        const text = `${trailText}${colourText}${ax.label}: ${show(ax, h.rawX)} · ${ay.label}: ${show(ay, h.rawY)}${h.n > 1 ? ` · ${h.n} hikes` : ''}`;
         dot.classList.add('cursor-pointer');
         dot.setAttribute('tabindex', '0');
         dot.setAttribute('role', 'img');
