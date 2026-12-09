@@ -63,7 +63,19 @@ function pageHtml(html, page) {
   out = swap(out, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${attr(page.description)}">`, 'og:description');
   out = swap(out, /<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${attr(title)}">`, 'twitter:title');
   out = swap(out, /<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${attr(page.description)}">`, 'twitter:description');
+  if (page.preloadAboutPhoto) out = preloadAboutPhoto(out);
   return page.dataset ? datasetDetails(out) : out;
+}
+
+/**
+ * about.html starts loading the About photo with the page. The photo is lazy (the About view is hidden on
+ * every other page), so without this it would only start once the app has shown the view.
+ */
+function preloadAboutPhoto(html) {
+  const img = html.match(/<img id="about-photo" [^>]*>/);
+  const srcset = img && img[0].match(/srcset="([^"]*)"/), sizes = img && img[0].match(/sizes="([^"]*)"/);
+  if (!srcset || !sizes) throw new Error('build-pages: the About photo (img#about-photo with srcset and sizes) is missing');
+  return swap(html, /<\/head>/, `  <link rel="preload" as="image" imagesrcset="${srcset[1]}" imagesizes="${sizes[1]}" fetchpriority="high">\n</head>`, '</head>');
 }
 
 function buildPages() {

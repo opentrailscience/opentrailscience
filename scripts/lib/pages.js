@@ -19,7 +19,7 @@ const PAGES = [
     description: 'The thru-hiker survey dataset as CSV or JSON: one row per hike, every column documented, free to use for anything (CC0).'
   },
   {
-    path: '/about', file: 'about.html', title: 'About',
+    path: '/about', file: 'about.html', title: 'About', preloadAboutPhoto: true,
     description: 'Who runs Open Trail Science and why: a one-person project collecting open data about long-distance hiking.'
   },
   {
