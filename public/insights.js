@@ -23,13 +23,16 @@
   // Colors are CSS variables (public/styles.css, one set per theme), so switching
   // light/dark recolors the charts. Every bar, dot and swatch has an ink outline.
   const TRAILS_WITH_COLOR = ['PCT', 'AT', 'CDT', 'CT', 'TMB', 'JMT', 'TA', 'CDS']; // the cairn's trails, plus the Camino // as on the home page; the rest grey
-  const ACCENTS = ['var(--sage)', 'var(--terracotta)', 'var(--blue)', 'var(--yellow)', 'var(--teal)', 'var(--lavender)', 'var(--pink)'];
-  const accent = i => ACCENTS[i % ACCENTS.length];
   /** Answers that have no colour of their own: one calm colour, the most common answer a shade darker. */
   const calm = rows => { const top = Math.max(...rows.map(r => r.n)); return row => (row.n === top ? 'var(--chart-calm-top)' : 'var(--chart-calm)'); };
   const trailColor = key => `var(--chart-trail-${TRAILS_WITH_COLOR.includes(key) ? key.toLowerCase() : 'other'})`;
   // Long and short trails in the dot plots and the first four weeks.
-  const GROUP_COLOR = { long: 'var(--blue)', short: 'var(--sage)', all: 'var(--terracotta)' };
+  const GROUP_COLOR = { long: 'var(--chart-long)', short: 'var(--chart-short)', all: 'var(--terracotta)' };
+  // "Make your own chart": the other answers in matplotlib's tab10 order (styles.css), most common first. Outcome
+  // keeps fixed colours: finished orange, skipped parts blue, flip-flop green, ended early red (section hike grey).
+  const CATS = [0, 1, 2, 3, 4, 5, 6].map(i => `var(--chart-cat-${i})`);
+  const cat = i => CATS[i % CATS.length];
+  const OUTCOME_CAT = { continuous_purist: cat(1), skipped_sections: cat(0), flip_flop: cat(2), quit_early: cat(3), section_hike: 'var(--chart-outcome-section_hike)' };
 
   const round1 = v => Math.round(v * 10) / 10;
 
@@ -746,19 +749,25 @@
       if (byTrail && !picked.trails) picked.trails = new Set(allKinds.filter(k => k !== null).slice(0, 1));
       if (byTrail) hikes.forEach(h => { if (!picked.trails.has(h.kind)) h.kind = 'other-trails'; });
       const kindsShown = byTrail ? [...byCount(hikes.map(h => h.kind)).filter(k => k !== 'other-trails'), ...(hikes.some(h => h.kind === 'other-trails') ? ['other-trails'] : [])] : allKinds;
-      // A picked trail without its own colour gets an accent no picked trail with its own colour uses.
-      const ownColour = code => TRAILS_WITH_COLOR.includes(code);
-      // The accent behind each trail colour (styles.css); the AT's green is closest to sage.
-      const TRAIL_ACCENT = { PCT: 'var(--terracotta)', AT: 'var(--sage)', CDT: 'var(--blue)', CT: 'var(--yellow)', TMB: 'var(--lavender)', JMT: 'var(--teal)', TA: 'var(--pink)', CDS: 'var(--pink)' };
-      const taken = new Set(kindsShown.filter(ownColour).map(k => TRAIL_ACCENT[k]));
-      const spare = ACCENTS.filter(c => !taken.has(c));
-      const trailColourOf = code => (ownColour(code) ? trailColor(code)
-        : spare.length ? spare[kindsShown.filter(k => k !== 'other-trails' && !ownColour(k)).indexOf(code) % spare.length] : 'var(--chart-trail-other)');
+      // Each picked trail keeps a tab10 colour (styles.css) from when it was picked: the lowest one free then, so
+      // picking or dropping another trail never repaints it. Seven at most; past that, colours repeat.
+      if (byTrail) {
+        picked.trailSlots = picked.trailSlots || new Map();
+        [...picked.trailSlots.keys()].filter(code => !picked.trails.has(code)).forEach(code => picked.trailSlots.delete(code));
+        picked.trails.forEach(code => {
+          if (picked.trailSlots.has(code)) return;
+          const used = new Set(picked.trailSlots.values());
+          let slot = 0;
+          while (used.has(slot)) slot += 1;
+          picked.trailSlots.set(code, slot);
+        });
+      }
+      const trailColourOf = code => cat(picked.trailSlots.get(code) ?? 0);
       const colourOf = h => (ki < 0 ? GROUP_COLOR[h.long ? 'long' : 'short']
         : h.kind === null || h.kind === 'other-trails' ? 'var(--chart-trail-other)'
         : byTrail ? trailColourOf(h.kind)
-        : picked.colour === 'completionStatus' ? `var(--chart-outcome-${h.kind})`
-        : accent(kindsShown.filter(k => k !== null).indexOf(h.kind)));
+        : picked.colour === 'completionStatus' ? OUTCOME_CAT[h.kind] || 'var(--chart-trail-other)'
+        : cat(kindsShown.filter(k => k !== null).indexOf(h.kind)));
       if (hikes.length < 2) { empty(plot); return; }
 
       // Drawn at about the width it is shown, so the 12px labels stay 12px on phones too.

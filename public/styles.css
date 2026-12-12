@@ -142,6 +142,18 @@
     --chart-trail-ta: var(--pink);
     --chart-trail-cds: var(--pink); /* shared with Te Araroa until it has hikes (docs/TODO.md) */
     --chart-trail-other: #8b938c;
+    /* Dots split by long or shorter hike (every Insights chart) and "Make your own chart"'s other colours:
+       matplotlib's tab10 (blue, orange, green, red, purple, brown, pink), in lighter steps on the dark card.
+       Blue and orange stay apart for every kind of colour blindness; the dots also have an ink outline. */
+    --chart-long: #5aa9e6;
+    --chart-short: #ff9e4a;
+    --chart-cat-0: #5aa9e6;
+    --chart-cat-1: #ff9e4a;
+    --chart-cat-2: #5cc35c;
+    --chart-cat-3: #f06262;
+    --chart-cat-4: #b393e0;
+    --chart-cat-5: #b88a74;
+    --chart-cat-6: #f29bd6;
     /* Answers without a colour of their own (Insights): matplotlib's "Blues", light bars and the most
        common answer in tab:blue. */
     --chart-calm: #9ecae1;
@@ -222,6 +234,15 @@
     --chart-outcome-section_hike: #b9bcc0;
     --chart-trail-other: #b9bcc0;
     --chart-injury-other: #b9bcc0;
+    --chart-long: #1f77b4;
+    --chart-short: #ff7f0e;
+    --chart-cat-0: #1f77b4;
+    --chart-cat-1: #ff7f0e;
+    --chart-cat-2: #2ca02c;
+    --chart-cat-3: #d62728;
+    --chart-cat-4: #9467bd;
+    --chart-cat-5: #8c564b;
+    --chart-cat-6: #e377c2;
     --chart-ramp-0: #c4dccb;
     --chart-ramp-1: #8db89c;
     --chart-ramp-2: #5e9a72;
