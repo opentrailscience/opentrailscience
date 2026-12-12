@@ -30,7 +30,7 @@
   const trailColor = key => `var(--chart-trail-${TRAILS_WITH_COLOR.includes(key) ? key.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'other'})`;
   // Long and short trails in the dot plots and the first four weeks.
   const GROUP_COLOR = { long: 'var(--chart-long)', short: 'var(--chart-short)', all: 'var(--terracotta)' };
-  // "Make your own chart": the other answers in matplotlib's tab10 order (styles.css), most common first. Outcome
+  // "DIY chart": the other answers in matplotlib's tab10 order (styles.css), most common first. Outcome
   // keeps fixed colours: finished orange, skipped parts blue, flip-flop green, ended early red (section hike grey).
   const CATS = [0, 1, 2, 3, 4, 5, 6].map(i => `var(--chart-cat-${i})`);
   const cat = i => CATS[i % CATS.length];
@@ -178,7 +178,7 @@
     return document.createDocumentFragment(); // nothing in the chart itself
   }
 
-  /** A place in "Show the numbers" that a chart refills when it is redrawn (Make your own chart). */
+  /** A place in "Show the numbers" that a chart refills when it is redrawn (DIY chart). */
   function numbersSlot() {
     const slot = el('div');
     if (numbers) numbers.tables.push({ title: figureTitle, node: slot });
@@ -578,7 +578,7 @@
       [`Week ${i + 1}`, ...groups.map(g => (g.medians[i].value === null ? '–' : `${g.medians[i].value} ${unit} · ${g.medians[i].n} hikes`))])));
   }
 
-  // --- Make your own chart -------------------------------------------------------------
+  // --- DIY chart --------------------------------------------------------------------
 
   // The axes to choose from (the columns of insights.json's points), with their units.
   // `ordered`: an answer from a list with an order, stored as its position; the axis shows the answers.
@@ -1053,9 +1053,9 @@
       { label: v => `${v} out of 10` });
 
     if (d.points && d.points.rows.length) {
-      grid = section(container, 'Make your own chart', 'One dot per hike. Choose what goes on each axis.');
+      grid = section(container, 'DIY chart', 'One dot per hike. Choose what goes on each axis.');
       const box = el('div', 'chart-figure relative flex flex-col min-w-0 border-t border-line pt-4 lg:col-span-2');
-      figureTitle = 'Make your own chart';
+      figureTitle = 'DIY chart';
       renderPickTwo(box, d.points, longMiles, label);
       grid.appendChild(box);
     }

@@ -136,7 +136,7 @@ test('"didn\'t hike every mile" counts early ends and skipped parts, not flip-fl
   assert.equal(endings.consideredQuittingFinished.answered, 2, 'continuous and flip-flop');
 });
 
-test('"Make your own chart": one row per hike, numbers only, never in submission order', () => {
+test('"DIY chart": one row per hike, numbers only, never in submission order', () => {
   const records = Array.from({ length: 12 }, (_, i) => ({ trail: 'PCT', totalDistanceMiles: i < 6 ? 2650 : 100, baseWeightLbs: 20 - i, overallEnjoymentRating: (i % 10) + 1, preTrailWeightLbs: 170, postTrailWeightLbs: 160 }));
   const { fields, rows } = computeInsights(records).describe.points;
   assert.equal(rows.length, records.length);

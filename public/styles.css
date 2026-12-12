@@ -143,10 +143,10 @@
     --chart-trail-cds: #3f6fb0; /* the blue waymark tiles with the yellow shell */
     --chart-trail-whw: #8a6aaa; /* heather on the Scottish moors */
     --chart-trail-other: #8b938c;
-    /* Dots split by long or shorter hike (every Insights chart) and "Make your own chart"'s other colours:
+    /* Dots split by long or shorter hike (every Insights chart) and "DIY chart"'s other colours:
        matplotlib's tab10 (blue, orange, green, red, purple, brown, pink), in lighter steps on the dark card.
        Blue and orange stay apart for every kind of colour blindness; the dots also have an ink outline. */
-    /* "Make your own chart" dots: a black edge and a solid fill on the dark card, so the edges stay crisp
+    /* "DIY chart" dots: a black edge and a solid fill on the dark card, so the edges stay crisp
        (the grey border colour blurred into the light dot colours). */
     --chart-dot-edge: #000000;
     --chart-dot-fill: 1;

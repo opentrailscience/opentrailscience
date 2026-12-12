@@ -245,7 +245,7 @@ function rampUp(records) {
     .sort((a, b) => (a.miles[0] ?? 0) - (b.miles[0] ?? 0) || (a.miles[3] ?? 0) - (b.miles[3] ?? 0));
 }
 
-// The numbers hikers can plot against each other on the Insights page ("Make your own chart").
+// The numbers hikers can plot against each other on the Insights page ("DIY chart").
 // Money is left out: it is entered in each hiker's own currency. Answers with an order (ORDERED_POINT_FIELDS)
 // are stored as their position in the schema's list of values (0 = first), so they can go on an axis too.
 const ORDERED_POINT_FIELDS = ['ageBand', 'priorExperience', 'consideredQuitting', 'painkillerUse'];
@@ -255,7 +255,7 @@ const POINT_FIELDS = ['baseWeightLbs', 'maxHeavyLoadLbs', 'preTrailWeightLbs', '
   'overallEnjoymentRating', 'sleepQualityRating', 'hoursSleepPerNight', 'averageCalories', 'percentHikingAlone', 'shoePairsUsed',
   ...ORDERED_POINT_FIELDS];
 
-// The answers "Make your own chart" can colour its dots by (each hike's public row has them).
+// The answers "DIY chart" can colour its dots by (each hike's public row has them).
 const POINT_KINDS = ['trail', 'completionStatus', 'shelterType', 'footwearCategory', 'biologicalSex'];
 const KIND_OF = {
   trail: r => r.trail,
