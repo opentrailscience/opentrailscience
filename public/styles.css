@@ -116,10 +116,9 @@
     --terracotta: #e39a72;
     --blue: #93b4d6;
     --yellow: #e5c77a;
-    /* Three more, only where many things need their own color (trails in charts, the
-       cairn, the data preview): teal, lavender, pink. */
+    /* Two more, only where many things need their own color (trails in charts, the
+       cairn, the data preview): teal, pink. */
     --teal: #4f9f99;
-    --lavender: #bba9d6;
     --pink: #e3a6c8;
     --on-accent: #1e2622;
 
@@ -133,18 +132,24 @@
     --chart-outcome-skipped_sections: var(--blue);
     --chart-outcome-section_hike: #8b938c;
     --chart-outcome-quit_early: var(--terracotta);
-    --chart-trail-pct: var(--terracotta);
+    /* Each trail's colour comes from the trail itself. */
+    --chart-trail-pct: var(--terracotta); /* the desert of southern California */
     --chart-trail-at: #7dbf6e; /* the green tunnel */
-    --chart-trail-cdt: var(--blue);
+    --chart-trail-cdt: var(--blue); /* big open sky */
     --chart-trail-ct: var(--yellow); /* aspen gold */
-    --chart-trail-tmb: var(--lavender);
-    --chart-trail-jmt: var(--teal);
-    --chart-trail-ta: var(--pink);
-    --chart-trail-cds: var(--pink); /* shared with Te Araroa until it has hikes (docs/TODO.md) */
+    --chart-trail-tmb: var(--pink); /* alpenglow on Mont Blanc */
+    --chart-trail-jmt: var(--teal); /* the Sierra's alpine lakes */
+    --chart-trail-ta: #c94f3d; /* pohutukawa, New Zealand's red-flowering coastal tree */
+    --chart-trail-cds: #3f6fb0; /* the blue waymark tiles with the yellow shell */
+    --chart-trail-whw: #8a6aaa; /* heather on the Scottish moors */
     --chart-trail-other: #8b938c;
     /* Dots split by long or shorter hike (every Insights chart) and "Make your own chart"'s other colours:
        matplotlib's tab10 (blue, orange, green, red, purple, brown, pink), in lighter steps on the dark card.
        Blue and orange stay apart for every kind of colour blindness; the dots also have an ink outline. */
+    /* "Make your own chart" dots: a black edge and a solid fill on the dark card, so the edges stay crisp
+       (the grey border colour blurred into the light dot colours). */
+    --chart-dot-edge: #000000;
+    --chart-dot-fill: 1;
     --chart-long: #5aa9e6;
     --chart-short: #ff9e4a;
     --chart-cat-0: #5aa9e6;
@@ -234,6 +239,8 @@
     --chart-outcome-section_hike: #b9bcc0;
     --chart-trail-other: #b9bcc0;
     --chart-injury-other: #b9bcc0;
+    --chart-dot-edge: var(--strong-border);
+    --chart-dot-fill: 0.85;
     --chart-long: #1f77b4;
     --chart-short: #ff7f0e;
     --chart-cat-0: #1f77b4;
@@ -622,6 +629,7 @@
   .trail-chip[data-trail="CDT"] { --c: var(--chart-trail-cdt); } .trail-chip[data-trail="CT"] { --c: var(--chart-trail-ct); }
   .trail-chip[data-trail="TMB"] { --c: var(--chart-trail-tmb); } .trail-chip[data-trail="TA"] { --c: var(--chart-trail-ta); }
   .trail-chip[data-trail="JMT"] { --c: var(--chart-trail-jmt); } .trail-chip[data-trail="CDS"] { --c: var(--chart-trail-cds); }
+  .trail-chip[data-trail="WHW"] { --c: var(--chart-trail-whw); }
   .cairn .ground { width: 100%; border-top: 2px solid var(--text-muted); margin-top: 8px; }
 
   .home-why { max-width: 720px; }

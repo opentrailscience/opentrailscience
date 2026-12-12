@@ -145,6 +145,24 @@ async function main() {
   }
   // Published records with no match left were deleted (with a personal code) since the last rebuild.
   if (unmatched.length) console.log(`\n${unmatched.length} on the live site ${unmatched.length === 1 ? 'was' : 'were'} deleted since the last rebuild.`);
+  const uncoloured = trailsWithoutColour(stored);
+  if (uncoloured.length) {
+    console.log(`\nTrails with ${TRAIL_COLOUR_FROM} or more hikes and no colour of their own yet: ${uncoloured.map(([t, n]) => `${Schema.trailName(t) || t} (${n})`).join(', ')}.` +
+      ' Give each one in public/styles.css (--chart-trail-…, .trail-chip) and TRAILS_WITH_COLOR in public/insights.js.');
+  }
+}
+
+// Every trail with this many hikes gets its own colour, the same everywhere; the "Other …" catch-alls stay grey.
+const TRAIL_COLOUR_FROM = 3;
+/** [trail, hikes] for trails with TRAIL_COLOUR_FROM+ hikes that have no --chart-trail-* colour in styles.css, most hikes first. */
+function trailsWithoutColour(records) {
+  const css = fs.readFileSync(path.join(__dirname, '../public/styles.css'), 'utf8');
+  const coloured = new Set([...css.matchAll(/--chart-trail-([a-z0-9-]+):/g)].map(m => m[1]));
+  const counts = {};
+  records.forEach(r => { if (r.trail) counts[r.trail] = (counts[r.trail] || 0) + 1; });
+  return Object.entries(counts)
+    .filter(([t, n]) => n >= TRAIL_COLOUR_FROM && !t.startsWith('Other ') && !coloured.has(t.toLowerCase().replace(/[^a-z0-9]+/g, '-')))
+    .sort((a, b) => b[1] - a[1]);
 }
 
 main()

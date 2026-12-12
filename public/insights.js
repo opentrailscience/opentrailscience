@@ -22,10 +22,12 @@
 
   // Colors are CSS variables (public/styles.css, one set per theme), so switching
   // light/dark recolors the charts. Every bar, dot and swatch has an ink outline.
-  const TRAILS_WITH_COLOR = ['PCT', 'AT', 'CDT', 'CT', 'TMB', 'JMT', 'TA', 'CDS']; // the cairn's trails, plus the Camino // as on the home page; the rest grey
+  // Trails with a colour of their own (--chart-trail-* in styles.css, the same everywhere): the cairn's, plus every trail
+  // that reached 3 hikes (npm run new-entries names the ones still missing). The rest grey.
+  const TRAILS_WITH_COLOR = ['PCT', 'AT', 'CDT', 'CT', 'TMB', 'JMT', 'TA', 'CDS', 'WHW'];
   /** Answers that have no colour of their own: one calm colour, the most common answer a shade darker. */
   const calm = rows => { const top = Math.max(...rows.map(r => r.n)); return row => (row.n === top ? 'var(--chart-calm-top)' : 'var(--chart-calm)'); };
-  const trailColor = key => `var(--chart-trail-${TRAILS_WITH_COLOR.includes(key) ? key.toLowerCase() : 'other'})`;
+  const trailColor = key => `var(--chart-trail-${TRAILS_WITH_COLOR.includes(key) ? key.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'other'})`;
   // Long and short trails in the dot plots and the first four weeks.
   const GROUP_COLOR = { long: 'var(--chart-long)', short: 'var(--chart-short)', all: 'var(--terracotta)' };
   // "Make your own chart": the other answers in matplotlib's tab10 order (styles.css), most common first. Outcome
@@ -831,8 +833,8 @@
         const dot = svg('circle', { cx: sx.at(h.x), cy: sy.at(h.y), r: Math.min(12, 6 + 2 * (h.n - 1)), 'stroke-width': 1.5 });
         dot.style.fill = colourOf(h);
         if (h.kind === 'other-trails') dot.style.fillOpacity = '0.45';
-        dot.style.stroke = 'var(--strong-border)';
-        dot.style.fillOpacity = '0.85';
+        dot.style.stroke = 'var(--chart-dot-edge)';
+        dot.style.setProperty('fill-opacity', 'var(--chart-dot-fill)');
         const colourText = ki < 0 || byTrail ? '' : `${kindName(picked.colour, h.kind)} · `;
         // The trail only on a dot of one hike.
         const trailText = h.n === 1 && h.trails.size ? `${label('trail', [...h.trails.keys()][0])} · ` : '';
