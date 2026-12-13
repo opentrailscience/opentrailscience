@@ -1,23 +1,8 @@
 /**
- * Survey inputs: choice cards, dropdown hints, sliders, pills and the hike years.
+ * Survey inputs: choice cards, dropdown hints, sliders and pills.
  * Part of the browser app (src/app/, bundled by scripts/build-js.js into public/js/app.bundle.js).
  */
 import { $, Schema, state } from './core.js';
-
-// --- POPULATE HIKE YEARS ---
-export function initHikeYears() {
-  const select = $('field-hikeYear');
-  if (!select) return;
-  const currentYear = new Date().getFullYear();
-  select.innerHTML = '<option value="" disabled selected>Select the year…</option>';
-  // Same lower bound as the server check.
-  for (let y = currentYear; y >= Schema.FIELDS_BY_NAME.hikeYear.min; y--) {
-    const opt = document.createElement('option');
-    opt.value = y;
-    opt.textContent = String(y);
-    select.appendChild(opt);
-  }
-}
 
 // --- CHOICE CARDS SELECTION (Radio replacement) ---
 /** Marks a choice card (un)selected, for the eye and for screen readers. */
@@ -217,6 +202,8 @@ export function syncNoTraining() {
   $('no-training-toggle').checked = noTraining;
   slider.disabled = noTraining;
   slider.classList.toggle('opacity-30', noTraining);
+  // Hours a week are only asked of hikers who trained (trainingHoursPerWeek `when` in the schema).
+  $('training-hours-container').classList.toggle('hidden', noTraining);
   if (noTraining) $('training-label').textContent = "Didn't train";
   else if (!state.touchedSliders.has('field-trainingFocus')) $('training-label').textContent = 'Tap where it fits';
 }
@@ -235,6 +222,8 @@ function initNoTraining() {
     field.value = 'true';
   };
   ['input', 'change', 'pointerup'].forEach(type => $('field-trainingFocus').addEventListener(type, trained));
+  // Hours entered also mean trained.
+  $('field-trainingHoursPerWeek').addEventListener('input', trained);
 }
 
 // --- MULTI-SELECT PILLS (injuries, illness, prior injuries, deadline) ---
@@ -296,4 +285,52 @@ export function clearPills() {
     p.classList.remove('active');
     p.setAttribute('aria-checked', 'false');
   });
+  syncPillDropdowns();
+}
+
+// --- PILLS IN A DROPDOWN (injuries before and during the hike, illnesses, deadlines): a button that opens the list ---
+/** The button shows the picked answers, or "Select…" while there are none. */
+export function syncPillDropdowns() {
+  document.querySelectorAll('.pill-dropdown').forEach(box => {
+    const picked = Array.from(box.querySelectorAll('.select-pill.active'), p => p.textContent.trim());
+    box.querySelector('.pill-dropdown-text').textContent = picked.length ? picked.join(', ') : 'Select…';
+  });
+}
+
+function setDropdownOpen(box, open) {
+  box.querySelector('.pill-dropdown-panel').classList.toggle('hidden', !open);
+  box.querySelector('.pill-dropdown-toggle').setAttribute('aria-expanded', String(open));
+}
+
+export function initPillDropdowns() {
+  const boxes = Array.from(document.querySelectorAll('.pill-dropdown'));
+  boxes.forEach(box => {
+    const button = box.querySelector('.pill-dropdown-toggle');
+    const panel = box.querySelector('.pill-dropdown-panel');
+    button.addEventListener('click', () => {
+      const open = panel.classList.contains('hidden');
+      boxes.forEach(other => other !== box && setDropdownOpen(other, false));
+      setDropdownOpen(box, open);
+      if (open) panel.querySelector('.select-pill').focus({ preventScroll: true });
+    });
+    // After the pill's own handler (bubbling), also for a restored draft.
+    panel.addEventListener('click', syncPillDropdowns);
+    panel.addEventListener('keydown', e => {
+      syncPillDropdowns();
+      if (e.key === 'Escape') { setDropdownOpen(box, false); button.focus(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const pills = Array.from(panel.querySelectorAll('.select-pill'));
+        const i = pills.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+        pills[Math.max(0, Math.min(pills.length - 1, i))].focus();
+      }
+    });
+  });
+  // Closes on a tap or click anywhere else, or when the focus moves on (Tab). pointerdown, not
+  // click: iOS Safari sends no click for a tap on plain page areas, and it doesn't always focus
+  // what's tapped, so focusout alone would close the list under a finger.
+  const closeOthers = e => boxes.forEach(box => { if (!box.contains(e.target)) setDropdownOpen(box, false); });
+  document.addEventListener('pointerdown', closeOthers);
+  document.addEventListener('focusin', closeOthers);
+  syncPillDropdowns();
 }

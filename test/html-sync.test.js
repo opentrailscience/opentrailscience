@@ -49,7 +49,7 @@ test('choice cards are accepted by the schema', () => {
 });
 
 test('every multi-select question has a pill group matching the schema', () => {
-  const groups = Array.from(html.matchAll(/class="[^"]*pill-group"[^>]*data-field="([^"]+)">([\s\S]*?)<\/div>/g), m => [m[1], m[2]]);
+  const groups = Array.from(html.matchAll(/class="[^"]*\bpill-group\b[^"]*"[^>]*data-field="([^"]+)">([\s\S]*?)<\/div>/g), m => [m[1], m[2]]);
   const multi = Schema.FIELDS.filter(f => f.type === 'enumArray' && f.name !== 'unknownAnswers').map(f => f.name);
   assert.deepEqual(groups.map(g => g[0]).sort(), multi.slice().sort());
   groups.forEach(([field, inner]) => {
@@ -58,14 +58,17 @@ test('every multi-select question has a pill group matching the schema', () => {
   });
 });
 
-test('there are no free-text inputs apart from the hidden honeypots and the trail suggestion', () => {
+test('there are no free-text inputs apart from the hidden honeypots and the suggestion boxes', () => {
   const survey = html.slice(html.indexOf('id="view-survey"'), html.indexOf('id="view-success"'));
   const textInputs = Array.from(survey.matchAll(/<input type="text" id="([^"]+)"/g), m => m[1]);
-  assert.deepEqual(textInputs, ['hp_trail_notes', 'hiker_anti_spam', 'trail-suggest-survey']);
+  const suggestions = textInputs.filter(id => id === 'trail-suggest-survey' || id.startsWith('category-suggest-'));
+  assert.deepEqual(textInputs, ['hp_trail_notes', 'hiker_anti_spam', ...suggestions]);
   assert.doesNotMatch(survey, /<textarea/);
-  // The suggestion is sent on its own (/api/trail-suggestion): no name, no schema field, never an answer.
-  assert.doesNotMatch(survey.match(/<input type="text" id="trail-suggest-survey"[^>]*>/)[0], /\bname=/);
-  assert.ok(!Schema.FIELDS.some(f => f.input === 'trail-suggest-survey'));
+  // The suggestions are sent on their own (/api/trail-suggestion): no name, no schema field, never an answer.
+  for (const id of suggestions) {
+    assert.doesNotMatch(survey.match(new RegExp(`<input type="text" id="${id}"[^>]*>`))[0], /\bname=/, id);
+    assert.ok(!Schema.FIELDS.some(f => f.input === id), id);
+  }
 });
 
 test('consent is asked before the survey, and only adults (today) can answer', () => {
@@ -162,10 +165,20 @@ test('every view has exactly one h1 (only one view is visible at a time)', () =>
   views.forEach(([, name, body]) => assert.equal((body.match(/<h1[\s>]/g) || []).length, 1, `#view-${name}`));
 });
 
+test('every question with an "Other" answer has a box to suggest a new category, which the server accepts', () => {
+  const { CATEGORY_KINDS } = require('../netlify/functions/utils/trail-suggestion');
+  // firstInjury only repeats the injuries already picked, so it needs no box of its own.
+  const withOther = Schema.FIELDS.filter(f => !['trail', 'firstInjury'].includes(f.name) && Array.isArray(f.values) && f.values.includes('other')).map(f => f.name);
+  const boxes = Array.from(html.matchAll(/class="trail-suggest[^"]*" data-kind="([^"]+)"/g), m => m[1]);
+  assert.deepEqual(boxes.slice().sort(), withOther.slice().sort());
+  assert.deepEqual(CATEGORY_KINDS.slice().sort(), withOther.slice().sort());
+});
+
 test('honeypot fields are hidden from screen readers and keyboard users', () => {
   const traps = [...html.matchAll(/<div class="anti-spam-trap"([^>]*)>([\s\S]*?)<\/div>/g)];
-  // The survey's two, and one per "suggest a trail" form.
-  assert.deepEqual(traps.map(t => t[2].match(/<input[^>]*>/g).length).sort(), [1, 1, 2]);
+  // The survey's two, and one per suggestion box (two trail boxes, one per category box).
+  const boxes = (html.match(/class="trail-suggest[ "]/g) || []).length;
+  assert.deepEqual(traps.map(t => t[2].match(/<input[^>]*>/g).length).sort(), [...Array(boxes).fill(1), 2]);
   traps.forEach(([, attrs, inner]) => {
     assert.match(attrs, /aria-hidden="true"/);
     inner.match(/<input[^>]*>/g).forEach(input => {

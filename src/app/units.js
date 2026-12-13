@@ -19,18 +19,18 @@ const UNIT_INPUTS = [
   },
   {
     input: 'field-weight', label: 'label-weight',
-    imperial: { label: 'Body weight before the hike (lbs)', placeholder: 'e.g. 165 lbs', decimals: 0 },
-    metric: { label: 'Body weight before the hike (kg)', placeholder: 'e.g. 75 kg', decimals: 1 }
+    imperial: { label: 'Body weight before the hike (lbs)', placeholder: 'e.g. 165', decimals: 0 },
+    metric: { label: 'Body weight before the hike (kg)', placeholder: 'e.g. 75', decimals: 1 }
   },
   {
     input: 'field-baseWeight', label: 'label-baseweight',
-    imperial: { label: 'Base weight (lbs)', placeholder: 'e.g. 13.5 lbs', decimals: 1 },
-    metric: { label: 'Base weight (kg)', placeholder: 'e.g. 6.1 kg', decimals: 1 }
+    imperial: { label: 'Base weight (lbs)', placeholder: 'e.g. 13.5', decimals: 1 },
+    metric: { label: 'Base weight (kg)', placeholder: 'e.g. 6.1', decimals: 1 }
   },
   {
     input: 'field-maxHeavyLoad', label: 'label-heavyweight',
-    imperial: { label: 'Heaviest pack weight (lbs)', placeholder: 'e.g. 32 lbs', decimals: 1 },
-    metric: { label: 'Heaviest pack weight (kg)', placeholder: 'e.g. 14.5 kg', decimals: 1 }
+    imperial: { label: 'Heaviest pack weight (lbs)', placeholder: 'e.g. 32', decimals: 1 },
+    metric: { label: 'Heaviest pack weight (kg)', placeholder: 'e.g. 14.5', decimals: 1 }
   },
   {
     input: 'field-plannedDistance', label: 'label-plannedDistance', helper: 'plannedDistance-helper',
@@ -132,8 +132,43 @@ function bindYesNoToggle(name, fieldId, detailsId, yesClass) {
   });
 }
 
+// The "Which one came first?" answer given, kept while its injury is unticked and back.
+let firstInjuryChosen = '';
+
+/** "Start over" and "Add another hike": the next hike starts unanswered. */
+export function resetFirstInjury() {
+  firstInjuryChosen = '';
+}
+
+/** Gear cost (step 3) is in the currency picked in step 2: show it inside the field. */
+export function syncGearCostCurrency() {
+  const currency = $('field-budgetCurrency').value;
+  $('gear-cost-currency').textContent = currency || '';
+}
+
 export function initConditionals() {
+  $('field-budgetCurrency').addEventListener('change', syncGearCostCurrency);
   YES_NO_TOGGLES.forEach(t => bindYesNoToggle(t.name, t.field, t.details, t.yesClass));
+
+  // Several injuries -> "Which one came first?", listing only the picked ones (firstInjury in the
+  // schema; with one injury the server fills it in). Runs on pill changes only, not at load, so a
+  // restored draft can set its answer before its pills are clicked back.
+  const injuryPills = $('injury-pills');
+  const firstInjury = $('field-firstInjury');
+  const firstInjuryBox = $('first-injury-container');
+  const injuryOptions = Array.from(firstInjury.options).slice(1);
+  // The answer given (also a restored one, set before the pills are clicked back one by one):
+  // shown whenever that injury is picked.
+  firstInjury.addEventListener('change', () => { firstInjuryChosen = firstInjury.value; });
+  const syncFirstInjury = () => {
+    const picked = Array.from(injuryPills.querySelectorAll('.select-pill.active'), p => p.getAttribute('data-val'));
+    const keep = picked.includes(firstInjuryChosen) ? firstInjuryChosen : '';
+    injuryOptions.forEach(o => o.remove());
+    firstInjury.append(...injuryOptions.filter(o => picked.includes(o.value)));
+    firstInjury.value = keep;
+    firstInjuryBox.classList.toggle('hidden', picked.length < 2);
+  };
+  ['click', 'keydown'].forEach(type => injuryPills.addEventListener(type, syncFirstInjury));
 
   // Sleep location -> shelter and insulation (own gear only)
   const sleepLocationField = $('field-sleepLocation');
@@ -147,8 +182,22 @@ export function initConditionals() {
   const completionField = $('field-completionStatus');
   const quitContainer = $('quit-reason-container');
   if (completionField && quitContainer) {
+    // "Doesn't apply" fits a planned flip-flop or skip, never a hike that ended early (the schema's
+    // check refuses it): taken out of the list then, not just hidden (iOS shows hidden options).
+    const quitSelect = $('field-quitReason');
+    const notApplicable = quitSelect.querySelector('option[value="not_applicable_completed"]');
+    const syncQuitOptions = () => {
+      const endedEarly = completionField.value === 'quit_early';
+      if (endedEarly && notApplicable.parentElement) {
+        if (notApplicable.selected) quitSelect.selectedIndex = 0;
+        notApplicable.remove();
+      } else if (!endedEarly && !notApplicable.parentElement) {
+        quitSelect.options[0].after(notApplicable);
+      }
+    };
     completionField.addEventListener('change', () => {
       quitContainer.classList.toggle('hidden', !Schema.STATUSES_WITH_QUIT_REASON.includes(completionField.value));
+      syncQuitOptions();
     });
   }
 }
@@ -251,51 +300,10 @@ export function initDirectionCards() {
 }
 
 export function initUnitSwitcher() {
-  const refreshRampBadge = () => {
-    const first = document.querySelector('.ramp-calc');
-    if (first) first.dispatchEvent(new Event('input'));
-  };
   document.querySelectorAll('[data-unit-system]').forEach(btn => {
-    btn.addEventListener('click', () => { setUnitSystem(btn.getAttribute('data-unit-system')); refreshRampBadge(); });
+    btn.addEventListener('click', () => setUnitSystem(btn.getAttribute('data-unit-system')));
   });
   renderUnitButtons();
-}
-
-// --- STARTING MILEAGE RAMP-UP CALCULATOR ---
-export function initRampCalculator() {
-  const badge = $('ramp-gradient-badge');
-  const badgeBase = 'px-2.5 py-1 rounded-sm text-xs font-semibold ';
-
-  function updateRamp() {
-    const lastWeek = rampWeeks();
-    const w1 = Schema.parseNumberInput($('field-week1DailyMiles').value) || 0;
-    const wLast = Schema.parseNumberInput($(`field-week${lastWeek}DailyMiles`).value) || 0;
-
-    if (lastWeek < 2 || !w1 || !wLast) {
-      if (badge) badge.textContent = 'Your ramp-up';
-      return;
-    }
-
-    const delta = wLast - w1;
-    const unit = state.unitSystem === 'metric' ? 'km/day' : 'mi/day';
-    // The thresholds are in miles per day, whichever unit is shown.
-    const deltaMiles = state.unitSystem === 'metric' ? delta / unitFactorFor('field-week1DailyMiles') : delta;
-    if (deltaMiles > 10) {
-      badge.textContent = `Fast ramp-up (+${delta.toFixed(1)} ${unit})`;
-      badge.className = badgeBase + 'bg-red-tint text-red-strong border border-red-edge';
-    } else if (deltaMiles >= 4) {
-      badge.textContent = `Gradual ramp-up (+${delta.toFixed(1)} ${unit})`;
-      badge.className = badgeBase + 'bg-blue-tint text-blue-strong border border-blue-edge';
-    } else if (delta < 0) {
-      badge.textContent = `Slowed down (${delta.toFixed(1)} ${unit})`;
-      badge.className = badgeBase + 'bg-yellow-tint text-yellow-strong border border-yellow-edge';
-    } else {
-      badge.textContent = `Steady pace (+${delta.toFixed(1)} ${unit})`;
-      badge.className = badgeBase + 'bg-subtle text-secondary border border-line';
-    }
-  }
-
-  document.querySelectorAll('.ramp-calc').forEach(inp => inp.addEventListener('input', updateRamp));
 }
 
 // --- RAMP-UP WEEKS (hikes shorter than four weeks) ---
@@ -312,9 +320,6 @@ export function setRampWeeks(weeks) {
     ? 'Your dates cover four weeks or more, so all four weeks are asked.'
     : `Your dates cover ${WORDS[weeks]}, so only ${weeks === 1 ? 'week 1 is' : `the first ${WORDS[weeks].replace(' weeks', '')} weeks are`} asked.`;
   for (let n = 1; n <= 4; n++) refreshInputState(`week${n}DailyMiles`);
-
-  const first = document.querySelector('.ramp-calc');
-  if (first) first.dispatchEvent(new Event('input'));
 }
 
 /**
@@ -378,8 +383,6 @@ function setUnknown(fieldNames, unknown) {
     else state.unknownFields.delete(name);
     refreshInputState(name);
   });
-  const first = document.querySelector('.ramp-calc');
-  if (first) first.dispatchEvent(new Event('input'));
 }
 
 export function initDontKnowToggles() {

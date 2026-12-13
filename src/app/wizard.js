@@ -11,7 +11,7 @@ import { fetchStats, rememberMySubmission } from './home.js';
 import { markInsightsStale } from './insights-page.js';
 import { populateDeletionCode } from './privacy.js';
 import { populateSuccessCard, renderCompareTable, resetFeedback, setSuccessMode, showComparison } from './results.js';
-import { YES_NO_TOGGLES, syncRampWeeksWithDates, updateDaysOnTrailNote } from './units.js';
+import { YES_NO_TOGGLES, syncGearCostCurrency, syncRampWeeksWithDates, updateDaysOnTrailNote } from './units.js';
 
 // Milestone banner per wizard step: the hiker's likely mood by now.
 const MILESTONES = [
@@ -112,6 +112,7 @@ export function renderWizardStep(stepNumber, options) {
   $('btn-wizard-next-text').textContent = meta.nextLabel;
 
   if (stepNumber === 1) updateDaysOnTrailNote(); // also after a restored draft
+  if (stepNumber === 3) syncGearCostCurrency(); // also after a restored draft
   if (stepNumber === 4) syncRampWeeksWithDates();
   // The bot check sits on the last step; load it early so Submit doesn't wait for it.
   const lastStep = stepNumber === state.totalSteps;
@@ -204,7 +205,8 @@ export function markRequiredInputs() {
 
 function validateStep(step) {
   const fields = Schema.fieldsForStep(step);
-  const result = Schema.validateSurvey(collectAnswers(), { fields, unitSystem: state.unitSystem });
+  const answers = collectAnswers();
+  const result = Schema.validateSurvey(answers, { fields, unitSystem: state.unitSystem });
 
   // Mark what needs an answer, for the eye (styles.css) and for screen readers.
   fields.forEach(name => {
@@ -223,7 +225,31 @@ function validateStep(step) {
     }
     return result.fieldErrors[name];
   });
+
+  // Gear cost (step 3) is in the currency asked in step 2, which is only required there when the trail
+  // spending was given: with gear cost alone, send the hiker back to pick it.
+  const currency = Schema.FIELDS_BY_NAME.budgetCurrency;
+  if (step === currency.step + 1 && !answers.budgetCurrency && typeof answers.gearCost === 'number' && !result.fieldErrors.gearCost) {
+    $('field-gearCost').setAttribute('aria-invalid', 'true');
+    errors.push({ text: `${currency.requiredMessage} in step ${currency.step}.`, back: 'budgetCurrency' });
+  }
   return errors;
+}
+
+/** Goes back one step and marks the answer that is missing there, like any other missing answer. */
+function backToMissing(name) {
+  const mark = () => {
+    const target = invalidTarget(name);
+    if (target) target.setAttribute('aria-invalid', 'true');
+    focusFirstInvalid();
+  };
+  if (history.state && history.state.step === state.currentStep) {
+    window.addEventListener('popstate', () => requestAnimationFrame(mark), { once: true });
+    history.back();
+  } else {
+    renderWizardStep(state.currentStep - 1);
+    mark();
+  }
 }
 
 /**
@@ -237,7 +263,7 @@ function invalidTarget(name) {
   const card = document.querySelector(`.choice-card[data-name="${attrValue(name)}"]`);
   if (card) return card.parentElement;
   const pills = document.querySelector(`.pill-group[data-field="${attrValue(name)}"]`);
-  if (pills) return pills;
+  if (pills) return pills.closest('.pill-dropdown') || pills;
   const toggle = el && YES_NO_TOGGLES.find(t => t.field === el.id);
   if (toggle) return $(`btn-${toggle.name}-no`).parentElement;
   return null;
@@ -271,7 +297,15 @@ function showErrors(errors) {
   list.innerHTML = '';
   errors.forEach(e => {
     const li = document.createElement('li');
-    li.textContent = e;
+    li.textContent = e.text || e;
+    if (e.back) {
+      const link = document.createElement('button');
+      link.type = 'button';
+      link.className = 'error-back-link ml-1 underline font-semibold';
+      link.textContent = `Go to step ${state.currentStep - 1}`;
+      link.addEventListener('click', () => backToMissing(e.back));
+      li.append(' ', link);
+    }
     list.appendChild(li);
   });
 

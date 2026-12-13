@@ -125,7 +125,7 @@ test('describeSchema lists every public column in file order', () => {
   assert.deepEqual(doc.columns.map(c => c.name), PUBLIC_COLUMNS);
   assert.equal(doc.license, 'CC0-1.0');
   assert.doesNotThrow(() => JSON.stringify(doc));
-  assert.equal(doc.columns.find(c => c.name === 'hikeYear').max, 2027);
+  assert.equal(doc.columns.find(c => c.name === 'hikeYear').derived, true, 'the year comes from the start date');
   assert.equal(doc.columns.some(c => ['startDate', 'endDate', 'age', 'submittedAt', 'consent'].includes(c.name)), false, 'unstored answers are not documented as columns');
 });
 

@@ -27,6 +27,7 @@ function validAnswers(overrides) {
     startGroup: 'solo',
     trainedBeforeHike: true,
     trainingFocus: 0.5,
+    trainingHoursPerWeek: 6,
     priorInjuryHistory: false,
     priorInjuryAreas: [],
     trailSpending: 5200,

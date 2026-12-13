@@ -5,8 +5,8 @@
 import { giveConsent, newTrailCheck, resetConsent, updateStartButton } from './consent.js';
 import { clearPills, resetSlider, setCardSelected, syncNoTraining, updateOptionHint } from './controls.js';
 import { $, HumanCheck, Schema, VIEW_PATHS, attrValue, go, scrollMode, showToast, state } from './core.js';
-import { resetTrailSuggestion } from './suggestions.js';
-import { TOGGLE_OFF, YES_NO_TOGGLES, setRampWeeks, setUnitSystem, syncHeightParts, updateDirectionCards } from './units.js';
+import { resetTrailSuggestion, surveySuggestBoxes } from './suggestions.js';
+import { TOGGLE_OFF, YES_NO_TOGGLES, resetFirstInjury, setRampWeeks, setUnitSystem, syncHeightParts, updateDirectionCards } from './units.js';
 import { renderWizardStep } from './wizard.js';
 import { resetTrailRegion, selectTrail } from './trail-region.js';
 
@@ -155,9 +155,10 @@ export function resetSurveyForm() {
     });
     $(t.details).classList.add('hidden');
   });
-  ['quit-reason-container', 'own-shelter-container', 'trail-suggest-survey-box', 'urination-aids-container'].forEach(id => $(id).classList.add('hidden'));
-  resetTrailSuggestion($('trail-suggest-survey-box'));
+  ['quit-reason-container', 'own-shelter-container', 'urination-aids-container', 'first-injury-container'].forEach(id => $(id).classList.add('hidden'));
+  surveySuggestBoxes().forEach(box => { box.classList.add('hidden'); resetTrailSuggestion(box); });
   resetTrailRegion();
+  resetFirstInjury();
   clearPills();
   document.querySelectorAll('.dont-know-toggle').forEach(box => { box.checked = false; });
   state.unknownFields.clear();

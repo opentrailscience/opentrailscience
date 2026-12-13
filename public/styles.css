@@ -532,6 +532,29 @@
   /* Selected like a choice card (a light tint and a darker outline), not filled: one selection look for every question. */
   .select-pill.active { border-color: var(--strong-border); background: var(--choice-selected-bg); color: var(--page-text); box-shadow: inset 0 0 0 1px var(--strong-border); }
 
+  /* Pills in a dropdown (injuries before and during the hike, illnesses, deadlines): a select-like button that opens a list of checkboxes. */
+  .pill-dropdown-toggle { position: relative; padding-right: 2.5rem; background-color: var(--surface); border: 1.5px solid var(--soft-border); border-radius: var(--control-radius); color: var(--page-text); }
+  .pill-dropdown-toggle:hover { border-color: var(--strong-border); }
+  .pill-dropdown-toggle:focus-visible { border-color: var(--strong-border); outline: 2px solid var(--accent); outline-offset: 1px; }
+  .pill-dropdown-toggle::after { content: ''; position: absolute; right: 1rem; top: 50%; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-70%) rotate(45deg); }
+  .pill-dropdown-toggle[aria-expanded="true"]::after { transform: translateY(-30%) rotate(225deg); }
+  /* In the flow, pushing what follows down: a floating list would sit under the Back/Next buttons
+     (each step's fade-in gives it its own stacking layer). */
+  .pill-dropdown-panel { margin-top: 4px; max-height: min(34rem, 70vh); overflow-y: auto; background: var(--surface); border: 1.5px solid var(--strong-border); border-radius: var(--control-radius); padding: 4px; }
+  /* The suggestion field under an "Other" answer in the survey (a trail, an injury, a reason for leaving):
+     no frame, a field and button the size of the compact fields around it (44px tall on phones). */
+  .suggest-inline .btn { padding: 7px 14px; font-size: 14px; }
+  @media (min-width: 761px) { .suggest-inline .btn { min-height: 0; } }
+  /* Left-aligned rows, also against the centred phone buttons further down. */
+  #survey-form .pill-dropdown :is(.pill-dropdown-toggle, .select-pill) { display: flex; justify-content: flex-start; }
+  .pill-dropdown-panel .select-pill { border: 0; border-radius: 4px; background: transparent; box-shadow: none; }
+  .pill-dropdown-panel .select-pill:hover, .pill-dropdown-panel .select-pill:focus-visible { background: var(--choice-hover-bg); outline: none; }
+  .pill-dropdown-panel .select-pill.active { background: var(--choice-selected-bg); box-shadow: none; }
+  .pill-dropdown-panel .select-pill::before { content: ''; flex: none; width: 16px; height: 16px; border: 1.5px solid var(--strong-border); border-radius: 3px; background: var(--surface); }
+  .pill-dropdown-panel .select-pill { position: relative; }
+  .pill-dropdown-panel .select-pill.active::before { background: var(--pill-active-bg); border-color: var(--pill-active-bg); }
+  .pill-dropdown-panel .select-pill.active::after { content: ''; position: absolute; left: calc(0.75rem + 5.5px); top: 50%; width: 5px; height: 9px; border: solid var(--pill-active-text); border-width: 0 2px 2px 0; transform: translateY(-60%) rotate(45deg); }
+
   /* The survey's progress bar and its "Mood" note */
   .sticky-progress { border-bottom: var(--frame-line) solid var(--card-border); }
   .progress-fill { background-color: var(--progress); }

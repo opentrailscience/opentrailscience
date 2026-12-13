@@ -31,6 +31,14 @@
 
   // Published in the data dictionary and on the dataset page. Newest first.
   const CHANGELOG = [
+    { version: '1.16.0', date: '2026-12-13', changes: [
+      'New column firstInjury: which of the injuryLocations came first, so injuryMilestoneMiles (the distance of the first injury) has a kind. Asked only when two or more kinds were picked ("Which one came first?"); with one kind it is that one. null when there was no injury. New column firstInjuryDerived: false when the hiker answered the question, true when firstInjury was filled in from the only kind picked.',
+      'New question trainingHoursPerWeek: about how many hours a week the hiker trained (cardio and strength together), next to trainingFocus, which only gives the mix. Asked when trainedBeforeHike is true; "Don\'t know" allowed. null for hikes before 1.16.0.',
+      'hikeYear is no longer asked: it is the year of the start date. Before, it was its own question (the start date could be a year off); in every hike collected before 1.16.0 it matched the start date\'s year.',
+      'Hikes collected before 1.16.0 were never asked. Those with one kind of injury have firstInjury set to it, with firstInjuryDerived true; those with several kinds (2 of the 11 injured hikes collected before) have both null.',
+      'gearCost is now asked in the gear step (step 3) instead of next to trailSpending. budgetCurrency stays in step 2 and is unchanged: required when either amount is given, null when both are "Don\'t know".',
+      'waterFiltration: uv_purifier is no longer an allowed value. It was never offered in the form, so no hike has it; UV used as a backup is part of combination.',
+    ] },
     { version: '1.15.0', date: '2026-12-08', changes: ['trail can be Manaslu (the Manaslu Circuit in Nepal; directions CCW or CW, dates by month like other small trails).'] },
     { version: '1.14.0', date: '2026-12-07', changes: [
       'Each hike is one continuous trip: start and end at most a year apart. A section hike over several years is answered for one section. One hike collected before spanned six years (2017 to 2023, a section hike) and was removed from the dataset, since its days, pace and other answers mixed several trips. Hikes spanning more than a year are also left out of the Insights charts and the comparisons.'
@@ -87,6 +95,8 @@
     { version: '1.0.0', date: '2026-10-17', changes: ['First public version.'] }
   ];
   const SCHEMA_VERSION = CHANGELOG[0].version;
+  // The earliest hike the survey takes (the start date's year).
+  const MIN_HIKE_YEAR = 1970;
 
   const MAX_DAILY_MILES = 100;
 
@@ -278,8 +288,9 @@
       description: 'The "Other …" values are unlisted trails in that region (the regions of homeRegion, with Europe as one). "Other" (an unlisted trail anywhere else) was offered before 1.7.0.'
     },
     {
-      name: 'hikeYear', question: 'Year of the hike', label: 'Year of the hike', type: 'integer', step: 1, input: 'field-hikeYear',
-      min: 1970, max: ctx => ctx.now.getUTCFullYear() + 1, role: 'Temporal feature'
+      name: 'hikeYear', label: 'Year of the hike', type: 'integer', role: 'Temporal feature',
+      derived: d => Number(d.startDate.slice(0, 4)),
+      description: 'The year the hike started, from the start date (before 1.16.0 asked as its own question; it matched the start date\'s year in every hike collected).'
     },
     {
       name: 'direction', question: 'Direction', label: 'Direction', type: 'enum', step: 1, input: 'field-direction',
@@ -290,15 +301,7 @@
     },
     {
       name: 'startDate', question: 'Start date', label: 'Start date', type: 'date', step: 1, input: 'field-startDate', store: false,
-      check: (value, d) => {
-        if (!d.hikeYear) return null;
-        const startYear = Number(value.slice(0, 4));
-        // Allow seasons that straddle New Year (e.g. Te Araroa, SOBO winter starts).
-        if (Math.abs(startYear - d.hikeYear) > 1) {
-          return `Start date (${value}) does not match the ${d.hikeYear} hike year`;
-        }
-        return null;
-      }
+      check: value => (Number(value.slice(0, 4)) < MIN_HIKE_YEAR ? `Start date must be in ${MIN_HIKE_YEAR} or later` : null)
     },
     {
       name: 'endDate', question: 'End date (finish, or the day you left)', label: 'End date', type: 'date', step: 1, input: 'field-endDate', store: false,
@@ -409,6 +412,12 @@
       min: 0, max: 1, decimals: 2, role: 'Continuous predictor', when: d => d.trainedBeforeHike === true,
       description: 'null when trainedBeforeHike is false (did not train), never a special value.'
     },
+    {
+      name: 'trainingHoursPerWeek', question: 'About how many hours a week did you train?', allowUnknown: true, label: 'Training hours per week',
+      type: 'number', decimals: 1, step: 2, input: 'field-trainingHoursPerWeek', min: 0.5, max: 40, role: 'Continuous predictor',
+      when: d => d.trainedBeforeHike === true,
+      description: 'Average hours of training a week, cardio and strength together, over the time the hiker trained for this hike. null when trainedBeforeHike is false (did not train) and for hikes before 1.16.0.'
+    },
     { name: 'priorInjuryHistory', question: 'Injuries before the hike?', label: 'Prior injury history', type: 'boolean', step: 2, input: 'field-priorInjuryHistory', role: 'Binary predictor' },
     {
       name: 'priorInjuryAreas', question: 'Where was it? (select all that apply)', label: 'Prior injury areas', type: 'enumArray', step: 2, values: ['knee', 'ankle', 'foot', 'hip', 'back', 'shoulder', 'other'],
@@ -420,12 +429,12 @@
       description: 'Permits, food and resupply, town stays and other costs along the way; not travel to and from the trail, not gear. In budgetCurrency, as entered; no exchange rate is applied.'
     },
     {
-      name: 'gearCost', question: 'How much did your gear cost?', allowUnknown: true, label: 'Gear cost', type: 'integer', step: 2, input: 'field-gearCost',
+      name: 'gearCost', question: 'How much did your gear cost?', allowUnknown: true, label: 'Gear cost', type: 'integer', step: 3, input: 'field-gearCost',
       min: 0, max: 100000, role: 'Continuous predictor',
       description: 'Rough cost of all the gear the hiker carried, including gear they already owned. In budgetCurrency, as entered.'
     },
     {
-      name: 'budgetCurrency', question: 'Currency of both amounts', label: 'Currency', type: 'enum', step: 2, input: 'field-budgetCurrency', values: ['USD', 'EUR'],
+      name: 'budgetCurrency', question: 'Currency of your costs', label: 'Currency', type: 'enum', step: 2, input: 'field-budgetCurrency', values: ['USD', 'EUR'],
       when: d => typeof d.trailSpending === 'number' || typeof d.gearCost === 'number', requiredMessage: 'Please pick the currency of your costs', role: 'Categorical feature',
       description: 'Currency of trailSpending and gearCost.'
     },
@@ -443,7 +452,7 @@
       min: 1, max: 20, role: 'Gear wear feature', description: 'Including the pair the hiker started in. totalDistanceMiles / shoePairsUsed gives miles per pair.'
     },
     { name: 'trekkingPoleUsage', question: 'Trekking poles', label: 'Trekking pole usage', type: 'enum', step: 3, input: 'field-trekkingPoleUsage', values: ['two_poles', 'one_pole', 'no_poles'], role: 'Categorical feature' },
-    { name: 'waterFiltration', question: 'How did you treat your water?', label: 'Water treatment', type: 'enum', step: 3, input: 'field-waterFiltration', values: ['water_filter', 'chemical_drops', 'uv_purifier', 'boil_only', 'none', 'combination'], role: 'Categorical feature' },
+    { name: 'waterFiltration', question: 'How did you treat your water?', label: 'Water treatment', type: 'enum', step: 3, input: 'field-waterFiltration', values: ['water_filter', 'chemical_drops', 'boil_only', 'none', 'combination'], role: 'Categorical feature' },
     {
       name: 'urinationAids', question: 'Did you use a urination aid? (select all that apply)', label: 'Urination aids', type: 'enumArray', step: 3,
       values: ['urination_device', 'urine_cloth', 'none', 'prefer_not_to_say'], when: d => ['female', 'prefer_not_to_say'].includes(d.biologicalSex),
@@ -543,6 +552,20 @@
     },
     { name: 'severeInjuryOccurred', question: 'Did you have an injury that changed your hike?', label: 'Severe injury occurred', type: 'boolean', step: 5, input: 'field-severeInjuryOccurred', role: 'Target (binary)' },
     { name: 'injuryLocations', question: 'What kind of injury? (select all that apply)', label: 'Injury types', type: 'enumArray', step: 5, values: INJURY_LOCATIONS, requiredMessage: 'Please select at least one injury category / location', when: d => d.severeInjuryOccurred === true, role: 'Target (multi-label)'
+    },
+    {
+      name: 'firstInjury', question: 'Which one came first?', label: 'First injury', type: 'enum', step: 5, input: 'field-firstInjury', values: INJURY_LOCATIONS,
+      when: d => d.severeInjuryOccurred === true && Array.isArray(d.injuryLocations) && d.injuryLocations.length > 0,
+      // Asked only when several kinds were picked; with one, it is that one.
+      normalize: (value, d) => (d.injuryLocations.length === 1 ? d.injuryLocations[0] : value),
+      check: (value, d) => (d.injuryLocations.includes(value) ? null : 'Please pick one of the injuries you selected'),
+      requiredMessage: 'Please pick which injury came first', role: 'Categorical feature',
+      description: 'Which of injuryLocations came first: the injury that injuryMilestoneMiles is about. Asked only when several kinds were picked; with one kind it is that one. See firstInjuryDerived.'
+    },
+    {
+      name: 'firstInjuryDerived', label: 'First injury derived, not asked', type: 'boolean', role: 'Metadata',
+      derived: d => (d.firstInjury == null ? null : d.injuryLocations.length === 1),
+      description: 'false: the hiker answered "Which one came first?" (several kinds of injury). true: only one kind was picked, so firstInjury is that one; for hikes collected before 1.16.0 it was filled in afterwards (their schemaVersion is older). null: no firstInjury (no injury, or an older hike with several kinds).'
     },
     { name: 'injuryMilestoneMiles', decimals: 2, question: 'After how many miles (or km) into the hike did the first injury happen?', allowUnknown: true, label: 'Distance into the hike when the injury happened', type: 'number', step: 5, input: 'field-injuryMilestoneMiles', min: 0, max: 10000, unit: 'mi', metricName: 'injuryMilestoneKm', when: d => d.severeInjuryOccurred === true, role: 'Continuous feature' },
     { name: 'gotSick', question: 'Did you get sick on the trail?', label: 'Got sick on trail', type: 'boolean', step: 5, input: 'field-gotSick', role: 'Binary outcome' },

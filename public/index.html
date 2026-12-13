@@ -291,7 +291,7 @@
                 <tr><td class="py-2.5 px-3">Height, weight, what you spent on the trail and on gear (in USD or EUR), visa, gear, food, painkillers, mileage, zero days, ratings</td><td class="py-2.5 px-3">As you entered them</td><td class="py-2.5 px-3">These are what the research is about, and on their own they don't reveal who you are.</td></tr>
                 <tr><td class="py-2.5 px-3">"Don't know"</td><td class="py-2.5 px-3">An empty value and a note that you didn't know</td><td class="py-2.5 px-3">So researchers can tell "didn't know" from "didn't apply".</td></tr>
                 <tr><td class="py-2.5 px-3">How long the survey took you</td><td class="py-2.5 px-3">A rough range<br><span class="text-muted">10–20 minutes</span></td><td class="py-2.5 px-3">Helps researchers spot rushed answers. It's a duration, not a date or time.</td></tr>
-                <tr><td class="py-2.5 px-3">Feedback (after submitting or on the Insights page), and trail suggestions (home page, or the "Other" trails in the survey)</td><td class="py-2.5 px-3">The text you send, on its own, <strong class="text-ink">not part of the dataset</strong></td><td class="py-2.5 px-3">Only I read them, to improve the survey and the list of trails.</td></tr>
+                <tr><td class="py-2.5 px-3">Feedback (after submitting or on the Insights page), and trail suggestions (home page, or the "Other" trails in the survey), and suggestions when you pick "Other" in the survey</td><td class="py-2.5 px-3">The text you send, on its own, <strong class="text-ink">not part of the dataset</strong></td><td class="py-2.5 px-3">Only I read them, to improve the survey and the list of trails.</td></tr>
               </tbody>
             </table>
           </div>
@@ -696,26 +696,18 @@
               </div>
 
               <!-- "Other" trails: suggest the missing one, sent on its own and never part of the answers -->
-              <div id="trail-suggest-survey-box" class="trail-suggest hidden p-4 rounded-xl bg-surface/60 border border-line">
-                <label for="trail-suggest-survey" class="block text-sm font-semibold text-ink-soft mb-1.5">Missing from the list? Tell me which trail (optional)</label>
-                  <div class="flex gap-2 max-sm:flex-col">
-                    <input type="text" id="trail-suggest-survey" class="field trail-suggest-input flex-1 min-w-0" maxlength="100" spellcheck="false" placeholder="e.g. Kessel Run, a galaxy far away" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
-                    <button type="button" class="trail-suggest-send btn btn-secondary">Suggest trail</button>
+              <div id="trail-suggest-survey-box" class="trail-suggest suggest-inline hidden -mt-4">
+                <label for="trail-suggest-survey" class="block text-xs font-semibold text-secondary mb-1">Missing from the list? Tell me which trail (optional)</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="trail-suggest-survey" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" placeholder="e.g. Kessel Run, a galaxy far away" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                    <button type="button" class="trail-suggest-send btn btn-secondary">Suggest</button>
                   </div>
                   <div class="anti-spam-trap" aria-hidden="true"><input type="text" class="trail-suggest-trap" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
-                  <p class="trail-suggest-result text-xs text-muted mt-2" role="status">This is sent on its own, not with your answers. Then just carry on with the survey.</p>
+                  <p class="trail-suggest-result text-xs text-muted mt-1.5" role="status">This is sent on its own, not with your answers. Then just carry on with the survey.</p>
               </div>
 
-              <!-- Hike Year & Direction Grid -->
+              <!-- Direction (the year of the hike comes from the start date) -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label for="field-hikeYear" class="block text-sm font-semibold text-ink-soft mb-1.5">
-                    Year of the hike&nbsp;<span class="text-red">*</span>
-                  </label>
-                  <select id="field-hikeYear" name="hikeYear" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
-                    <!-- Filled by src/app/controls.js -->
-                  </select>
-                </div>
 
                 <div>
                   <div class="flex items-center gap-1.5 mb-1.5">
@@ -863,7 +855,7 @@
                   <label for="field-weight" class="block text-sm font-semibold text-ink-soft mb-1.5">
                     <span id="label-weight">Body weight before the hike (lbs)</span>&nbsp;<span class="text-red">*</span>
                   </label>
-                  <input type="text" inputmode="decimal" id="field-weight" name="weight" placeholder="e.g. 165 lbs" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                  <input type="text" inputmode="decimal" id="field-weight" name="weight" placeholder="e.g. 165" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                 </div>
               </div>
 
@@ -964,28 +956,43 @@
                 <input type="hidden" id="field-priorInjuryHistory" name="priorInjuryHistory" value="">
 
                 <div id="injury-history-details-container" class="hidden pt-2">
-                  <label class="block text-xs font-semibold text-secondary mb-1">
+                  <label id="label-priorInjuryAreas" class="block text-xs font-semibold text-secondary mb-1">
                     Where was it? (select all that apply)&nbsp;<span class="text-red">*</span>
                   </label>
-                  <div class="flex flex-wrap gap-2 pill-group" data-field="priorInjuryAreas">
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="knee">Knee</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="ankle">Ankle</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="foot">Foot</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="hip">Hip</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="back">Back</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="shoulder">Shoulder</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="other">Other</span>
+                  <!-- Several answers: a dropdown list of checkboxes (initPillDropdowns in src/app/controls.js) -->
+                  <div class="pill-dropdown relative">
+                    <button type="button" class="pill-dropdown-toggle field flex w-full items-center justify-start text-left" aria-expanded="false" aria-labelledby="label-priorInjuryAreas"><span class="pill-dropdown-text min-w-0 truncate">Select…</span></button>
+                    <div class="pill-group pill-dropdown-panel hidden" data-field="priorInjuryAreas">
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="knee">Knee</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="ankle">Ankle</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="foot">Foot</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="hip">Hip</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="back">Back</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="shoulder">Shoulder</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="other">Other</span>
+                    </div>
+                  </div>
+                  <!-- "Other": suggest a new category, sent on its own and never part of the answers (src/app/suggestions.js).
+                       Shown as soon as "Other" is picked. -->
+                  <div id="category-suggest-priorInjuryAreas-box" class="trail-suggest suggest-inline hidden mt-2" data-kind="priorInjuryAreas">
+                    <label for="category-suggest-priorInjuryAreas" class="block text-xs font-semibold text-secondary mb-1">Missing from the list? Suggest the area as a new category (optional)</label>
+                    <div class="flex gap-2">
+                      <input type="text" id="category-suggest-priorInjuryAreas" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" placeholder="e.g. Neck" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                      <button type="button" class="trail-suggest-send btn btn-secondary">Suggest</button>
+                    </div>
+                    <div class="anti-spam-trap" aria-hidden="true"><input type="text" class="trail-suggest-trap" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
+                    <p class="trail-suggest-result text-xs text-muted mt-1.5" role="status">This is sent on its own, not with your answers. Then just carry on with the survey.</p>
                   </div>
                 </div>
               </div>
 
-              <!-- Costs: on the trail and gear, in one currency -->
+              <!-- Costs: on the trail here, gear in step 3; both in this currency -->
               <div>
                 <span class="block text-sm font-semibold text-ink-soft">What did the hike cost?</span>
                 <span class="text-xs text-muted mt-0.5 block">Paid in another currency? Please convert it roughly.</span>
                 <div class="mt-3 space-y-4">
                   <div>
-                    <label for="field-budgetCurrency" class="block text-xs font-semibold text-secondary mb-1.5">Currency of both amounts&nbsp;<span class="text-red">*</span></label>
+                    <label for="field-budgetCurrency" class="block text-xs font-semibold text-secondary mb-1.5">Currency of your costs&nbsp;<span class="text-red">*</span></label>
                     <select id="field-budgetCurrency" name="budgetCurrency" class="field w-32 px-3" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                       <option value="" disabled selected>Select…</option>
                       <option value="USD">USD ($)</option>
@@ -995,14 +1002,8 @@
                   <div>
                     <label for="field-trailSpending" class="block text-xs font-semibold text-secondary mb-1.5">How much did you spend on and during the trail?&nbsp;<span class="text-red">*</span></label>
                     <input type="text" inputmode="numeric" id="field-trailSpending" name="trailSpending" min="0" max="100000" placeholder="e.g. 5000" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
-                    <span class="text-xs text-muted mt-1 block"><strong class="font-semibold text-ink-soft">Travel to the trail and back home is not included.</strong> Count permits, food and resupply, town stays, restaurants, shuttles and other costs along the way. Your gear is the next question.</span>
+                    <span class="text-xs text-muted mt-1 block"><strong class="font-semibold text-ink-soft">Travel to the trail and back home is not included.</strong> Count permits, food and resupply, town stays, restaurants, shuttles and other costs along the way. Your gear comes up in step 3.</span>
                     <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="trailSpending"> Don't know</label>
-                  </div>
-                  <div>
-                    <label for="field-gearCost" class="block text-xs font-semibold text-secondary mb-1.5">How much did your gear cost?&nbsp;<span class="text-red">*</span></label>
-                    <input type="text" inputmode="numeric" id="field-gearCost" name="gearCost" min="0" max="100000" placeholder="e.g. 2500" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
-                    <span class="text-xs text-muted mt-1 block">Roughly what all the gear you hiked with cost, including things you already owned.</span>
-                    <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="gearCost"> Don't know</label>
                   </div>
                 </div>
               </div>
@@ -1046,6 +1047,15 @@
                   <span class="max-sm:text-right">Only strength</span>
                 </div>
                 <p class="text-xs text-muted mt-1.5 italic">In between is fine: move it to match your mix.</p>
+                <!-- How much, next to the mix above; hidden with "I didn't train at all" (src/app/controls.js) -->
+                <div id="training-hours-container" class="mt-4">
+                  <label for="field-trainingHoursPerWeek" class="block text-sm font-semibold text-ink-soft mb-1.5">
+                    About how many hours a week did you train?&nbsp;<span class="text-red">*</span>
+                  </label>
+                  <input type="text" inputmode="decimal" id="field-trainingHoursPerWeek" name="trainingHoursPerWeek" min="0.5" max="40" placeholder="e.g. 5" class="field w-full sm:w-1/2" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                  <span class="text-xs text-muted mt-1 block">On average over the time you trained for this hike, cardio and strength together.</span>
+                  <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="trainingHoursPerWeek"> Don't know</label>
+                </div>
                 <input type="hidden" id="field-trainedBeforeHike" name="trainedBeforeHike" value="">
                 <label class="mt-3 inline-flex items-start gap-2 text-xs text-secondary cursor-pointer select-none">
                   <input type="checkbox" id="no-training-toggle" class="mt-0.5">
@@ -1071,7 +1081,7 @@
                   <label for="field-baseWeight" class="block text-sm font-semibold text-ink-soft mb-1.5">
                     <span id="label-baseweight">Base weight (lbs)</span>&nbsp;<span class="text-red">*</span>
                   </label>
-                  <input type="text" inputmode="decimal" id="field-baseWeight" name="baseWeight" placeholder="e.g. 13.5 lbs" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                  <input type="text" inputmode="decimal" id="field-baseWeight" name="baseWeight" placeholder="e.g. 13.5" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                   <span class="text-xs text-muted mt-1 block">Dry weight: pack + gear, excluding consumables (food, water, fuel).</span>
                 </div>
 
@@ -1079,7 +1089,7 @@
                   <label for="field-maxHeavyLoad" class="block text-sm font-semibold text-ink-soft mb-1.5">
                     <span id="label-heavyweight">Heaviest pack weight (lbs)</span>&nbsp;<span class="text-red">*</span>
                   </label>
-                  <input type="text" inputmode="decimal" id="field-maxHeavyLoad" name="maxHeavyLoad" placeholder="e.g. 32 lbs" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                  <input type="text" inputmode="decimal" id="field-maxHeavyLoad" name="maxHeavyLoad" placeholder="e.g. 32" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                   <span class="text-xs text-muted mt-1 block">Your heaviest full pack, e.g. on a long food carry or a dry desert stretch.</span>
                 <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="maxHeavyLoadLbs"> Don't know</label>
                 </div>
@@ -1101,186 +1111,6 @@
                   </div>
                 </div>
                 <input type="hidden" id="field-backpackType" name="backpackType" value="">
-              </div>
-
-              <!-- How hikers ate on most days: stove, cold soaking, dry food, huts or restaurants, or mixed -->
-              <div class="pt-2">
-                <label class="block text-sm font-semibold text-ink-soft mb-2">
-                  How did you eat on most days?&nbsp;<span class="text-red">*</span>
-                </label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="cook-radios">
-                  <div class="choice-card rounded-xl p-3.5" data-name="cookSystem" data-value="stove_cooked">
-                    <div class="text-sm font-bold">Stove, hot food</div>
-                    <p class="text-xs text-secondary mt-1">A canister or alcohol stove for hot meals.</p>
-                  </div>
-                  <div class="choice-card rounded-xl p-3.5" data-name="cookSystem" data-value="cold_soaking">
-                    <div class="text-sm font-bold">Cold soaking</div>
-                    <p class="text-xs text-secondary mt-1">Soaked your food in cold water (Talenti jar or similar). No stove or fuel.</p>
-                  </div>
-                  <div class="choice-card rounded-xl p-3.5" data-name="cookSystem" data-value="no_cook_packaged">
-                    <div class="text-sm font-bold">No cooking, dry food only</div>
-                    <p class="text-xs text-secondary mt-1">Bars, tortillas, cheese, chips, tuna packets. No soaking or heating.</p>
-                  </div>
-                  <div class="choice-card rounded-xl p-3.5" data-name="cookSystem" data-value="huts_restaurants">
-                    <div class="text-sm font-bold">Mostly ate at huts or restaurants</div>
-                    <p class="text-xs text-secondary mt-1">Ate at huts, refuges, guesthouses or restaurants on most days.</p>
-                  </div>
-                  <div class="choice-card rounded-xl p-3.5" data-name="cookSystem" data-value="hybrid">
-                    <div class="text-sm font-bold">Mixed / switched</div>
-                    <p class="text-xs text-secondary mt-1">Switched between a stove and going without one (cold soaking or dry food).</p>
-                  </div>
-                </div>
-                <input type="hidden" id="field-cookSystem" name="cookSystem" value="">
-              </div>
-
-              <!-- Inflatable vs Foam Sleeping Pads -->
-              <div class="pt-2">
-                <label class="block text-sm font-semibold text-ink-soft mb-2">
-                  Sleeping pad: inflatable or foam&nbsp;<span class="text-red">*</span>
-                </label>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="sleep-radios">
-                  <div class="choice-card rounded-xl p-3.5" data-name="sleepPadType" data-value="inflatable">
-                    <div class="text-sm font-bold">Inflatable air pad</div>
-                    <p class="text-xs text-secondary mt-1">Inflated with air (e.g. Therm-a-Rest NeoAir, NEMO Tensor, Big Agnes).</p>
-                  </div>
-                  <div class="choice-card rounded-xl p-3.5" data-name="sleepPadType" data-value="foam_closed_cell">
-                    <div class="text-sm font-bold">Closed-cell foam pad (CCF)</div>
-                    <p class="text-xs text-secondary mt-1">Foam that folds or rolls (e.g. Therm-a-Rest Z Lite, NEMO Switchback).</p>
-                  </div>
-                  <div class="choice-card rounded-xl p-3.5" data-name="sleepPadType" data-value="both_hybrid">
-                    <div class="text-sm font-bold">Both</div>
-                    <p class="text-xs text-secondary mt-1">A thin foam pad under an inflatable one, for protection and warmth.</p>
-                  </div>
-                  <div class="choice-card rounded-xl p-3.5" data-name="sleepPadType" data-value="hammock_underquilt">
-                    <div class="text-sm font-bold">Hammock underquilt / other</div>
-                    <p class="text-xs text-secondary mt-1">A hammock setup without a ground pad.</p>
-                  </div>
-                  <div class="choice-card rounded-xl p-3.5" data-name="sleepPadType" data-value="none">
-                    <div class="text-sm font-bold">No pad</div>
-                    <p class="text-xs text-secondary mt-1">Didn't carry one, e.g. slept indoors in huts, hostels or albergues.</p>
-                  </div>
-                </div>
-                <input type="hidden" id="field-sleepPadType" name="sleepPadType" value="">
-              </div>
-
-              <!-- Water Filter vs Chemical Drops -->
-              <div class="pt-2">
-                <label class="block text-sm font-semibold text-ink-soft mb-2">
-                  How did you treat your water?&nbsp;<span class="text-red">*</span>
-                </label>
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5" id="water-radios">
-                  <div class="choice-card rounded-xl p-3" data-name="waterFiltration" data-value="water_filter">
-                    <div class="text-xs font-bold">Squeeze or gravity filter</div>
-                    <div class="text-[11px] text-muted mt-0.5">Sawyer Squeeze, BeFree, Platypus QuickDraw</div>
-                  </div>
-                  <div class="choice-card rounded-xl p-3" data-name="waterFiltration" data-value="chemical_drops">
-                    <div class="text-xs font-bold">Chemical drops or tablets</div>
-                    <div class="text-[11px] text-muted mt-0.5">Aquamira, chlorine dioxide tablets, iodine</div>
-                  </div>
-                  <div class="choice-card rounded-xl p-3" data-name="waterFiltration" data-value="boil_only">
-                    <div class="text-xs font-bold">Boiled it</div>
-                    <div class="text-[11px] text-muted mt-0.5">Boiling only, no filter or chemicals</div>
-                  </div>
-                  <div class="choice-card rounded-xl p-3" data-name="waterFiltration" data-value="combination">
-                    <div class="text-xs font-bold">Combination</div>
-                    <div class="text-[11px] text-muted mt-0.5">Mostly a filter, with chemicals, UV or boiling as backup</div>
-                  </div>
-                  <div class="choice-card rounded-xl p-3" data-name="waterFiltration" data-value="none">
-                    <div class="text-xs font-bold">Didn't treat</div>
-                    <div class="text-[11px] text-muted mt-0.5">Drank straight from springs, streams and taps</div>
-                  </div>
-                </div>
-                <input type="hidden" id="field-waterFiltration" name="waterFiltration" value="">
-              </div>
-
-              <!-- Urination aids: shown when biological sex is female or "prefer not to say" (urinationAids in the schema) -->
-              <div id="urination-aids-container" class="hidden pt-2">
-                <label class="block text-sm font-semibold text-ink-soft mb-1">
-                  Did you use a urination aid? (select all that apply)&nbsp;<span class="text-red">*</span>
-                </label>
-                <p class="text-xs text-muted mb-2">For example a urination device (pStyle, Shewee) or a reusable urine cloth (Kula Cloth).</p>
-                <div class="flex flex-wrap gap-2 pill-group" data-field="urinationAids">
-                  <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="urination_device">Urination device</span>
-                  <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="urine_cloth">Reusable urine cloth</span>
-                  <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="none" data-exclusive>Neither</span>
-                  <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="prefer_not_to_say" data-exclusive>Prefer not to say</span>
-                </div>
-              </div>
-
-              <!-- Footwear & Trekking Poles -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div>
-                  <label for="field-footwearCategory" class="block text-sm font-semibold text-ink-soft mb-1.5">
-                    Main footwear&nbsp;<span class="text-red">*</span>
-                  </label>
-                  <select id="field-footwearCategory" name="footwearCategory" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
-                    <option value="" disabled selected>Select…</option>
-                    <option value="trail_runners" data-hint="e.g. Altra Lone Peak, Hoka Speedgoat, Brooks Cascadia">Trail runners</option>
-                    <option value="hiking_shoes">Low-cut hiking shoes</option>
-                    <option value="boots">Mid or high boots</option>
-                    <option value="sandals_minimalist" data-hint="Also barefoot shoes, e.g. Bedrock, Luna, Xero">Sandals or minimalist</option>
-                    <option value="other">Other footwear</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label for="field-trekkingPoleUsage" class="block text-sm font-semibold text-ink-soft mb-1.5">
-                    Trekking poles&nbsp;<span class="text-red">*</span>
-                  </label>
-                  <select id="field-trekkingPoleUsage" name="trekkingPoleUsage" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
-                    <option value="" disabled selected>Select…</option>
-                    <option value="two_poles">Two trekking poles</option>
-                    <option value="one_pole">One pole or a staff</option>
-                    <option value="no_poles">No trekking poles</option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Shoe pairs -->
-              <div class="pt-2">
-                <label for="field-shoePairsUsed" class="block text-sm font-semibold text-ink-soft mb-1.5">
-                  How many pairs of shoes did you go through?&nbsp;<span class="text-red">*</span>
-                </label>
-                <input type="text" inputmode="numeric" id="field-shoePairsUsed" name="shoePairsUsed" min="1" max="20" placeholder="e.g. 4" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
-                <span class="text-xs text-muted mt-1 block">Including the pair you started in.</span>
-                <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="shoePairsUsed"> Don't know</label>
-              </div>
-
-              <!-- Average Calories Consumed -->
-              <div class="pt-2">
-                <label for="field-averageCalories" class="block text-sm font-semibold text-ink-soft mb-1.5">
-                  Calories eaten per day (average)&nbsp;<span class="text-red">*</span>
-                </label>
-                <input type="text" inputmode="numeric" id="field-averageCalories" name="averageCalories" min="0" max="10000" placeholder="e.g. 3500" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
-                <span class="text-xs text-muted mt-1 block">Food and snacks together. A rough estimate is fine.</span>
-                <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="averageCalories"> Don't know</label>
-              </div>
-
-              <!-- Resupply & diet -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div>
-                  <label for="field-resupplyStrategy" class="block text-sm font-semibold text-ink-soft mb-1.5">
-                    How did you resupply?&nbsp;<span class="text-red">*</span>
-                  </label>
-                  <select id="field-resupplyStrategy" name="resupplyStrategy" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
-                    <option value="" disabled selected>Select…</option>
-                    <option value="bought_along_the_way">Bought food along the way</option>
-                    <option value="mostly_mail_drops">Mostly mail drops</option>
-                    <option value="mix">A mix of both</option>
-                  </select>
-                  <span class="text-xs text-muted mt-1 block">Along the way means towns, trail stores or huts.</span>
-                </div>
-                <div>
-                  <label for="field-trailDiet" class="block text-sm font-semibold text-ink-soft mb-1.5">
-                    Did you eat vegetarian or vegan on trail?&nbsp;<span class="text-red">*</span>
-                  </label>
-                  <select id="field-trailDiet" name="trailDiet" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
-                    <option value="" disabled selected>Select…</option>
-                    <option value="omnivore">No</option>
-                    <option value="vegetarian">Vegetarian</option>
-                    <option value="vegan">Vegan</option>
-                  </select>
-                </div>
               </div>
 
               <!-- Sleep Location -->
@@ -1344,6 +1174,210 @@
                 </div>
               </div>
 
+              <!-- Inflatable vs Foam Sleeping Pads -->
+              <div class="pt-2">
+                <label class="block text-sm font-semibold text-ink-soft mb-2">
+                  Sleeping pad: inflatable or foam&nbsp;<span class="text-red">*</span>
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="sleep-radios">
+                  <div class="choice-card rounded-xl p-3.5" data-name="sleepPadType" data-value="inflatable">
+                    <div class="text-sm font-bold">Inflatable air pad</div>
+                    <p class="text-xs text-secondary mt-1">Inflated with air (e.g. Therm-a-Rest NeoAir, NEMO Tensor, Big Agnes).</p>
+                  </div>
+                  <div class="choice-card rounded-xl p-3.5" data-name="sleepPadType" data-value="foam_closed_cell">
+                    <div class="text-sm font-bold">Closed-cell foam pad (CCF)</div>
+                    <p class="text-xs text-secondary mt-1">Foam that folds or rolls (e.g. Therm-a-Rest Z Lite, NEMO Switchback).</p>
+                  </div>
+                  <div class="choice-card rounded-xl p-3.5" data-name="sleepPadType" data-value="both_hybrid">
+                    <div class="text-sm font-bold">Both</div>
+                    <p class="text-xs text-secondary mt-1">A thin foam pad under an inflatable one, for protection and warmth.</p>
+                  </div>
+                  <div class="choice-card rounded-xl p-3.5" data-name="sleepPadType" data-value="hammock_underquilt">
+                    <div class="text-sm font-bold">Hammock underquilt / other</div>
+                    <p class="text-xs text-secondary mt-1">A hammock setup without a ground pad.</p>
+                  </div>
+                  <div class="choice-card rounded-xl p-3.5" data-name="sleepPadType" data-value="none">
+                    <div class="text-sm font-bold">No pad</div>
+                    <p class="text-xs text-secondary mt-1">Didn't carry one, e.g. slept indoors in huts, hostels or albergues.</p>
+                  </div>
+                </div>
+                <input type="hidden" id="field-sleepPadType" name="sleepPadType" value="">
+              </div>
+
+              <!-- How hikers ate on most days: stove, cold soaking, dry food, huts or restaurants, or mixed -->
+              <div class="pt-2">
+                <label class="block text-sm font-semibold text-ink-soft mb-2">
+                  How did you eat on most days?&nbsp;<span class="text-red">*</span>
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="cook-radios">
+                  <div class="choice-card rounded-xl p-3.5" data-name="cookSystem" data-value="stove_cooked">
+                    <div class="text-sm font-bold">Stove, hot food</div>
+                    <p class="text-xs text-secondary mt-1">A canister or alcohol stove for hot meals.</p>
+                  </div>
+                  <div class="choice-card rounded-xl p-3.5" data-name="cookSystem" data-value="cold_soaking">
+                    <div class="text-sm font-bold">Cold soaking</div>
+                    <p class="text-xs text-secondary mt-1">Soaked your food in cold water (Talenti jar or similar). No stove or fuel.</p>
+                  </div>
+                  <div class="choice-card rounded-xl p-3.5" data-name="cookSystem" data-value="no_cook_packaged">
+                    <div class="text-sm font-bold">No cooking, dry food only</div>
+                    <p class="text-xs text-secondary mt-1">Bars, tortillas, cheese, chips, tuna packets. No soaking or heating.</p>
+                  </div>
+                  <div class="choice-card rounded-xl p-3.5" data-name="cookSystem" data-value="huts_restaurants">
+                    <div class="text-sm font-bold">Mostly ate at huts or restaurants</div>
+                    <p class="text-xs text-secondary mt-1">Ate at huts, refuges, guesthouses or restaurants on most days.</p>
+                  </div>
+                  <div class="choice-card rounded-xl p-3.5" data-name="cookSystem" data-value="hybrid">
+                    <div class="text-sm font-bold">Mixed / switched</div>
+                    <p class="text-xs text-secondary mt-1">Switched between a stove and going without one (cold soaking or dry food).</p>
+                  </div>
+                </div>
+                <input type="hidden" id="field-cookSystem" name="cookSystem" value="">
+              </div>
+
+              <!-- Average Calories Consumed -->
+              <div class="pt-2">
+                <label for="field-averageCalories" class="block text-sm font-semibold text-ink-soft mb-1.5">
+                  Calories eaten per day (average)&nbsp;<span class="text-red">*</span>
+                </label>
+                <input type="text" inputmode="numeric" id="field-averageCalories" name="averageCalories" min="0" max="10000" placeholder="e.g. 3500" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                <span class="text-xs text-muted mt-1 block">Food and snacks together. A rough estimate is fine.</span>
+                <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="averageCalories"> Don't know</label>
+              </div>
+
+              <!-- Resupply & diet -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div>
+                  <label for="field-resupplyStrategy" class="block text-sm font-semibold text-ink-soft mb-1.5">
+                    How did you resupply?&nbsp;<span class="text-red">*</span>
+                  </label>
+                  <select id="field-resupplyStrategy" name="resupplyStrategy" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                    <option value="" disabled selected>Select…</option>
+                    <option value="bought_along_the_way">Bought food along the way</option>
+                    <option value="mostly_mail_drops">Mostly mail drops</option>
+                    <option value="mix">A mix of both</option>
+                  </select>
+                  <span class="text-xs text-muted mt-1 block">Along the way means towns, trail stores or huts.</span>
+                </div>
+                <div>
+                  <label for="field-trailDiet" class="block text-sm font-semibold text-ink-soft mb-1.5">
+                    Did you eat vegetarian or vegan on trail?&nbsp;<span class="text-red">*</span>
+                  </label>
+                  <select id="field-trailDiet" name="trailDiet" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                    <option value="" disabled selected>Select…</option>
+                    <option value="omnivore">No</option>
+                    <option value="vegetarian">Vegetarian</option>
+                    <option value="vegan">Vegan</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Water Filter vs Chemical Drops -->
+              <div class="pt-2">
+                <label class="block text-sm font-semibold text-ink-soft mb-2">
+                  How did you treat your water?&nbsp;<span class="text-red">*</span>
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="water-radios">
+                  <div class="choice-card rounded-xl p-4" data-name="waterFiltration" data-value="water_filter">
+                    <div class="text-sm font-bold">Squeeze or gravity filter</div>
+                    <div class="text-xs text-secondary mt-1">Sawyer Squeeze, BeFree, Platypus QuickDraw</div>
+                  </div>
+                  <div class="choice-card rounded-xl p-4" data-name="waterFiltration" data-value="chemical_drops">
+                    <div class="text-sm font-bold">Chemical drops or tablets</div>
+                    <div class="text-xs text-secondary mt-1">Aquamira, chlorine dioxide tablets, iodine</div>
+                  </div>
+                  <div class="choice-card rounded-xl p-4" data-name="waterFiltration" data-value="boil_only">
+                    <div class="text-sm font-bold">Boiled it</div>
+                    <div class="text-xs text-secondary mt-1">Boiling only, no filter or chemicals</div>
+                  </div>
+                  <div class="choice-card rounded-xl p-4" data-name="waterFiltration" data-value="combination">
+                    <div class="text-sm font-bold">Combination</div>
+                    <div class="text-xs text-secondary mt-1">Mostly a filter, with chemicals, UV or boiling as backup</div>
+                  </div>
+                  <div class="choice-card rounded-xl p-4" data-name="waterFiltration" data-value="none">
+                    <div class="text-sm font-bold">Didn't treat</div>
+                    <div class="text-xs text-secondary mt-1">Drank straight from springs, streams and taps</div>
+                  </div>
+                </div>
+                <input type="hidden" id="field-waterFiltration" name="waterFiltration" value="">
+              </div>
+
+              <!-- Urination aids: shown when biological sex is female or "prefer not to say" (urinationAids in the schema) -->
+              <div id="urination-aids-container" class="hidden pt-2">
+                <label class="block text-sm font-semibold text-ink-soft mb-1">
+                  Did you use a urination aid? (select all that apply)&nbsp;<span class="text-red">*</span>
+                </label>
+                <p class="text-xs text-muted mb-2">For example a urination device (pStyle, Shewee) or a reusable urine cloth (Kula Cloth).</p>
+                <div class="flex flex-wrap gap-2 pill-group" data-field="urinationAids">
+                  <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="urination_device">Urination device</span>
+                  <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="urine_cloth">Reusable urine cloth</span>
+                  <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="none" data-exclusive>Neither</span>
+                  <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="prefer_not_to_say" data-exclusive>Prefer not to say</span>
+                </div>
+              </div>
+
+              <!-- Footwear & Trekking Poles -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div>
+                  <label for="field-footwearCategory" class="block text-sm font-semibold text-ink-soft mb-1.5">
+                    Main footwear&nbsp;<span class="text-red">*</span>
+                  </label>
+                  <select id="field-footwearCategory" name="footwearCategory" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                    <option value="" disabled selected>Select…</option>
+                    <option value="trail_runners" data-hint="e.g. Altra Lone Peak, Hoka Speedgoat, Brooks Cascadia">Trail runners</option>
+                    <option value="hiking_shoes">Low-cut hiking shoes</option>
+                    <option value="boots">Mid or high boots</option>
+                    <option value="sandals_minimalist" data-hint="Also barefoot shoes, e.g. Bedrock, Luna, Xero">Sandals or minimalist</option>
+                    <option value="other">Other footwear</option>
+                  </select>
+                  <!-- "Other": suggest a new category, sent on its own and never part of the answers (src/app/suggestions.js).
+                       Shown as soon as "Other" is picked. -->
+                  <div id="category-suggest-footwearCategory-box" class="trail-suggest suggest-inline hidden mt-2" data-kind="footwearCategory">
+                    <label for="category-suggest-footwearCategory" class="block text-xs font-semibold text-secondary mb-1">Missing from the list? Suggest your footwear as a new category (optional)</label>
+                    <div class="flex gap-2">
+                      <input type="text" id="category-suggest-footwearCategory" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" placeholder="e.g. Approach shoes" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                      <button type="button" class="trail-suggest-send btn btn-secondary">Suggest</button>
+                    </div>
+                    <div class="anti-spam-trap" aria-hidden="true"><input type="text" class="trail-suggest-trap" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
+                    <p class="trail-suggest-result text-xs text-muted mt-1.5" role="status">This is sent on its own, not with your answers. Then just carry on with the survey.</p>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="field-trekkingPoleUsage" class="block text-sm font-semibold text-ink-soft mb-1.5">
+                    Trekking poles&nbsp;<span class="text-red">*</span>
+                  </label>
+                  <select id="field-trekkingPoleUsage" name="trekkingPoleUsage" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                    <option value="" disabled selected>Select…</option>
+                    <option value="two_poles">Two trekking poles</option>
+                    <option value="one_pole">One pole or a staff</option>
+                    <option value="no_poles">No trekking poles</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Shoe pairs -->
+              <div class="pt-2">
+                <label for="field-shoePairsUsed" class="block text-sm font-semibold text-ink-soft mb-1.5">
+                  How many pairs of shoes did you go through?&nbsp;<span class="text-red">*</span>
+                </label>
+                <input type="text" inputmode="numeric" id="field-shoePairsUsed" name="shoePairsUsed" min="1" max="20" placeholder="e.g. 4" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                <span class="text-xs text-muted mt-1 block">Including the pair you started in.</span>
+                <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="shoePairsUsed"> Don't know</label>
+              </div>
+
+              <!-- Gear cost, in the currency picked in step 2 (shown inside the field, src/app/units.js) -->
+              <div class="pt-2">
+                <label for="field-gearCost" class="block text-sm font-semibold text-ink-soft mb-1.5">
+                  How much did your gear cost?&nbsp;<span class="text-red">*</span>
+                </label>
+                <div class="relative">
+                  <input type="text" inputmode="numeric" id="field-gearCost" name="gearCost" min="0" max="100000" placeholder="e.g. 2500" class="field w-full pr-16" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                  <span id="gear-cost-currency" class="absolute right-4 top-3 text-muted text-sm" aria-hidden="true"></span>
+                </div>
+                <span class="text-xs text-muted mt-1 block">Roughly what all the gear you hiked with cost, including things you already owned.</span>
+                <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="gearCost"> Don't know</label>
+              </div>
+
             </div>
           </div>
 
@@ -1357,18 +1391,14 @@
               </div>
 
               <!-- Starting Mileage Ramp-up (Weeks 1 to 4) -->
-              <div class="p-5 max-[399px]:p-3 rounded-xl bg-surface/60 border border-blue-mid/30 space-y-4">
+              <div class="space-y-4">
                 <div class="flex items-center justify-between max-sm:flex-col max-sm:items-start max-sm:gap-2">
                   <div>
                     <h3 class="text-sm font-bold flex items-center gap-1.5 max-sm:block">
-                      <span class="w-2 h-2 shrink-0 rounded-full bg-green max-sm:inline-block max-sm:mr-1 max-sm:align-middle"></span>
                       How fast did you build up your daily distance?&nbsp;<span class="text-red">*</span>
                     </h3>
                     <p class="text-xs text-muted mt-0.5">This helps show whether ramping up fast goes along with more injuries.</p>
                   </div>
-                  <span id="ramp-gradient-badge" class="px-2.5 py-1 rounded-sm text-xs font-semibold bg-subtle text-blue-strong">
-                    Your ramp-up
-                  </span>
                 </div>
 
                 <!-- Weeks with mileage boxes: worked out from the dates in step 1 (src/app/units.js), not asked -->
@@ -1380,19 +1410,19 @@
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
                     <label for="field-week1DailyMiles" class="block text-xs font-semibold text-secondary mb-1" id="label-week1">Week 1 (mi/day)</label>
-                    <input type="text" inputmode="decimal" id="field-week1DailyMiles" name="week1DailyMiles" min="0" max="60" placeholder="" class="field field-compact w-full ramp-calc" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                    <input type="text" inputmode="decimal" id="field-week1DailyMiles" name="week1DailyMiles" min="0" max="60" placeholder="" class="field field-compact w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                   </div>
                   <div>
                     <label for="field-week2DailyMiles" class="block text-xs font-semibold text-secondary mb-1" id="label-week2">Week 2 (mi/day)</label>
-                    <input type="text" inputmode="decimal" id="field-week2DailyMiles" name="week2DailyMiles" min="0" max="60" placeholder="" class="field field-compact w-full ramp-calc" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                    <input type="text" inputmode="decimal" id="field-week2DailyMiles" name="week2DailyMiles" min="0" max="60" placeholder="" class="field field-compact w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                   </div>
                   <div>
                     <label for="field-week3DailyMiles" class="block text-xs font-semibold text-secondary mb-1" id="label-week3">Week 3 (mi/day)</label>
-                    <input type="text" inputmode="decimal" id="field-week3DailyMiles" name="week3DailyMiles" min="0" max="60" placeholder="" class="field field-compact w-full ramp-calc" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                    <input type="text" inputmode="decimal" id="field-week3DailyMiles" name="week3DailyMiles" min="0" max="60" placeholder="" class="field field-compact w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                   </div>
                   <div>
                     <label for="field-week4DailyMiles" class="block text-xs font-semibold text-secondary mb-1" id="label-week4">Week 4 (mi/day)</label>
-                    <input type="text" inputmode="decimal" id="field-week4DailyMiles" name="week4DailyMiles" min="0" max="60" placeholder="" class="field field-compact w-full ramp-calc" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                    <input type="text" inputmode="decimal" id="field-week4DailyMiles" name="week4DailyMiles" min="0" max="60" placeholder="" class="field field-compact w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                   </div>
                 </div>
                 <span class="text-xs text-muted block">Your average distance per day in each of the first weeks.</span>
@@ -1418,7 +1448,6 @@
                 <label class="dont-know mt-1.5 inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink-soft cursor-pointer select-none"><input type="checkbox" class="dont-know-toggle" data-fields="totalNeroDays"> Don't know</label>
                 </div>
               </div>
-              <p class="text-xs text-muted italic">Your average daily pace is worked out automatically from the distance and dates.</p>
 
               <!-- Sleep Hours & Quality -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -1458,7 +1487,7 @@
                   <option value="sometimes">Sometimes</option>
                   <option value="daily">Daily or almost daily</option>
                 </select>
-                <span class="text-xs text-muted mt-1 block">Any over-the-counter painkiller counts, like ibuprofen or paracetamol.</span>
+                <span class="text-xs text-muted mt-1 block">Any over-the-counter painkiller counts, like ibuprofen or paracetamol. Pick what best describes your habit.</span>
               </div>
 
               <!-- Solo vs Tramily Hiking Percentage -->
@@ -1494,16 +1523,31 @@
                 <input type="hidden" id="field-hadCompletionDeadline" name="hadCompletionDeadline" value="">
 
                 <div id="deadline-details-container" class="hidden pt-2">
-                  <label class="block text-xs font-semibold text-secondary mb-1">
+                  <label id="label-deadlineReasons" class="block text-xs font-semibold text-secondary mb-1">
                     What was the deadline? (select all that apply)&nbsp;<span class="text-red">*</span>
                   </label>
-                  <div class="flex flex-wrap gap-2 pill-group" data-field="deadlineReasons">
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="return_flight">Return flight</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="job_school">Job or school start</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="visa">Visa / permit expiry</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="weather_window">Weather or season window</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="money">Money running out</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="other">Other</span>
+                  <!-- Several answers: a dropdown list of checkboxes (initPillDropdowns in src/app/controls.js) -->
+                  <div class="pill-dropdown relative">
+                    <button type="button" class="pill-dropdown-toggle field flex w-full items-center justify-start text-left" aria-expanded="false" aria-labelledby="label-deadlineReasons"><span class="pill-dropdown-text min-w-0 truncate">Select…</span></button>
+                    <div class="pill-group pill-dropdown-panel hidden" data-field="deadlineReasons">
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="return_flight">Return flight</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="job_school">Job or school start</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="visa">Visa / permit expiry</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="weather_window">Weather or season window</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="money">Money running out</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="other">Other</span>
+                    </div>
+                  </div>
+                  <!-- "Other": suggest a new category, sent on its own and never part of the answers (src/app/suggestions.js).
+                       Shown as soon as "Other" is picked. -->
+                  <div id="category-suggest-deadlineReasons-box" class="trail-suggest suggest-inline hidden mt-2" data-kind="deadlineReasons">
+                    <label for="category-suggest-deadlineReasons" class="block text-xs font-semibold text-secondary mb-1">Missing from the list? Suggest your deadline as a new category (optional)</label>
+                    <div class="flex gap-2">
+                      <input type="text" id="category-suggest-deadlineReasons" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" placeholder="e.g. A wedding" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                      <button type="button" class="trail-suggest-send btn btn-secondary">Suggest</button>
+                    </div>
+                    <div class="anti-spam-trap" aria-hidden="true"><input type="text" class="trail-suggest-trap" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
+                    <p class="trail-suggest-result text-xs text-muted mt-1.5" role="status">This is sent on its own, not with your answers. Then just carry on with the survey.</p>
                   </div>
                 </div>
               </div>
@@ -1575,8 +1619,8 @@
               </div>
 
               <!-- Main reason for leaving (only for early ends, flip-flops and skipped parts) -->
-              <div id="quit-reason-container" class="hidden p-4 rounded-xl bg-surface/60 border border-line space-y-2">
-                <label for="field-quitReason" class="block text-sm font-semibold text-ink-soft">
+              <div id="quit-reason-container" class="hidden">
+                <label for="field-quitReason" class="block text-sm font-semibold text-ink-soft mb-1.5">
                   Main reason for leaving the trail, skipping parts or flip-flopping&nbsp;<span class="text-red">*</span>
                 </label>
                 <select id="field-quitReason" name="quitReason" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
@@ -1591,6 +1635,17 @@
                   <option value="ran_out_of_time">Ran out of time</option>
                   <option value="other">Other reason</option>
                 </select>
+                <!-- "Other": suggest a new category, sent on its own and never part of the answers (src/app/suggestions.js).
+                     Shown as soon as "Other" is picked. -->
+                <div id="category-suggest-quitReason-box" class="trail-suggest suggest-inline hidden mt-2" data-kind="quitReason">
+                  <label for="category-suggest-quitReason" class="block text-xs font-semibold text-secondary mb-1">Missing from the list? Suggest your reason as a new category (optional)</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="category-suggest-quitReason" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" placeholder="e.g. Got a job offer" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                    <button type="button" class="trail-suggest-send btn btn-secondary">Suggest</button>
+                  </div>
+                  <div class="anti-spam-trap" aria-hidden="true"><input type="text" class="trail-suggest-trap" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
+                  <p class="trail-suggest-result text-xs text-muted mt-1.5" role="status">This is sent on its own, not with your answers. Then just carry on with the survey.</p>
+                </div>
               </div>
 
               <!-- Thought about quitting -->
@@ -1624,23 +1679,62 @@
 
                 <!-- Injury Type / Location Multi-Select Pills -->
                 <div id="injury-details-container" class="hidden pt-3 border-t border-subtle space-y-3">
-                  <label class="block text-xs font-semibold text-secondary mb-1">
+                  <label id="label-injuryLocations" class="block text-xs font-semibold text-secondary mb-1">
                     What kind of injury? (select all that apply)&nbsp;<span class="text-red">*</span>
                   </label>
-                  <div class="flex flex-wrap gap-2 pill-group" id="injury-pills" data-field="injuryLocations">
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="knee_it_band">Knee / IT band syndrome</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="plantar_fasciitis_foot">Plantar fasciitis / foot</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="shin_splints">Shin splints</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="stress_fracture">Stress fracture</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="achilles_tendon">Achilles tendonitis</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="ankle_sprain">Ankle sprain</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="extensor_tendonitis">Extensor tendonitis (top of foot)</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="foot_numbness_nerve">Foot numbness / nerve pain</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="hip_flexor">Hip / hip flexor</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="back_spine">Back / spine strain</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="fall_trauma">Fall: fracture, head or other trauma</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="blisters_severe">Severe blisters / infection</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="other">Other injury</span>
+                  <!-- Several answers: a dropdown list of checkboxes (initPillDropdowns in src/app/controls.js) -->
+                  <div class="pill-dropdown relative">
+                    <button type="button" class="pill-dropdown-toggle field field-compact sm:text-xs flex w-full items-center justify-start text-left" aria-expanded="false" aria-labelledby="label-injuryLocations"><span class="pill-dropdown-text min-w-0 truncate">Select…</span></button>
+                    <div class="pill-group pill-dropdown-panel hidden" id="injury-pills" data-field="injuryLocations">
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="knee_it_band">Knee / IT band syndrome</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="plantar_fasciitis_foot">Plantar fasciitis / foot</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="shin_splints">Shin splints</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="stress_fracture">Stress fracture</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="achilles_tendon">Achilles tendonitis</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="ankle_sprain">Ankle sprain</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="extensor_tendonitis">Extensor tendonitis (top of foot)</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="foot_numbness_nerve">Foot numbness / nerve pain</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="hip_flexor">Hip / hip flexor</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="back_spine">Back / spine strain</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="fall_trauma">Fall: fracture, head or other trauma</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="blisters_severe">Severe blisters / infection</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="other">Other injury</span>
+                    </div>
+                  </div>
+                <!-- "Other": suggest a new category, sent on its own and never part of the answers (src/app/suggestions.js).
+                     Shown as soon as "Other" is picked. -->
+                <div id="category-suggest-injuryLocations-box" class="trail-suggest suggest-inline hidden mt-2" data-kind="injuryLocations">
+                  <label for="category-suggest-injuryLocations" class="block text-xs font-semibold text-secondary mb-1">Missing from the list? Suggest your injury as a new category (optional)</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="category-suggest-injuryLocations" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" placeholder="e.g. Torn calf muscle" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                    <button type="button" class="trail-suggest-send btn btn-secondary">Suggest</button>
+                  </div>
+                  <div class="anti-spam-trap" aria-hidden="true"><input type="text" class="trail-suggest-trap" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
+                  <p class="trail-suggest-result text-xs text-muted mt-1.5" role="status">This is sent on its own, not with your answers. Then just carry on with the survey.</p>
+                </div>
+
+                  <!-- Asked only when several injuries are picked: which came first, so the distance below has a kind
+                       (src/app/units.js keeps only the picked ones in the list) -->
+                  <div id="first-injury-container" class="hidden">
+                    <label for="field-firstInjury" class="block text-xs font-semibold text-secondary mb-1">
+                      Which one came first?&nbsp;<span class="text-red">*</span>
+                    </label>
+                    <select id="field-firstInjury" name="firstInjury" class="field field-compact w-full sm:text-xs" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                    <option value="" disabled selected>Select…</option>
+                    <option value="knee_it_band">Knee / IT band syndrome</option>
+                    <option value="plantar_fasciitis_foot">Plantar fasciitis / foot</option>
+                    <option value="shin_splints">Shin splints</option>
+                    <option value="stress_fracture">Stress fracture</option>
+                    <option value="achilles_tendon">Achilles tendonitis</option>
+                    <option value="ankle_sprain">Ankle sprain</option>
+                    <option value="extensor_tendonitis">Extensor tendonitis (top of foot)</option>
+                    <option value="foot_numbness_nerve">Foot numbness / nerve pain</option>
+                    <option value="hip_flexor">Hip / hip flexor</option>
+                    <option value="back_spine">Back / spine strain</option>
+                    <option value="fall_trauma">Fall: fracture, head or other trauma</option>
+                    <option value="blisters_severe">Severe blisters / infection</option>
+                    <option value="other">Other injury</option>
+                    </select>
                   </div>
 
                   <div>
@@ -1669,20 +1763,35 @@
                 <input type="hidden" id="field-gotSick" name="gotSick" value="">
 
                 <div id="sick-details-container" class="hidden pt-2 space-y-2">
-                  <label class="block text-xs font-semibold text-secondary mb-1">
+                  <label id="label-illnessTypes" class="block text-xs font-semibold text-secondary mb-1">
                     What did you have? (select all that apply)&nbsp;<span class="text-red">*</span>
                   </label>
-                  <div class="flex flex-wrap gap-2 pill-group" data-field="illnessTypes">
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="norovirus_gi">Norovirus / stomach bug</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="giardia">Giardia</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="cold_flu_respiratory">Cold / flu / respiratory</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="covid">COVID-19</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="tick_borne">Lyme / tick-borne</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="heat_illness">Heat illness</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="hypothermia">Hypothermia</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="altitude_sickness">Altitude sickness</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="urinary_tract_infection">Urinary tract infection (UTI)</span>
-                    <span class="select-pill px-3 py-1.5 rounded-lg text-xs" data-val="other">Other illness</span>
+                  <!-- Several answers: a dropdown list of checkboxes (initPillDropdowns in src/app/controls.js) -->
+                  <div class="pill-dropdown relative">
+                    <button type="button" class="pill-dropdown-toggle field field-compact sm:text-xs flex w-full items-center justify-start text-left" aria-expanded="false" aria-labelledby="label-illnessTypes"><span class="pill-dropdown-text min-w-0 truncate">Select…</span></button>
+                    <div class="pill-group pill-dropdown-panel hidden" data-field="illnessTypes">
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="norovirus_gi">Norovirus / stomach bug</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="giardia">Giardia</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="cold_flu_respiratory">Cold / flu / respiratory</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="covid">COVID-19</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="tick_borne">Lyme / tick-borne</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="heat_illness">Heat illness</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="hypothermia">Hypothermia</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="altitude_sickness">Altitude sickness</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="urinary_tract_infection">Urinary tract infection (UTI)</span>
+                      <span class="select-pill flex w-full items-center justify-start gap-2.5 px-3 py-2.5 text-sm text-left" data-val="other">Other illness</span>
+                    </div>
+                  </div>
+                  <!-- "Other": suggest a new category, sent on its own and never part of the answers (src/app/suggestions.js).
+                       Shown as soon as "Other" is picked. -->
+                  <div id="category-suggest-illnessTypes-box" class="trail-suggest suggest-inline hidden mt-2" data-kind="illnessTypes">
+                    <label for="category-suggest-illnessTypes" class="block text-xs font-semibold text-secondary mb-1">Missing from the list? Suggest your illness as a new category (optional)</label>
+                    <div class="flex gap-2">
+                      <input type="text" id="category-suggest-illnessTypes" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" placeholder="e.g. Food poisoning" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                      <button type="button" class="trail-suggest-send btn btn-secondary">Suggest</button>
+                    </div>
+                    <div class="anti-spam-trap" aria-hidden="true"><input type="text" class="trail-suggest-trap" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
+                    <p class="trail-suggest-result text-xs text-muted mt-1.5" role="status">This is sent on its own, not with your answers. Then just carry on with the survey.</p>
                   </div>
                   <div class="pt-2">
                     <label class="block text-xs font-semibold text-secondary mb-1">

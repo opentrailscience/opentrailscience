@@ -57,8 +57,25 @@ test('follow-up questions are required when they apply', () => {
     'Please select at least one injury category / location',
     'Distance into the hike when the injury happened is required (or tick "Don\'t know")'
   ]);
-  assert.equal(validate({ severeInjuryOccurred: true, injuryLocations: ['knee_it_band', 'shin_splints'], injuryMilestoneMiles: 400 }).isValid, true);
+  // Several injuries: which came first is asked, and must be one of them. One injury: that one.
+  const two = { severeInjuryOccurred: true, injuryLocations: ['knee_it_band', 'shin_splints'], injuryMilestoneMiles: 400 };
+  assert.deepEqual(validate(two).errors, ['Please pick which injury came first']);
+  assert.deepEqual(validate({ ...two, firstInjury: 'ankle_sprain' }).errors, ['Please pick one of the injuries you selected']);
+  assert.equal(validate({ ...two, firstInjury: 'shin_splints' }).data.firstInjury, 'shin_splints');
+  assert.equal(validate({ ...two, injuryLocations: ['ankle_sprain'] }).data.firstInjury, 'ankle_sprain');
+  assert.equal(validate({ ...two, injuryLocations: ['ankle_sprain'], firstInjury: 'knee_it_band' }).data.firstInjury, 'ankle_sprain');
   assert.deepEqual(validate({ gotSick: true, illnessTypes: ['giardia'], illnessEpisodes: 2 }).data.illnessTypes, ['giardia']);
+});
+
+test('training hours a week: asked of hikers who trained, null for the others, "Don\'t know" allowed', () => {
+  assert.deepEqual(validate({ trainingHoursPerWeek: null }).errors, ['Please answer: About how many hours a week did you train? (or tick "Don\'t know")']);
+  assert.match(validate({ trainingHoursPerWeek: 60 }).errors[0], /Training hours per week must be between/);
+  assert.equal(validate({ trainingHoursPerWeek: 7.5 }).data.trainingHoursPerWeek, 7.5);
+  const none = validate({ trainedBeforeHike: false, trainingFocus: null, trainingHoursPerWeek: 7.5 }).data;
+  assert.deepEqual([none.trainingFocus, none.trainingHoursPerWeek], [null, null], 'no training: both are null');
+  const unknown = validate({ trainingHoursPerWeek: null, unknownAnswers: ['trainingHoursPerWeek'] }).data;
+  assert.equal(unknown.trainingHoursPerWeek, null);
+  assert.ok(unknown.unknownAnswers.includes('trainingHoursPerWeek'));
 });
 
 test('a blank post-trail weight says it is required, not out of range', () => {
@@ -83,7 +100,8 @@ test('dates are validated', () => {
   assert.match(validate({ startDate: 'banana' }).errors[0], /Start date must be a valid date/);
   assert.match(validate({ startDate: '2024-02-30' }).errors[0], /valid date/);
   assert.match(validate({ endDate: '2024-01-01' }).errors.join(), /End date cannot be before the start date/);
-  assert.match(validate({ hikeYear: 2019 }).errors[0], /does not match the 2019 hike year/);
+  assert.match(validate({ startDate: '1969-06-01', endDate: '1969-09-01' }).errors[0], /Start date must be in 1970 or later/);
+  assert.equal(validate({ hikeYear: 2019 }).data.hikeYear, 2024, 'the year comes from the start date, never from the answers');
   assert.match(validate({ hikeYear: 2026, startDate: '2026-04-15', endDate: '2026-10-30' }).errors.join(), /End date cannot be in the future/);
   // Seasons that straddle New Year are fine.
   assert.equal(validate({ hikeYear: 2025, startDate: '2024-11-20', endDate: '2025-03-20', totalDistanceMiles: 1864, totalZeroDays: 10, totalNeroDays: 5 }).isValid, true);
@@ -321,6 +339,9 @@ test('trail spending and gear cost are stored with their currency, without conve
   const unknown = validate({ trailSpending: null, gearCost: null, budgetCurrency: null, unknownAnswers: ['trailSpending', 'gearCost'] });
   assert.equal(unknown.isValid, true);
   assert.equal(unknown.data.budgetCurrency, null);
+  const gearOnly = { trailSpending: null, gearCost: 1800, unknownAnswers: ['trailSpending'] };
+  assert.match(validate({ ...gearOnly, budgetCurrency: null }).errors[0], /currency of your costs/);
+  assert.equal(validate({ ...gearOnly, budgetCurrency: 'EUR' }).data.budgetCurrency, 'EUR');
 });
 
 test('the survey duration is stored only as a rough band', () => {

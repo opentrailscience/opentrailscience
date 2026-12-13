@@ -22,6 +22,27 @@ test('a trail suggestion is stored on its own: random id, no timestamp, no link 
   assert.ok(!JSON.stringify(doc).includes(String(db.collection('surveys').docs[0]._id)));
 });
 
+test('a new category for "Other injury" or "Other reason" is stored the same way, with its question', async () => {
+  const db = freshDb();
+  await post(submit, submission());
+  for (const kind of suggestion.CATEGORY_KINDS) {
+    assert.equal((await post(suggestion, { kind, suggestion: ' Torn\ncalf ' })).statusCode, 201);
+  }
+  assert.equal(stored(db).length, suggestion.CATEGORY_KINDS.length);
+  stored(db).forEach((doc, i) => {
+    assert.deepEqual(Object.keys(doc).sort(), ['_id', 'kind', 'schemaVersion', 'suggestion']);
+    assert.equal(doc.kind, suggestion.CATEGORY_KINDS[i]);
+    assert.equal(doc.suggestion, 'Torn calf');
+    assert.ok(!JSON.stringify(doc).includes(String(db.collection('surveys').docs[0]._id)));
+  });
+  for (const body of [{ kind: 'trailName', suggestion: 'x' }, { kind: 'quitReason', suggestion: '' }, { kind: 'quitReason', trail: 'x' },
+    { kind: 'injuryLocations', suggestion: 'x'.repeat(suggestion.MAX_TRAIL_CHARS + 1) }]) {
+    assert.equal((await post(suggestion, body)).statusCode, 400, JSON.stringify(body).slice(0, 40));
+  }
+  assert.equal((await post(suggestion, { kind: 'quitReason', suggestion: 'Spam', hp_trail_notes: 'bot' })).statusCode, 201);
+  assert.equal(stored(db).length, suggestion.CATEGORY_KINDS.length);
+});
+
 test('trail suggestions never reach the public files or the rebuild counter', async () => {
   const db = freshDb();
   await post(suggestion, { trail: 'secret-trail-name' });

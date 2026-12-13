@@ -93,7 +93,9 @@ After submitting, a hiker gets a personal code. Only its SHA-256 hash is stored,
 collection, so the code can show the hiker's own comparison later or delete the hike. The
 optional feedback boxes on the thank-you page and the Insights page are stored apart from the answers, without a
 timestamp, and never published. Trail suggestions ("Don't see your trail?" on the home page and
-in step 1 for the "Other" trails) are stored the same way, and anyone can send one.
+in step 1 for the "Other" trails) are stored the same way, and anyone can send one; so are the
+suggested categories from the boxes under every other "Other" answer in the survey, in the same
+collection with a `kind` (the field; `CATEGORY_KINDS` in `utils/trail-suggestion.js`).
 
 ## Free tiers
 
@@ -157,7 +159,7 @@ Add `-- --host` to any of the dev commands to open the site on your phone in the
 | `npm run db:check` | Connection check and record counts |
 | `npm run feedback` | Prints the feedback messages |
 | `npm run new-entries` | Entries in the database not yet on the live site: trail, distance hiked, home region, survey time, anything worth a second look; `-- --all` lists every entry |
-| `npm run trail-suggestions` | Prints the trail suggestions grouped by trail; `-- --clear` deletes them after review |
+| `npm run trail-suggestions` | Prints the trail suggestions grouped by trail, then the suggested categories; `-- --clear` deletes them after review |
 | `npm run seed` / `npm run db:remove-synthetic` | Adds or removes synthetic hikers in the real database |
 
 ## Deploying
@@ -182,5 +184,5 @@ The site runs on Netlify; the build settings are in `netlify.toml`.
 | `POST /api/my-hike` | `{ "code": "XXXX-XXXX-XXXX-XXXX" }`. 200 with the hike and today's comparison, 404 for unknown codes. |
 | `POST /api/delete` | `{ "code": "XXXX-XXXX-XXXX-XXXX" }`. 200 when deleted, 404 for unknown codes. |
 | `POST /api/feedback` | `{ "message": "…" }`, up to 1000 characters. 201 when saved. |
-| `POST /api/trail-suggestion` | `{ "trail": "…" }`, up to 100 characters. 201 when saved, 429 when throttled or 500 are waiting for review. |
+| `POST /api/trail-suggestion` | `{ "trail": "…" }`, or `{ "kind": "<field>", "suggestion": "…" }` for a field in `CATEGORY_KINDS`, up to 100 characters. 201 when saved, 429 when throttled or 500 are waiting for review. |
 | `/data/*.json`, `/data/*.csv` | The static dataset files and page data. |

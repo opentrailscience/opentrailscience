@@ -128,6 +128,7 @@ function generateAnswers(h, now) {
     startGroup: h.pick(['solo', 'solo', 'partner', 'group']),
     trainedBeforeHike: !trainingSkipped,
     trainingFocus: trainingSkipped ? null : h.range(0.2, 0.8, 2),
+    trainingHoursPerWeek: trainingSkipped ? null : h.range(1, 12, 1),
     priorInjuryHistory: h.chance(0.25),
     priorInjuryAreas: [h.pick(['knee', 'ankle', 'foot', 'hip', 'back'])],
     trailSpending: h.range(25, 90) * 100,
