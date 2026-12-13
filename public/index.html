@@ -536,12 +536,12 @@
           </ul>
           <p class="mt-4 text-xs text-muted">The full details: <a href="/privacy" class="underline underline-offset-2">How I handle your data</a>.</p>
 
-          <label class="mt-6 flex items-start gap-3 p-4 rounded-xl bg-surface/70 border border-line cursor-pointer">
+          <label class="mt-6 flex items-start gap-3 cursor-pointer">
             <input type="checkbox" id="consent-checkbox" class="mt-0.5 w-4 h-4 shrink-0">
             <span class="text-sm text-ink-soft">I am <strong>18 or older</strong> and I agree that my answers, including health information, are stored and published as an open dataset as described above and on the privacy page.</span>
           </label>
           <!-- Human check (public/lib/human-check.js): options are filled in by src/app/consent.js -->
-          <div id="trail-check" class="mt-4 p-4 rounded-xl bg-surface/50 border border-yellow-mid/30 space-y-3">
+          <div id="trail-check" class="mt-6 pt-5 border-t border-subtle space-y-3">
             <div>
               <span class="text-sm font-semibold text-ink-soft">Quick trail check&nbsp;<span class="text-red">*</span></span>
               <p class="text-xs text-muted mt-0.5">So I know you're a hiker and not a bot: which of these would a thru-hiker leave at home?</p>
@@ -556,8 +556,7 @@
       <div id="survey-body" class="hidden">
       <!-- Milestone banner (changes with the step) -->
       <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-6">
-        <div id="wizard-milestone-banner" class="milestone-badge p-4 rounded-xl flex items-start gap-3 text-ink-soft">
-          <svg class="w-5 h-5 text-blue shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <div id="wizard-milestone-banner" class="milestone-badge text-ink-soft">
           <div>
             <div id="wizard-milestone-title" class="text-xs font-bold text-blue-strong">Mood: Unreasonably optimistic</div>
             <div id="wizard-milestone-desc" class="text-xs sm:text-sm text-secondary mt-0.5">Fresh legs, clean socks, and a survey that surely can't be that long. Let's start with where and when you hiked.</div>
@@ -942,7 +941,7 @@
               </div>
 
               <!-- Prior Injury History -->
-              <div class="p-4 rounded-xl bg-surface/50 border border-subtle space-y-3">
+              <div class="pt-5 border-t border-subtle space-y-3">
                 <div class="flex items-center justify-between max-sm:flex-col max-sm:items-start max-sm:gap-3">
                   <div>
                     <span class="text-sm font-semibold text-ink-soft">Injuries before the hike?&nbsp;<span class="text-red">*</span></span>
@@ -955,7 +954,7 @@
                 </div>
                 <input type="hidden" id="field-priorInjuryHistory" name="priorInjuryHistory" value="">
 
-                <div id="injury-history-details-container" class="hidden pt-2">
+                <div id="injury-history-details-container" class="hidden follow-up">
                   <label id="label-priorInjuryAreas" class="block text-xs font-semibold text-secondary mb-1">
                     Where was it? (select all that apply)&nbsp;<span class="text-red">*</span>
                   </label>
@@ -977,7 +976,7 @@
                   <div id="category-suggest-priorInjuryAreas-box" class="trail-suggest suggest-inline hidden mt-2" data-kind="priorInjuryAreas">
                     <label for="category-suggest-priorInjuryAreas" class="block text-xs font-semibold text-secondary mb-1">Missing from the list? Suggest the area as a new category (optional)</label>
                     <div class="flex gap-2">
-                      <input type="text" id="category-suggest-priorInjuryAreas" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" placeholder="e.g. Neck" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                      <input type="text" id="category-suggest-priorInjuryAreas" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                       <button type="button" class="trail-suggest-send btn btn-secondary">Suggest</button>
                     </div>
                     <div class="anti-spam-trap" aria-hidden="true"><input type="text" class="trail-suggest-trap" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
@@ -1334,7 +1333,7 @@
                   <div id="category-suggest-footwearCategory-box" class="trail-suggest suggest-inline hidden mt-2" data-kind="footwearCategory">
                     <label for="category-suggest-footwearCategory" class="block text-xs font-semibold text-secondary mb-1">Missing from the list? Suggest your footwear as a new category (optional)</label>
                     <div class="flex gap-2">
-                      <input type="text" id="category-suggest-footwearCategory" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" placeholder="e.g. Approach shoes" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                      <input type="text" id="category-suggest-footwearCategory" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                       <button type="button" class="trail-suggest-send btn btn-secondary">Suggest</button>
                     </div>
                     <div class="anti-spam-trap" aria-hidden="true"><input type="text" class="trail-suggest-trap" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
@@ -1397,7 +1396,6 @@
                     <h3 class="text-sm font-bold flex items-center gap-1.5 max-sm:block">
                       How fast did you build up your daily distance?&nbsp;<span class="text-red">*</span>
                     </h3>
-                    <p class="text-xs text-muted mt-0.5">This helps show whether ramping up fast goes along with more injuries.</p>
                   </div>
                 </div>
 
@@ -1509,7 +1507,7 @@
               </div>
 
               <!-- Hard Completion Deadline -->
-              <div class="p-4 rounded-xl bg-surface/50 border border-subtle space-y-3">
+              <div class="pt-5 border-t border-subtle space-y-3">
                 <div class="flex items-center justify-between max-sm:flex-col max-sm:items-start max-sm:gap-3">
                   <div>
                     <span class="text-sm font-semibold text-ink-soft">Did you have a fixed deadline to finish?&nbsp;<span class="text-red">*</span></span>
@@ -1522,7 +1520,7 @@
                 </div>
                 <input type="hidden" id="field-hadCompletionDeadline" name="hadCompletionDeadline" value="">
 
-                <div id="deadline-details-container" class="hidden pt-2">
+                <div id="deadline-details-container" class="hidden follow-up">
                   <label id="label-deadlineReasons" class="block text-xs font-semibold text-secondary mb-1">
                     What was the deadline? (select all that apply)&nbsp;<span class="text-red">*</span>
                   </label>
@@ -1543,7 +1541,7 @@
                   <div id="category-suggest-deadlineReasons-box" class="trail-suggest suggest-inline hidden mt-2" data-kind="deadlineReasons">
                     <label for="category-suggest-deadlineReasons" class="block text-xs font-semibold text-secondary mb-1">Missing from the list? Suggest your deadline as a new category (optional)</label>
                     <div class="flex gap-2">
-                      <input type="text" id="category-suggest-deadlineReasons" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" placeholder="e.g. A wedding" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                      <input type="text" id="category-suggest-deadlineReasons" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                       <button type="button" class="trail-suggest-send btn btn-secondary">Suggest</button>
                     </div>
                     <div class="anti-spam-trap" aria-hidden="true"><input type="text" class="trail-suggest-trap" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
@@ -1574,42 +1572,27 @@
                 <p class="text-xs text-muted -mt-1 mb-3">Didn't finish? Your answers are just as important: hikes that end early are the ones that explain why hikes end.</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="status-radios">
                   <div class="choice-card rounded-xl p-4" data-name="completionStatus" data-value="continuous_purist">
-                    <div class="flex items-center justify-between">
-                      <div class="text-sm font-bold">Continuous hike</div>
-                      <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-secondary whitespace-nowrap">In one go</span>
-                    </div>
+                    <div class="text-sm font-bold">Continuous hike</div>
                     <p class="text-xs text-secondary mt-1">You hiked every mile from one end to the other, without skipping anything.</p>
                   </div>
 
                   <div class="choice-card rounded-xl p-4" data-name="completionStatus" data-value="flip_flop">
-                    <div class="flex items-center justify-between">
-                      <div class="text-sm font-bold">Flip-flop</div>
-                      <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-secondary whitespace-nowrap">Every mile</span>
-                    </div>
+                    <div class="text-sm font-bold">Flip-flop</div>
                     <p class="text-xs text-secondary mt-1">You hiked every mile, just not in one go from end to end (e.g. jumped ahead and came back).</p>
                   </div>
 
                   <div class="choice-card rounded-xl p-4" data-name="completionStatus" data-value="skipped_sections">
-                    <div class="flex items-center justify-between">
-                      <div class="text-sm font-bold">Skipped parts</div>
-                      <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-secondary whitespace-nowrap">Reached the end</span>
-                    </div>
+                    <div class="text-sm font-bold">Skipped parts</div>
                     <p class="text-xs text-secondary mt-1">You made it to the end but skipped some parts, e.g. because of fire, snow or other closures.</p>
                   </div>
 
                   <div class="choice-card rounded-xl p-4" data-name="completionStatus" data-value="section_hike">
-                    <div class="flex items-center justify-between">
-                      <div class="text-sm font-bold">Section hike</div>
-                      <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-secondary whitespace-nowrap">As planned</span>
-                    </div>
+                    <div class="text-sm font-bold">Section hike</div>
                     <p class="text-xs text-secondary mt-1">Hiked the part of the trail you planned.</p>
                   </div>
 
                   <div class="choice-card rounded-xl p-4" data-name="completionStatus" data-value="quit_early">
-                    <div class="flex items-center justify-between">
-                      <div class="text-sm font-bold">Ended early</div>
-                      <span class="font-mono text-[11px] font-medium uppercase tracking-wider text-secondary whitespace-nowrap">Went home</span>
-                    </div>
+                    <div class="text-sm font-bold">Ended early</div>
                     <p class="text-xs text-secondary mt-1">You left the trail before you planned to, for any reason: injury, money, burnout, closures or life.</p>
                   </div>
                 </div>
@@ -1640,7 +1623,7 @@
                 <div id="category-suggest-quitReason-box" class="trail-suggest suggest-inline hidden mt-2" data-kind="quitReason">
                   <label for="category-suggest-quitReason" class="block text-xs font-semibold text-secondary mb-1">Missing from the list? Suggest your reason as a new category (optional)</label>
                   <div class="flex gap-2">
-                    <input type="text" id="category-suggest-quitReason" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" placeholder="e.g. Got a job offer" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                    <input type="text" id="category-suggest-quitReason" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                     <button type="button" class="trail-suggest-send btn btn-secondary">Suggest</button>
                   </div>
                   <div class="anti-spam-trap" aria-hidden="true"><input type="text" class="trail-suggest-trap" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
@@ -1664,7 +1647,7 @@
               </div>
 
               <!-- Severe Injury Occurrence -->
-              <div class="p-4 rounded-xl bg-surface/50 border border-subtle space-y-3">
+              <div class="pt-5 border-t border-subtle space-y-3">
                 <div class="flex items-center justify-between max-sm:flex-col max-sm:items-start max-sm:gap-3">
                   <div>
                     <span class="text-sm font-semibold text-ink-soft">Did you have an injury that changed your hike?&nbsp;<span class="text-red">*</span></span>
@@ -1678,7 +1661,7 @@
                 <input type="hidden" id="field-severeInjuryOccurred" name="severeInjuryOccurred" value="">
 
                 <!-- Injury Type / Location Multi-Select Pills -->
-                <div id="injury-details-container" class="hidden pt-3 border-t border-subtle space-y-3">
+                <div id="injury-details-container" class="hidden follow-up space-y-3">
                   <label id="label-injuryLocations" class="block text-xs font-semibold text-secondary mb-1">
                     What kind of injury? (select all that apply)&nbsp;<span class="text-red">*</span>
                   </label>
@@ -1706,7 +1689,7 @@
                 <div id="category-suggest-injuryLocations-box" class="trail-suggest suggest-inline hidden mt-2" data-kind="injuryLocations">
                   <label for="category-suggest-injuryLocations" class="block text-xs font-semibold text-secondary mb-1">Missing from the list? Suggest your injury as a new category (optional)</label>
                   <div class="flex gap-2">
-                    <input type="text" id="category-suggest-injuryLocations" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" placeholder="e.g. Torn calf muscle" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                    <input type="text" id="category-suggest-injuryLocations" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                     <button type="button" class="trail-suggest-send btn btn-secondary">Suggest</button>
                   </div>
                   <div class="anti-spam-trap" aria-hidden="true"><input type="text" class="trail-suggest-trap" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
@@ -1749,7 +1732,7 @@
               </div>
 
               <!-- Sickness Tracking -->
-              <div class="p-4 rounded-xl bg-surface/50 border border-subtle space-y-3">
+              <div class="pt-5 border-t border-subtle space-y-3">
                 <div class="flex items-center justify-between max-sm:flex-col max-sm:items-start max-sm:gap-3">
                   <div>
                     <span class="text-sm font-semibold text-ink-soft">Did you get sick on the trail?&nbsp;<span class="text-red">*</span></span>
@@ -1762,7 +1745,7 @@
                 </div>
                 <input type="hidden" id="field-gotSick" name="gotSick" value="">
 
-                <div id="sick-details-container" class="hidden pt-2 space-y-2">
+                <div id="sick-details-container" class="hidden follow-up space-y-2">
                   <label id="label-illnessTypes" class="block text-xs font-semibold text-secondary mb-1">
                     What did you have? (select all that apply)&nbsp;<span class="text-red">*</span>
                   </label>
@@ -1787,7 +1770,7 @@
                   <div id="category-suggest-illnessTypes-box" class="trail-suggest suggest-inline hidden mt-2" data-kind="illnessTypes">
                     <label for="category-suggest-illnessTypes" class="block text-xs font-semibold text-secondary mb-1">Missing from the list? Suggest your illness as a new category (optional)</label>
                     <div class="flex gap-2">
-                      <input type="text" id="category-suggest-illnessTypes" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" placeholder="e.g. Food poisoning" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
+                      <input type="text" id="category-suggest-illnessTypes" class="field field-compact trail-suggest-input flex-1 min-w-0 sm:text-xs" maxlength="100" spellcheck="false" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
                       <button type="button" class="trail-suggest-send btn btn-secondary">Suggest</button>
                     </div>
                     <div class="anti-spam-trap" aria-hidden="true"><input type="text" class="trail-suggest-trap" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
@@ -1813,7 +1796,7 @@
                   <span id="label-postTrailWeight">Body weight after the hike (lbs)</span>&nbsp;<span class="text-red">*</span>
                 </label>
                 <input type="text" inputmode="decimal" id="field-postTrailWeight" name="postTrailWeight" min="0" placeholder="e.g. 155" class="field w-full" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other">
-                <span class="text-xs text-muted mt-1 block">Right after the hike, to see how much weight hikers lose or gain.</span>
+                <span class="text-xs text-muted mt-1 block">Right after the hike.</span>
               </div>
 
               <!-- Overall Enjoyment Rating (1 to 10) -->

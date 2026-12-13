@@ -460,6 +460,9 @@
  * offset shadow of the example share card.
  */
 @layer design {
+  /* Follow-up questions under a yes/no question: set in with a thin rule instead of a box */
+  .follow-up { padding-left: 16px; border-left: 2px solid var(--color-line); }
+
   body { font-family: var(--font-sans); font-size: 17px; line-height: 1.6; color: var(--page-text); background: var(--page-bg); }
   h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: var(--heading-weight); letter-spacing: -0.01em; }
   h1 { letter-spacing: -0.02em; }
@@ -558,7 +561,7 @@
   /* The survey's progress bar and its "Mood" note */
   .sticky-progress { border-bottom: var(--frame-line) solid var(--card-border); }
   .progress-fill { background-color: var(--progress); }
-  .milestone-badge { background: var(--note-bg); border: 0; border-radius: var(--control-radius); }
+  .milestone-badge { background: var(--note-bg); border: var(--card-line) solid var(--card-border); border-radius: var(--card-radius); padding: 16px 20px; }
   #btn-delete-answers:hover { filter: brightness(0.9); }
 
   /* Insights: accent bars with an ink outline (it carries the contrast). */

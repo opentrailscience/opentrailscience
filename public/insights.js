@@ -15,7 +15,7 @@
  *
  * Chart conventions: bars colored by category (see the color notes below), at
  * most 18px thick with a 4px rounded end, a hairline baseline, the value at each
- * bar's tip, a hover/focus tooltip per row and a table view under every chart.
+ * bar's tip (no hover box repeating it) and a table view under every chart.
  */
 (function () {
   'use strict';
@@ -230,22 +230,8 @@
     return { value, tip: row.of ? `${value} (${row.n})` : value, n };
   }
 
-  function showTooltip(tooltip, box, anchor, chart, row) {
-    const text = describeRow(chart, row);
-    tooltip.replaceChildren(
-      el('div', 'text-sm font-bold', text.value),
-      el('div', 'text-xs text-muted', `${row.label} · ${text.n}`)
-    );
-    tooltip.classList.remove('hidden');
-    const cardBox = box.getBoundingClientRect();
-    const rect = anchor.getBoundingClientRect();
-    tooltip.style.left = `${Math.min(rect.left - cardBox.left + 8, cardBox.width - tooltip.offsetWidth - 8)}px`;
-    tooltip.style.top = `${rect.top - cardBox.top - tooltip.offsetHeight - 6}px`;
-  }
-
   function renderBars(box, chart, rows) {
     const max = chart.max || Math.max(...rows.map(r => r.value)) * 1.15;
-    const tooltip = el('div', 'hidden absolute z-10 pointer-events-none px-3 py-2 rounded-lg bg-sunken border border-transparent');
     const list = el('div', 'mt-5 space-y-1.5');
     list.setAttribute('role', 'list');
     // `foldSingles: 'trails'`: the answers given by one hike each fold into a row that opens (from three of them).
@@ -263,7 +249,6 @@
       item.setAttribute('aria-label', `${row.label}: ${text.value}, ${text.n}`);
 
       const label = el('div', 'text-xs text-secondary sm:text-right break-words', row.label);
-      label.title = row.label;
 
       // Bar area: hairline baseline on the left, value at the bar's tip.
       const track = el('div', 'flex items-center gap-2 border-l border-line min-h-[24px]');
@@ -274,12 +259,6 @@
       track.append(bar, value);
       item.append(label, track);
 
-      const enter = () => { bar.style.filter = 'brightness(1.15)'; showTooltip(tooltip, box, track, chart, row); };
-      const leave = () => { bar.style.filter = ''; tooltip.classList.add('hidden'); };
-      item.addEventListener('pointerenter', enter);
-      item.addEventListener('pointerleave', leave);
-      item.addEventListener('focus', enter);
-      item.addEventListener('blur', leave);
       (folded.includes(row) ? extra : list).appendChild(item);
     });
 
@@ -297,7 +276,6 @@
       show(false);
       box.append(extra, toggle);
     }
-    box.append(tooltip);
     if (chart.legend) box.appendChild(legend(chart.legend(rows)));
     box.appendChild(table(['Answer', 'Share', 'Hikers'], rows.map(row => {
       const text = describeRow(chart, row);
@@ -316,9 +294,27 @@
     const total = rows.reduce((sum, r) => sum + r.n, 0);
     const wrap = el('div', 'mt-5 flex flex-col sm:flex-row sm:items-center gap-6');
     const size = 160, c = size / 2, rad = c - 2;
-    const pie = svg('svg', { viewBox: `0 0 ${size} ${size}`, width: size, height: size, class: 'shrink-0 self-center', role: 'img' });
+    const pie = svg('svg', { viewBox: `0 0 ${size} ${size}`, width: size, height: size, class: 'block overflow-visible', role: 'group' });
+    // Hover, keyboard focus or tap on a slice (or its legend row): the other slices fade, the row is
+    // bolded and a small label sits at the slice, like the dot charts' labels.
+    const holder = el('div', 'relative shrink-0 self-center');
+    const tip = el('span', 'hidden absolute z-10 pointer-events-none whitespace-nowrap px-2 py-1 rounded-md text-xs bg-sunken text-ink border border-line');
+    const slices = [], items = [];
+    const highlight = i => {
+      slices.forEach((sl, j) => { sl.style.opacity = i === null || i === j ? '' : '0.35'; });
+      items.forEach((it, j) => it.classList.toggle('font-bold', i === j));
+      if (i === null) { tip.classList.add('hidden'); return; }
+      const row = rows[i];
+      tip.textContent = `${row.label}: ${row.value}% (${row.n})`;
+      tip.classList.remove('hidden');
+      const mid = slices[i].dataset.mid === undefined ? null : Number(slices[i].dataset.mid);
+      const [px, py] = mid === null ? [c, c] : [c + rad * 0.6 * Math.cos(mid), c + rad * 0.6 * Math.sin(mid)];
+      tip.style.left = `${px}px`;
+      tip.style.top = `${py}px`;
+      tip.style.transform = 'translate(-50%, calc(-100% - 6px))';
+    };
     let angle = -Math.PI / 2;
-    rows.forEach(row => {
+    rows.forEach((row, i) => {
       const share = row.n / total;
       let slice;
       if (share >= 0.9999) slice = svg('circle', { cx: c, cy: c, r: rad });
@@ -326,15 +322,25 @@
         const end = angle + share * 2 * Math.PI;
         const p = a => `${c + rad * Math.cos(a)},${c + rad * Math.sin(a)}`;
         slice = svg('path', { d: `M${c},${c} L${p(angle)} A${rad},${rad} 0 ${share > 0.5 ? 1 : 0} 1 ${p(end)} Z` });
+        slice.dataset.mid = String((angle + end) / 2);
         angle = end;
       }
       slice.setAttribute('stroke-width', 1.5);
       slice.setAttribute('stroke-linejoin', 'round');
       slice.style.fill = chart.color(row);
       slice.style.stroke = 'var(--strong-border)';
-      const tip = svg('title');
-      tip.textContent = `${row.label}: ${row.value}% (${row.n})`;
-      slice.appendChild(tip);
+      slice.classList.add('cursor-pointer');
+      slice.style.transition = 'opacity 120ms';
+      slice.style.outline = 'none'; // the fading and the label show the focus; a square outline doesn't fit a slice
+      slice.setAttribute('tabindex', '0');
+      slice.setAttribute('role', 'img');
+      slice.setAttribute('aria-label', `${row.label}: ${row.value}%, ${row.n} ${chart.nLabel}`);
+      slice.addEventListener('pointerenter', () => highlight(i));
+      slice.addEventListener('pointerleave', () => highlight(null));
+      slice.addEventListener('focus', () => highlight(i));
+      slice.addEventListener('blur', () => highlight(null));
+      slice.addEventListener('click', () => highlight(i)); // phones: a tap shows it
+      slices.push(slice);
       pie.appendChild(slice);
     });
     pie.setAttribute('aria-label', rows.map(r => `${r.label}: ${r.value}%, ${r.n} ${chart.nLabel}`).join('; '));
@@ -344,9 +350,16 @@
       const swatch = el('span', 'chart-swatch inline-block w-3 h-3 rounded-sm shrink-0');
       swatch.style.backgroundColor = chart.color(row);
       item.append(swatch, el('span', 'text-secondary', row.label), el('span', 'font-semibold text-ink-soft whitespace-nowrap', `${row.value}% (${row.n})`));
+      const i = items.length;
+      item.addEventListener('pointerenter', () => highlight(i));
+      item.addEventListener('pointerleave', () => highlight(null));
+      items.push(item);
       list.appendChild(item);
     });
-    wrap.append(pie, list);
+    // A tap anywhere else hides the label again.
+    document.addEventListener('pointerdown', e => { if (!holder.contains(e.target) && !list.contains(e.target)) highlight(null); });
+    holder.append(pie, tip);
+    wrap.append(holder, list);
     box.appendChild(wrap);
     box.appendChild(table(['Answer', 'Share', 'Hikers'], rows.map(row => [row.label, `${row.value}%`, row.n])));
   }

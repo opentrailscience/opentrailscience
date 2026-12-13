@@ -128,7 +128,9 @@ function handleRoute() {
   }
   if (key === 'survey') {
     loadTurnstileIfStarted();
-    if (!(history.state && history.state.step)) history.replaceState({ step: state.currentStep }, '', VIEW_PATHS.survey);
+    // The first survey entry in the history is marked `base`: nothing before it is a survey step (the survey
+    // can open at a restored step 5), so Back from there goes to the previous step without leaving the page.
+    if (firstRoute || !(history.state && history.state.step)) history.replaceState({ step: state.currentStep, base: true }, '', VIEW_PATHS.survey);
   }
 
   if (key === 'download' && changed) {

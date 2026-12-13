@@ -40,8 +40,8 @@ const MILESTONES = [
     badge: 'Step 4 of 5',
     title: 'On the trail',
     nextLabel: 'Next: How it ended',
-    milestoneTitle: 'Mood: Questioning your life choices',
-    milestoneDesc: 'The mid-survey slump is real. Grab a snack; this part is about pacing, rest days and sleep.'
+    milestoneTitle: 'Mood: Trail legs',
+    milestoneDesc: 'Four steps in, you could do surveys all day. This part is about pacing, rest days and sleep.'
   },
   {
     badge: 'Step 5 of 5',
@@ -129,9 +129,25 @@ export function renderWizardStep(stepNumber, options) {
  * same history, so both stay in step.
  */
 function handlePrevStep() {
+  goBackOneStep();
+}
+
+/**
+ * Back one step: through the history if the previous step has its own entry, otherwise (the first survey
+ * entry, see router.js) right here, with that entry now standing for the step shown. `then` runs once the
+ * previous step is shown.
+ */
+function goBackOneStep(then) {
   if (state.currentStep <= 1) return;
-  if (history.state && history.state.step === state.currentStep) history.back();
-  else renderWizardStep(state.currentStep - 1);
+  const here = history.state;
+  if (here && here.step === state.currentStep && !here.base) {
+    if (then) window.addEventListener('popstate', () => requestAnimationFrame(then), { once: true });
+    history.back();
+  } else {
+    renderWizardStep(state.currentStep - 1);
+    history.replaceState({ step: state.currentStep, base: true }, '', VIEW_PATHS.survey);
+    if (then) then();
+  }
 }
 
 export function initStepHistory() {
@@ -243,13 +259,7 @@ function backToMissing(name) {
     if (target) target.setAttribute('aria-invalid', 'true');
     focusFirstInvalid();
   };
-  if (history.state && history.state.step === state.currentStep) {
-    window.addEventListener('popstate', () => requestAnimationFrame(mark), { once: true });
-    history.back();
-  } else {
-    renderWizardStep(state.currentStep - 1);
-    mark();
-  }
+  goBackOneStep(mark);
 }
 
 /**
