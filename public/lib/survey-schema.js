@@ -31,6 +31,9 @@
 
   // Published in the data dictionary and on the dataset page. Newest first.
   const CHANGELOG = [
+    { version: '1.17.0', date: '2026-12-14', changes: [
+      'illnessTypes: heat_illness ("Heat illness") is now dehydration_or_heat_illness ("Dehydration / heat illness"), so dehydration has an answer and is not counted as other. No hike had picked heat_illness, so no stored answer changes.'
+    ] },
     { version: '1.16.0', date: '2026-12-13', changes: [
       'New column firstInjury: which of the injuryLocations came first, so injuryMilestoneMiles (the distance of the first injury) has a kind. Asked only when two or more kinds were picked ("Which one came first?"); with one kind it is that one. null when there was no injury. New column firstInjuryDerived: false when the hiker answered the question, true when firstInjury was filled in from the only kind picked.',
       'New question trainingHoursPerWeek: about how many hours a week the hiker trained (cardio and strength together), next to trainingFocus, which only gives the mix. Asked when trainedBeforeHike is true; "Don\'t know" allowed. null for hikes before 1.16.0.',
@@ -221,7 +224,7 @@
   const INJURY_LOCATIONS = Object.keys(INJURY_LABELS);
 
   const ILLNESS_TYPES = [
-    'norovirus_gi', 'giardia', 'cold_flu_respiratory', 'covid', 'tick_borne', 'heat_illness', 'hypothermia', 'altitude_sickness', 'urinary_tract_infection', 'other'
+    'norovirus_gi', 'giardia', 'cold_flu_respiratory', 'covid', 'tick_borne', 'dehydration_or_heat_illness', 'hypothermia', 'altitude_sickness', 'urinary_tract_infection', 'other'
   ];
 
   const HOME_REGIONS = [
