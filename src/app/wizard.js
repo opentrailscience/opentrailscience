@@ -10,6 +10,7 @@ import { clearDraft, resetSurveyForm } from './draft.js';
 import { fetchStats, rememberMySubmission } from './home.js';
 import { markInsightsStale } from './insights-page.js';
 import { populateDeletionCode } from './privacy.js';
+import { renderFingerprint } from './fingerprint.js';
 import { populateSuccessCard, renderCompareTable, resetFeedback, setSuccessMode, showComparison } from './results.js';
 import { YES_NO_TOGGLES, syncGearCostCurrency, syncRampWeeksWithDates, updateDaysOnTrailNote } from './units.js';
 
@@ -382,6 +383,7 @@ async function submitSurveyForm() {
       averageDailyMiles: Schema.computeAverageDailyMiles(answers)
     }));
     renderCompareTable(result.data || answers, result.table);
+    renderFingerprint(result.fingerprint);
     populateDeletionCode(result.deletionCode);
     showComparison(result.data || answers, result.comparison, result.comparisonAll);
     setSuccessMode('submitted');

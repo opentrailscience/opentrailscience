@@ -315,6 +315,46 @@
     return { trailName: name, trailCount: sameTrail ? sameTrail.length : null, allCount: others.length, rows };
   }
 
+  // --- The fingerprint: a radar of six answers on the thank-you page ------------
+  // Answers every hiker gives (none can be "Don't know") that describe how they hiked; the daily
+  // distance depends on the trail too, which is fine here (the trail's own median is shown beside it).
+  // Each is a row of TABLE_ROWS, so the radar uses the
+  // same definitions and labels as the table next to it. Each spoke has a fixed scale from 0 to
+  // `max` (imperial, as stored), so a hike's shape never changes as more hikes come in; values
+  // above `max` sit on the edge.
+  const FINGERPRINT_SPOKES = [
+    { key: 'baseWeightLbs', max: 45 },
+    { key: 'averageDailyMiles', max: 30 },
+    { key: 'zeroDaysPer100', max: 30 },
+    { key: 'percentHikingAlone', max: 100 },
+    { key: 'preTrailFitnessRating', max: 10 },
+    { key: 'overallEnjoymentRating', max: 10 }
+  ].map(s => Object.assign({ row: TABLE_ROWS.find(r => r.key === s.key) }, s));
+
+  function median(values) {
+    const s = [...values].sort((a, b) => a - b), m = s.length / 2;
+    return s.length % 2 ? s[Math.floor(m)] : (s[m - 1] + s[m]) / 2;
+  }
+
+  /**
+   * The hiker's six answers and the median answer of the same trail and of everyone, each
+   * only with enough hikes (MIN_TRAIL_PEERS other hikes on the trail, MIN_PEERS in all).
+   * @returns {{ mine: number[], trail: { name, count, values } | null, all: { count, values } | null } | null}
+   */
+  function fingerprint(record, others) {
+    const read = s => d => { const v = s.row.value ? s.row.value(d) : d[s.key]; return typeof v === 'number' && Number.isFinite(v) ? v : null; };
+    const mine = FINGERPRINT_SPOKES.map(s => read(s)(record));
+    if (mine.some(v => v === null)) return null;
+    const medians = group => FINGERPRINT_SPOKES.map(s => median(group.map(read(s)).filter(v => v !== null)));
+    const name = Schema.trailName(record.trail);
+    const sameTrail = name ? others.filter(d => d.trail === record.trail) : [];
+    return {
+      mine,
+      trail: sameTrail.length >= MIN_TRAIL_PEERS ? { name, count: sameTrail.length, values: medians(sameTrail) } : null,
+      all: others.length >= MIN_PEERS ? { count: others.length, values: medians(others) } : null
+    };
+  }
+
   return { compareToPeers, COMPARISON_FIELDS, HIGHLIGHTS, MIN_TRAIL_PEERS, MIN_PEERS,
-    compareAll, TABLE_ROWS, tableValueText, tableCellText };
+    compareAll, TABLE_ROWS, tableValueText, tableCellText, FINGERPRINT_SPOKES, fingerprint };
 });

@@ -426,9 +426,9 @@
      of numbers under the rating sliders, addSliderScales in src/app/controls.js), just without a handle. */
 
   /* Small text controls get a bigger invisible tap area (at least 24px) without
-     changing the layout: "Don't know" checkboxes, "Download card". */
-  .dont-know, #btn-download-card { position: relative; }
-  .dont-know::after, #btn-download-card::after { content: ''; position: absolute; inset: -5px -6px; }
+     changing the layout: "Don't know" checkboxes. */
+  .dont-know { position: relative; }
+  .dont-know::after { content: ''; position: absolute; inset: -5px -6px; }
   .slider-untouched::-webkit-slider-thumb {
     opacity: 0;
   }
@@ -548,6 +548,10 @@
      no frame, a field and button the size of the compact fields around it (44px tall on phones). */
   .suggest-inline .btn { padding: 7px 14px; font-size: 14px; }
   @media (min-width: 761px) { .suggest-inline .btn { min-height: 0; } }
+  /* "[Share] / [Download] your card" under the card: tight around the word, so the line fits on a
+     320px phone; an invisible tap area keeps each button at least 44px tall. */
+  .share-actions .btn { position: relative; min-height: 0; padding: 4px 6px; font-size: 15px; white-space: nowrap; }
+  .share-actions .btn::after { content: ''; position: absolute; inset: -8px -4px; }
   /* Left-aligned rows, also against the centred phone buttons further down. */
   #survey-form .pill-dropdown :is(.pill-dropdown-toggle, .select-pill) { display: flex; justify-content: flex-start; }
   .pill-dropdown-panel .select-pill { border: 0; border-radius: 4px; background: transparent; box-shadow: none; }
@@ -674,7 +678,6 @@
     main summary { padding-top: 14px; padding-bottom: 14px; }
     .site-footer ul a { min-width: 44px; text-align: center; }
     #view-download a[href="/data/schema.json"] { display: inline-flex; align-items: center; min-height: 44px; }
-    #btn-download-card { padding: 14px 0; }
   }
 
   /* Hero 1: the trail pile as the way in. Desktop: text and extras left, pile right;

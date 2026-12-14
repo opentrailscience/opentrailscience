@@ -2,8 +2,9 @@
  * Thank-you page: the summary, every answer, the comparisons, the share card, the personal code and feedback.
  * Part of the browser app (src/app/, bundled by scripts/build-js.js into public/js/app.bundle.js).
  */
-import { $, Schema, Stats, VIEW_PATHS, attrValue, copyText, errorText, escapeHtml, go, humanize, orDash, showToast, state } from './core.js';
+import { $, Schema, Stats, VIEW_PATHS, attrValue, copyText, errorText, escapeHtml, go, humanize, showToast, state } from './core.js';
 import { CHIP_LABELS, STEP_GROUPS, fullTrailName } from './dataset.js';
+import { renderFingerprint } from './fingerprint.js';
 import { populateDeletionCode } from './privacy.js';
 
 // How a hike ended looks the same everywhere: thank-you page, data preview and the
@@ -45,14 +46,6 @@ export function populateSuccessCard(data) {
   set('summary-hike-year', `${data.hikeYear} hike`);
   set('summary-status', STATUS_LABELS[data.completionStatus] || data.completionStatus);
   $('summary-status').className = statusBadgeClass(data.completionStatus);
-  // In the units the hiker used in the survey.
-  const metric = state.unitSystem === 'metric';
-  const toMetric = (value, unit) => Schema.toMetric(value, unit);
-  const tenth = value => (typeof value === 'number' ? Math.round(value * 10) / 10 : value);
-  set('summary-base-weight', metric ? orDash(toMetric(data.baseWeightLbs, 'lb'), ' kg') : orDash(tenth(data.baseWeightLbs), ' lbs'));
-  set('summary-daily-miles', metric ? orDash(toMetric(data.averageDailyMiles, 'mi/day'), ' km/day') : orDash(data.averageDailyMiles, ' mi/day'));
-  set('summary-zero-days', data.totalZeroDays === 1 ? '1 day' : orDash(data.totalZeroDays, ' days'));
-  set('summary-enjoyment', orDash(data.overallEnjoymentRating, ' / 10'));
   renderAllAnswers(data);
   // Not their first long hike: ask for the earlier one too (hidden again when looking up a hike later).
   const earlier = FIRST_HIKE_NOTE[data.priorExperience];
@@ -148,41 +141,6 @@ function renderAllAnswers(data) {
   });
 }
 
-/** "Your base weight was lighter than 70% of PCT hikers." with the percentage highlighted. */
-export function populateComparison(comparison) {
-  const box = $('summary-comparison');
-  const list = $('summary-comparison-list');
-  if (!box || !list) return;
-
-  list.innerHTML = '';
-  if (!comparison || !comparison.items.length) {
-    box.classList.add('hidden');
-    return;
-  }
-
-  comparison.items.forEach(item => {
-    const li = document.createElement('li');
-    li.className = 'flex gap-2';
-    const icon = document.createElement('span');
-    icon.className = 'text-blue font-bold';
-    icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = '•'; // neutral: the lines can be flattering or not
-    const text = document.createElement('span');
-    const marker = `${item.percent}%`;
-    const [before, after] = item.text.split(marker);
-    const strong = document.createElement('strong');
-    strong.className = 'text-blue-strong';
-    strong.textContent = marker;
-    text.append(before, strong, after || '');
-    li.append(icon, text);
-    list.appendChild(li);
-  });
-
-  $('summary-comparison-note').textContent =
-    `Compared with ${comparison.peerCount} ${comparison.peerNoun} who shared their data.`;
-  box.classList.remove('hidden');
-}
-
 /** "How you compare on every answer": one row per answer, against the same trail and against everyone. */
 export function renderCompareTable(record, table) {
   const box = $('compare-all');
@@ -224,11 +182,11 @@ export function renderCompareTable(record, table) {
 
 /** Builds the share card image for this submission. */
 // --- TRAIL OR EVERYONE ---------------------------------------------------------
-// When the trail has its own group, the hiker picks what the card and "How You Compare" use.
+// When the trail has its own group, the hiker picks what the share card compares with.
 const CHOICE_ON = 'px-3 py-1 rounded-md text-xs font-bold bg-brand text-on-color transition';
 const CHOICE_OFF = 'px-3 py-1 rounded-md text-xs font-bold text-muted hover:text-ink transition';
 
-/** The comparison sentences and the share card, compared with the trail (default) or with everyone. */
+/** The share card, compared with the trail (default) or with everyone. */
 export function showComparison(record, comparison, comparisonAll) {
   const choices = { trail: comparison, all: comparisonAll || null };
   const both = Boolean(comparison && comparisonAll);
@@ -242,7 +200,6 @@ export function showComparison(record, comparison, comparisonAll) {
       btn.className = on ? CHOICE_ON : CHOICE_OFF;
       btn.setAttribute('aria-pressed', String(on));
     });
-    populateComparison(chosen);
     prepareShare(record, chosen);
   };
   if (both) {
@@ -298,9 +255,31 @@ export async function shareSurvey() {
       return;
     } catch (err) {
       if (err && err.name === 'AbortError') return; // the hiker closed the share sheet
+      console.warn('Sharing failed:', err);
     }
   }
-  if (!(await copyText(url, 'Link copied.', true))) showToast('Link: ' + url);
+  // No share sheet (Firefox, most desktop browsers, a plain-http test address) or sharing failed:
+  // save the card and copy the link, so the hiker can still post both.
+  const saved = card ? downloadCard(card) : false;
+  const copied = await copyText(url, null, true);
+  if (saved) showToast(copied ? 'Card saved and link copied.' : `Card saved. Link: ${url}`);
+  else showToast(copied ? 'Link copied.' : `Link: ${url}`);
+}
+
+/** Saves the share card as a file, as the "Download card" link does. */
+function downloadCard(card) {
+  try {
+    const a = document.createElement('a');
+    a.href = card.url;
+    a.download = card.filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return true;
+  } catch (err) {
+    console.warn('Saving the card failed:', err);
+    return false;
+  }
 }
 
 // --- YOUR HIKE, COMPARED TODAY (deletion code -> /api/my-hike) ------------------
@@ -314,7 +293,7 @@ const SUCCESS_TEXT = {
   revisit: {
     badge: 'Your hike',
     title: 'How your hike compares today',
-    intro: 'Compared with everyone who has shared a hike so far. Come back with your personal code as more hikers join, and share your updated card if you like.'
+    intro: 'Compared with everyone who has shared a hike so far. Come back with your personal code as more hikers join, and see your updated comparisons.'
   }
 };
 
@@ -323,7 +302,6 @@ export function setSuccessMode(mode) {
   $('success-badge').textContent = text.badge;
   $('success-title').textContent = text.title;
   $('success-intro').textContent = text.intro;
-  // Both show the summary with the comparison: right after submitting under the personal code.
   $('success-summary-card').classList.remove('hidden');
   if (mode === 'revisit') {
     $('first-hike-note').classList.add('hidden');
@@ -362,6 +340,7 @@ export function initMyHike() {
       if (!res.ok || !body.success) throw new Error(errorText(res, body.error, `Lookup failed (HTTP ${res.status}).`));
       populateSuccessCard(body.data);
       renderCompareTable(body.data, body.table);
+      renderFingerprint(body.fingerprint);
       showComparison(body.data, body.comparison, body.comparisonAll);
       setSuccessMode('revisit');
       state.hasSubmitted = true;

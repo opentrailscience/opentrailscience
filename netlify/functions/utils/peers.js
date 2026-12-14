@@ -4,7 +4,7 @@
  * doesn't re-read the whole collection on every request (Atlas Free allows
  * 10 GB out per week).
  */
-const { compareToPeers, compareAll, COMPARISON_FIELDS } = require('../../../public/lib/survey-stats');
+const { compareToPeers, compareAll, fingerprint, COMPARISON_FIELDS } = require('../../../public/lib/survey-stats');
 const { COLLECTIONS } = require('./db');
 const { publicFilter } = require('./dataset');
 const Schema = require('../../../public/lib/survey-schema');
@@ -28,7 +28,7 @@ async function peers(db) {
  * `comparison`: "Your base weight was lighter than 70% of PCT hikers" and the
  * share card's highlights, or null. `comparisonAll`: the same compared with everyone, when
  * `comparison` is the trail's group (the hiker can switch between the two), else null. `table`: every answer compared with the
- * same trail and with everyone. Leaves out the record `ownId` (the hiker's own
+ * same trail and with everyone. `fingerprint`: the radar on the thank-you page. Leaves out the record `ownId` (the hiker's own
  * hike, when looking it up later). Never throws: a comparison is a bonus, not
  * a requirement.
  */
@@ -39,10 +39,10 @@ async function comparisonFor(db, record, ownId) {
     const comparison = compareToPeers(record, others);
     // When the trail has its own group, the comparison with everyone too, so the hiker can choose.
     const all = comparison && comparison.group !== 'all hikers' ? compareToPeers(record, others, { group: 'all' }) : null;
-    return { comparison, comparisonAll: all, table: compareAll(record, others) };
+    return { comparison, comparisonAll: all, table: compareAll(record, others), fingerprint: fingerprint(record, others) };
   } catch (err) {
     console.warn('Peer comparison unavailable:', err.message);
-    return { comparison: null, comparisonAll: null, table: null };
+    return { comparison: null, comparisonAll: null, table: null, fingerprint: null };
   }
 }
 

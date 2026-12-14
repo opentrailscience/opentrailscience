@@ -40,8 +40,8 @@ exports.handler = async (event) => {
       if (removed) return json(410, { success: false, removed: true, error: removed });
       return json(404, { success: false, error: 'No hike found for this code. Please check it and try again.' });
     }
-    const { comparison, comparisonAll, table } = await comparisonFor(db, record, record._id);
-    return json(200, { success: true, data: toPublicRecord(record), comparison, comparisonAll, table });
+    const { comparison, comparisonAll, table, fingerprint } = await comparisonFor(db, record, record._id);
+    return json(200, { success: true, data: toPublicRecord(record), comparison, comparisonAll, table, fingerprint });
   } catch (err) {
     console.error('Looking up a hike failed:', err.message);
     return json(503, { success: false, error: 'Database temporarily unavailable. Please try again shortly.' });

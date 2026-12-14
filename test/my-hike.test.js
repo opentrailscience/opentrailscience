@@ -29,6 +29,12 @@ test('the deletion code shows the hike and an up-to-date comparison', async () =
   assert.ok(later.comparison, 'compared once others have answered');
   assert.equal(later.comparison.peerCount, 12, 'the hiker is not compared with their own hike');
   assert.equal(later.data.baseWeightLbs, 8);
+  assert.equal(early.fingerprint.all, null, 'no medians without enough hikes');
+  assert.equal(later.fingerprint.all.count, 12);
+  assert.equal(later.fingerprint.mine[0], 8, 'base weight is the first spoke');
+  assert.equal(later.fingerprint.mine.length, later.fingerprint.all.values.length);
+  const Stats = require('../public/lib/survey-stats');
+  assert.ok(Stats.FINGERPRINT_SPOKES.every(s => s.row && Stats.TABLE_ROWS.includes(s.row)), 'the radar uses the rows (labels, definitions) of the table beside it');
   assert.ok(!('_id' in later.data) && !('isSynthetic' in later.data));
 });
 

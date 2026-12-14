@@ -1878,8 +1878,8 @@
         <!-- Only right after submitting, for hikers with a thru-hike or a multi-week trek before (src/app/results.js) -->
         <p id="first-hike-note" class="hidden text-sm text-secondary mt-3 max-w-xl mx-auto"><span id="first-hike-lead">It seems this wasn't your first thru-hike.</span> Please consider <button type="button" id="btn-share-first-hike" class="font-semibold text-blue hover:text-blue-strong underline underline-offset-2">sharing your first</button> as well.</p>
 
-        <!-- Wide screens: the personal code (right after submitting) and the summary with the comparison on
-             the left, the share card beside both on the right. Phones: card, code, summary. -->
+        <!-- Wide screens: the personal code (right after submitting) and the fingerprint on the left, the
+             share card beside both on the right. Phones: card, code, fingerprint. -->
         <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:items-start lg:mt-10">
           <!-- Personal share card, drawn in the browser by share-card.js; the share button right under it -->
           <div id="share-card-container" class="hidden mt-8 lg:mt-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
@@ -1891,9 +1891,11 @@
             </div>
           </div>
           <img id="share-card-preview" alt="Your Open Trail Science share card" width="1080" height="1350" class="card-image w-full max-w-[320px] h-auto mx-auto">
-            <div class="mt-5 flex flex-col items-center gap-2">
-              <button type="button" id="btn-share-survey" class="btn btn-primary w-full max-w-[320px]">Share your card</button>
-              <a id="btn-download-card" href="#" download="open-trail-science.png" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue hover:text-blue-strong transition">Download card</a>
+            <div class="share-actions mt-5 flex items-center justify-center gap-2 text-[15px] font-semibold text-ink">
+              <button type="button" id="btn-share-survey" class="btn btn-secondary" aria-label="Share your card">Share</button>
+              <span aria-hidden="true">/</span>
+              <a id="btn-download-card" href="#" download="open-trail-science.png" class="btn btn-secondary" aria-label="Download your card">Download</a>
+              <span aria-hidden="true">your card</span>
             </div>
           </div>
 
@@ -1905,78 +1907,74 @@
               <code id="deletion-code-value" class="text-lg sm:text-xl font-mono font-bold select-all"></code>
               <button type="button" id="btn-copy-deletion-code" class="text-xs px-3 py-1.5 rounded-lg bg-subtle hover:bg-line text-ink-soft transition">Copy</button>
             </div>
-            <p class="text-sm text-secondary mt-2">Every new hike makes the comparison more accurate. Enter this code on the <a href="/insights" class="underline underline-offset-2">Insights page</a> anytime to see how your hike stacks up today, with a fresh share card.</p>
+            <p class="text-sm text-secondary mt-2">Every new hike makes the comparison more accurate. Enter this code on the <a href="/insights" class="underline underline-offset-2">Insights page</a> anytime to see how your hike stacks up later on.</p>
             <p class="text-xs text-muted mt-2">It's also the only way to delete your answer in case you change your mind later (on the <a href="/privacy#privacy-delete" class="underline underline-offset-2">privacy page</a>). I don't know who you are, so I can't look it up for you: please save it somewhere safe.</p>
           </div>
 
-          <!-- Hike Summary Card -->
-          <div id="success-summary-card" class="card p-6 mt-8 lg:mt-0 max-w-xl lg:max-w-none mx-auto lg:mx-0 text-left space-y-4 lg:col-start-1 lg:row-start-2">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-subtle pb-3">
-              <div class="whitespace-nowrap">
-                <span id="summary-trail-badge" class="trail-chip text-xs" data-trail="PCT">PCT</span>
-                <span id="summary-hike-year" class="ml-2 font-bold text-base">2024 Hike</span>
-              </div>
-              <span id="summary-status" class="inline-block px-2 py-0.5 rounded-sm font-sans text-xs font-semibold whitespace-nowrap bg-green-tint text-green-strong">Continuous hike</span>
-            </div>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-              <div class="bg-surface/60 p-2.5 rounded-xl border border-transparent">
-                <div class="text-[11px] text-muted">Base Weight</div>
-                <div id="summary-base-weight" class="text-sm font-bold mt-0.5">14.0 lbs</div>
-              </div>
-              <div class="bg-surface/60 p-2.5 rounded-xl border border-transparent">
-                <div class="text-[11px] text-muted">Daily Pace</div>
-                <div id="summary-daily-miles" class="text-sm font-bold mt-0.5">19.5 mi/day</div>
-              </div>
-              <div class="bg-surface/60 p-2.5 rounded-xl border border-transparent">
-                <div class="text-[11px] text-muted">Zero Days</div>
-                <div id="summary-zero-days" class="text-sm font-bold mt-0.5">16 days</div>
-              </div>
-              <div class="bg-surface/60 p-2.5 rounded-xl border border-transparent">
-                <div class="text-[11px] text-muted">Enjoyment</div>
-                <div id="summary-enjoyment" class="text-sm font-bold text-yellow mt-0.5">9 / 10</div>
-              </div>
-            </div>
-
-            <!-- Personal comparison, filled from the submit response -->
-            <div id="summary-comparison" class="hidden border-t border-subtle pt-4">
-              <div class="text-[11px] text-muted mb-2">How You Compare</div>
-              <ul id="summary-comparison-list" class="space-y-1.5 text-sm text-ink-soft"></ul>
-              <p id="summary-comparison-note" class="text-xs text-muted mt-2"></p>
-            </div>
-
-            <!-- Every stored answer of this hike, filled by src/app/results.js -->
-            <details id="all-answers" class="border-t border-subtle pt-4">
-              <summary class="cursor-pointer text-sm font-semibold text-blue hover:text-blue-strong">Show all my answers</summary>
-              <p class="text-xs text-muted mt-2">Exactly what is stored and published for this hike, after blurring.</p>
-              <div class="mt-3 overflow-x-auto">
+          <!-- Your hike fingerprint: six answers as a radar, with the median trail hike and the median of all hikes (src/app/fingerprint.js) -->
+          <section id="fingerprint" class="hidden chart-figure relative mt-8 max-w-xl lg:max-w-none mx-auto lg:mx-0 text-left lg:col-start-1 lg:row-start-2 border-t border-line lg:border-t-0" aria-label="Your hike fingerprint">
+            <div id="fingerprint-plot" class="relative mt-12 mb-16 sm:mb-12"></div>
+            <div id="fingerprint-legend" class="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted"></div>
+            <details class="mt-3">
+              <summary class="cursor-pointer text-xs font-semibold text-blue hover:text-blue-strong">Show as a table</summary>
+              <div class="mt-2 overflow-x-auto">
                 <table class="data-table w-full text-left text-xs">
-                  <tbody id="all-answers-body"></tbody>
+                  <thead>
+                    <tr class="text-[11px] text-muted">
+                      <th class="pb-2 pr-3 font-normal">Answer</th>
+                      <th class="pb-2 pr-3 font-normal">You</th>
+                      <th id="fingerprint-table-trail" class="pb-2 pr-3 font-normal"></th>
+                      <th id="fingerprint-table-all" class="pb-2 pr-3 font-normal">Median of all hikes</th>
+                    </tr>
+                  </thead>
+                  <tbody id="fingerprint-table-body"></tbody>
                 </table>
               </div>
             </details>
-          </div>
+          </section>
         </div>
 
-        <!-- Every answer compared with the same trail and with everyone (Stats.compareAll, renderCompareTable in src/app/results.js) -->
-        <details id="compare-all" class="hidden mt-8 lg:mt-10 max-w-xl lg:max-w-none mx-auto text-left card p-5">
-          <summary class="cursor-pointer text-sm font-semibold text-blue hover:text-blue-strong">How you compare on every answer</summary>
-          <p class="text-xs text-muted mt-2">Each number is the share of hikers you're above or below. Hikers with the same answer count for neither side, so the two don't always add up to 100%.</p>
-          <div class="mt-3 overflow-x-auto">
-            <table class="data-table w-full text-left text-xs">
-              <thead>
-                <tr class="text-[11px] text-muted">
-                  <th class="pb-2 pr-3 font-normal">Answer</th>
-                  <th class="pb-2 pr-3 font-normal">You</th>
-                  <th id="compare-all-trail-head" class="pb-2 pr-3 font-normal">Same trail</th>
-                  <th id="compare-all-all-head" class="pb-2 font-normal">All hikers</th>
-                </tr>
-              </thead>
-              <tbody id="compare-all-body"></tbody>
-            </table>
+        <!-- The hike: its trail and how it ended, every answer compared, and every stored answer -->
+        <div id="success-summary-card" class="card p-6 mt-8 lg:mt-10 max-w-xl lg:max-w-none mx-auto text-left space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="whitespace-nowrap">
+              <span id="summary-trail-badge" class="trail-chip text-xs" data-trail="PCT">PCT</span>
+              <span id="summary-hike-year" class="ml-2 font-bold text-base">2024 Hike</span>
+            </div>
+            <span id="summary-status" class="inline-block px-2 py-0.5 rounded-sm font-sans text-xs font-semibold whitespace-nowrap bg-green-tint text-green-strong">Continuous hike</span>
           </div>
-          <p id="compare-all-note" class="text-xs text-muted mt-3"></p>
-        </details>
+
+          <!-- Every answer compared with the same trail and with everyone (Stats.compareAll, renderCompareTable in src/app/results.js) -->
+          <details id="compare-all" class="hidden border-t border-subtle pt-4">
+            <summary class="cursor-pointer text-sm font-semibold text-blue hover:text-blue-strong">How you compare on every answer</summary>
+            <p class="text-xs text-muted mt-2">Each number is the share of hikers you're above or below. Hikers with the same answer count for neither side, so the two don't always add up to 100%.</p>
+            <div class="mt-3 overflow-x-auto">
+              <table class="data-table w-full text-left text-xs">
+                <thead>
+                  <tr class="text-[11px] text-muted">
+                    <th class="pb-2 pr-3 font-normal">Answer</th>
+                    <th class="pb-2 pr-3 font-normal">You</th>
+                    <th id="compare-all-trail-head" class="pb-2 pr-3 font-normal">Same trail</th>
+                    <th id="compare-all-all-head" class="pb-2 font-normal">All hikers</th>
+                  </tr>
+                </thead>
+                <tbody id="compare-all-body"></tbody>
+              </table>
+            </div>
+            <p id="compare-all-note" class="text-xs text-muted mt-3"></p>
+          </details>
+
+          <!-- Every stored answer of this hike, filled by src/app/results.js -->
+          <details id="all-answers" class="border-t border-subtle pt-4">
+            <summary class="cursor-pointer text-sm font-semibold text-blue hover:text-blue-strong">Show all my answers</summary>
+            <p class="text-xs text-muted mt-2">Exactly what is stored and published for this hike, after blurring.</p>
+            <div class="mt-3 overflow-x-auto">
+              <table class="data-table w-full text-left text-xs">
+                <tbody id="all-answers-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
 
         <!-- Feedback about the survey: sent separately (/api/feedback), never linked to the answers -->
         <div id="feedback-card" class="mt-8 max-w-xl lg:max-w-none mx-auto text-left p-5 rounded-2xl bg-surface/70 border border-subtle">
@@ -1992,7 +1990,7 @@
         <!-- Less important ways on, as plain links -->
         <div class="mt-8 flex flex-wrap justify-center items-center gap-x-6 gap-y-2 text-sm">
           <button type="button" id="btn-add-another-hike" class="font-semibold text-blue hover:text-blue-strong underline underline-offset-2">Add another hike</button>
-          <a href="/dataset" class="inline-flex items-center min-h-11 font-semibold text-blue hover:text-blue-strong underline underline-offset-2">Download the full dataset</a>
+          <a href="/insights" class="inline-flex items-center min-h-11 font-semibold text-blue hover:text-blue-strong underline underline-offset-2">Check out the Insights page</a>
         </div>
 
       </div>
