@@ -24,7 +24,7 @@
   // light/dark recolors the charts. Every bar, dot and swatch has an ink outline.
   // Trails with a colour of their own (--chart-trail-* in styles.css, the same everywhere): the cairn's, plus every trail
   // that reached 3 hikes (npm run new-entries names the ones still missing). The rest grey.
-  const TRAILS_WITH_COLOR = ['PCT', 'AT', 'CDT', 'CT', 'TMB', 'JMT', 'TA', 'CDS', 'WHW'];
+  const TRAILS_WITH_COLOR = ['PCT', 'AT', 'CDT', 'CT', 'TMB', 'JMT', 'TA', 'CDS', 'WHW', 'PNT'];
   /** Answers that have no colour of their own: one calm colour, the most common answer a shade darker. */
   const calm = rows => { const top = Math.max(...rows.map(r => r.n)); return row => (row.n === top ? 'var(--chart-calm-top)' : 'var(--chart-calm)'); };
   const trailColor = key => `var(--chart-trail-${TRAILS_WITH_COLOR.includes(key) ? key.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'other'})`;
